@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spot the Low Shear Stress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical and calm, like a reading-room worklist; few words, exact numbers.
+   IDEA: a case-reading workstation: four patients, one viewer, a score sheet. Standalone, clinic mode only.
+   PICTURE: the artery viewer itself, large, at the top.
+   COLOUR and TYPE: white and ink, prussian for actions, carmine for warnings; Literata throughout.
+   LAYOUT: short title and task, full-width viewer, score sheet at the end. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e7e9ed);--mut:light-dark(#555b66,#9ba2ae);--line:light-dark(#dadde2,#2b303a);--acc:light-dark(#0b4f8a,#86b6e8);--acc2:light-dark(#0b4f8a,#1f5f9c);--car:light-dark(#c1121f,#ff6b74);--view:#e8eaed;--ok:#1a8f52}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.05;margin:0 0 12px;font-weight:600;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;margin:0 0 14px;font-weight:600}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:end}
+.lede{max-width:66ch;margin:0;color:var(--ink)}.lede small{color:var(--mut);font-size:14px}
+.figs{display:flex;gap:26px;flex-wrap:wrap}.fg b{display:block;font-size:clamp(40px,5vw,56px);line-height:1;font-weight:600;color:var(--acc)}.fg.r b{color:var(--car)}.fg span{font-size:14px;color:var(--mut);display:block;max-width:15ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.case{font-weight:600;font-size:17px;margin-inline-end:auto}.case i{font-style:normal;color:var(--mut);font-weight:400}
+.stat.warn b{color:var(--car)}
+.stat{font-size:15px;color:var(--mut);white-space:nowrap}.stat b{color:var(--ink)}
+button{font:600 15px Literata,serif;min-height:44px;padding:0 18px;border-radius:6px;border:1.5px solid var(--acc2);background:var(--acc2);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--car);outline-offset:2px}
+.viewer{position:relative;height:clamp(420px,62vh,600px);background:var(--view);border-radius:0 0 8px 8px;overflow:hidden;touch-action:none}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#c3{cursor:grab}#c2{cursor:crosshair}
+#cb{position:absolute;right:10px;top:12px;width:78px;height:236px;inset-inline-start:auto;pointer-events:none}
+.ov{position:absolute;inset:0;background:rgba(232,234,237,.96);display:grid;place-items:center;padding:20px;color:#10131a}
+.card{max-width:460px;text-align:left}.card h3{font-size:26px;line-height:1.15;margin:0 0 6px}.card p{margin:0 0 14px}
+.card .tag{font-size:15px;color:#555b66;margin-bottom:10px}
+input[type=range]{width:100%;height:44px;accent-color:#0b4f8a}
+.guess{font-size:40px;font-weight:600;line-height:1;margin:4px 0 8px}
+.score{min-height:48px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 0}
+.score p{margin:0;margin-inline-end:auto;font-size:17px}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut)}.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;margin-inline-end:6px;vertical-align:-2px;border:3px solid var(--ok)}.key .m::before{border:3px dashed #111;background:#fff}.key .x::before{border:2px solid #111;background:#fff;border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th{font-weight:600;color:var(--mut);font-size:14px}
+.rows{display:grid;gap:12px;margin:18px 0 6px}.row{display:grid;grid-template-columns:11em minmax(0,1fr) 3.5em;gap:12px;align-items:center;font-size:15px}
+.track{position:relative;height:22px;background:light-dark(#eef0f3,#1c2129);border-radius:3px}.fill{height:100%;background:var(--acc);border-radius:3px}
+.tick{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--car)}.row b{text-align:right}
+.note{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}#cb{width:62px;height:190px}.row{grid-template-columns:8.5em minmax(0,1fr) 3em}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .6s ease}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band" style="padding-bottom:18px"><div class="wrap">
+ <h1>Spot the low shear stress</h1>
+ <p class="lede">Shear stress (ESS) is the friction that flowing blood puts on the artery wall. Where it falls <b>below 1&nbsp;Pa</b>, plaque tends to form. You will read four simulated patients, each shown in a different way. In each case, click on every patch below 1&nbsp;Pa, then press Done. You have <b>30 seconds</b> per case.</p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+ <div class="bar">
+  <div class="case" id="caseLbl">Case 1 of 4</div>
+  <span class="stat" id="timS"><span id="timL">Time</span> <b id="tim">0.0 s</b></span>
+  <span class="stat">Marks <b id="cnt">0</b></span>
+  <button class="ghost" id="reset" type="button">Reset view</button>
+  <button class="ghost" id="undo" type="button" disabled>Undo</button>
+  <button id="done" type="button" disabled>Done</button>
+ </div>
+ <div class="viewer" id="viewer">
+  <canvas id="c3" aria-label="3D artery model"></canvas>
+  <canvas id="c2" aria-label="2D unrolled artery map" hidden></canvas>
+  <canvas id="cb" aria-hidden="true"></canvas>
+  <div class="ov" id="ov"></div>
+ </div>
+ <div class="score"><p id="score"></p><button id="next" type="button" hidden>Next case</button></div>
+ <div class="key" id="key" hidden><span>found</span><span class="m">missed</span><span class="x">mark on healthy wall</span></div>
+</div></main>
+
+<section class="band" id="resBand" hidden style="border-top:1px solid var(--line)"><div class="wrap">
+ <h2 id="resTitle">Your score sheet</h2>
+ <div id="sum"></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Case</th><th>View</th><th>Found</th><th>Accuracy</th><th>Time per patch</th><th>Your guess</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <p class="note" id="again" hidden><button type="button" id="restart">Try four new patients</button></p>
+ <p class="note" id="credit" hidden>Based on Borkin et al., <a href="https://doi.org/10.1109/TVCG.2011.192" style="color:var(--acc)">Evaluation of artery visualizations for heart disease diagnosis</a>, IEEE TVCG 2011. Patients and shear stress here are simulated.</p>
+</div></section>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const BASE=[
+ {n:'LAD',p:-1,t:0,len:125,r0:4.2,r1:1.8,side:0,ang:0},
+ {n:'LCx',p:0,t:.1,len:95,r0:3.6,r1:1.6,side:-1,ang:80},
+ {n:'D1',p:0,t:.32,len:60,r0:2.4,r1:1.2,side:1,ang:40},
+ {n:'D2',p:0,t:.58,len:50,r0:2.1,r1:1.1,side:1,ang:38},
+ {n:'OM1',p:1,t:.3,len:55,r0:2.4,r1:1.2,side:-1,ang:45},
+ {n:'OM2',p:1,t:.62,len:45,r0:2.0,r1:1.0,side:-1,ang:42},
+ {n:'Ramus',p:0,t:.05,len:55,r0:2.6,r1:1.3,side:-1,ang:30}];
+const EXTRA=[{n:'D3',p:0,t:.8,len:35,r0:1.7,r1:.9,side:1,ang:40},{n:'OM3',p:1,t:.85,len:35,r0:1.7,r1:.9,side:-1,ang:40},{n:'S1',p:0,t:.2,len:32,r0:1.5,r1:.9,side:-1,ang:70},{n:'D1b',p:2,t:.5,len:30,r0:1.4,r1:.8,side:1,ang:35}];
+const MODES={practice:{topo:BASE,rows:[2,3,0,6,1,4,5],S:70,lows:[9,4],dec:5,dec0:1.12,decR:.3,subP:.45,sub0:.68,subR:.17,su0:2.5,suR:3.5,sv0:.1,svR:.14,limit:0,yaw:0},
+ clinic:{topo:BASE.concat(EXTRA),rows:[10,2,3,7,0,9,6,1,4,5,8],S:56,lows:[18,5],dec:12,dec0:1.03,decR:.15,subP:.5,sub0:.72,subR:.16,su0:2.5,suR:2.5,sv0:.1,svR:.12,limit:30,yaw:1}};
+let mode='clinic',M=MODES.clinic,TOPO=M.topo,ROWS=M.rows;
+const THR=1,EMAX=3,TAU=6.283185;
+const COND=[{d:'3D',c:'rainbow'},{d:'3D',c:'diverging'},{d:'2D',c:'rainbow'},{d:'2D',c:'diverging'}];
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rad=(b,u)=>b.r0+(b.r1-b.r0)*u, wrap=d=>((d%1)+1.5)%1-.5, cl=x=>x<0?0:x>1?1:x;
+
+function baseE(b,u,v){const s=b.bs,x=u*b.len/60;return 2.05+s.a1*Math.sin(TAU*s.k1*x+s.p1)*Math.cos(TAU*v+s.p2)+s.a2*Math.sin(TAU*s.k2*x+s.p3)}
+function ess(b,u,v){let e=baseE(b,u,v);for(const o of b.bl){const a=(u-o.u)*b.len/o.su,c=wrap(v-o.v)/o.sv,q=a*a+c*c;if(q<25)e+=o.amp*Math.exp(-.5*q)}return e}
+function jet(e){const t=cl(e/EMAX);return[cl(1.5-Math.abs(4*t-3))*255,cl(1.5-Math.abs(4*t-2))*255,cl(1.5-Math.abs(4*t-1))*255]}
+const RED=[178,24,43],DK=[38,38,38];
+function dvg(e){let s,c;if(e<THR){s=Math.pow((THR-e)/THR,.6);c=RED}else{s=cl((e-THR)/(EMAX-THR));c=DK}return c.map(k=>255+(k-255)*s)}
+
+function makePatient(seed){
+ const R=rng(seed),V=THREE.Vector3,S=M.S,br=TOPO.map(o=>Object.assign({},o));
+ br.forEach(b=>{let p,d;
+  if(b.p<0){p=new V(.1+.3*(R()-.5),.85,.45).normalize().multiplyScalar(S);d=new V(.4*(R()-.3),-1,.2)}
+  else{const P=br[b.p],k=Math.round(b.t*(P.pts.length-1));p=P.pts[k].clone();
+   d=P.pts[Math.min(k+1,P.pts.length-1)].clone().sub(P.pts[Math.max(k-1,0)]);
+   d.applyAxisAngle(p.clone().normalize(),b.side*b.ang*(.8+.4*R())*Math.PI/180)}
+  let n=p.clone().normalize();d.sub(n.clone().multiplyScalar(d.dot(n))).normalize();
+  const bend=(R()-.5)*.05,pts=[p.clone()],steps=Math.ceil(b.len/2);
+  for(let s=0;s<steps;s++){d.applyAxisAngle(n,bend+(R()-.5)*.14);p.add(d.clone().multiplyScalar(2)).normalize().multiplyScalar(S);
+   n=p.clone().normalize();d.sub(n.clone().multiplyScalar(d.dot(n))).normalize();pts.push(p.clone())}
+  b.pts=pts;b.bl=[];b.bs={a1:.22+.15*R(),k1:.6+1.6*R(),p1:TAU*R(),p2:TAU*R(),a2:.12+.12*R(),k2:2+3*R(),p3:TAU*R()}});
+ const total=br.reduce((s,b)=>s+b.len,0),blobs=[];
+ const pickB=()=>{let x=R()*total;for(const b of br)if((x-=b.len)<0)return b;return br[0]};
+ const place=(kind,n)=>{let tries=0;while(n>0&&tries++<5000){const b=pickB(),o={b:br.indexOf(b),kind,u:.06+.88*R(),v:R(),su:M.su0+M.suR*R(),sv:M.sv0+M.svR*R()};
+  if(b.bl.some(q=>Math.hypot((q.u-o.u)*b.len/(q.su+o.su),wrap(q.v-o.v)/(q.sv+o.sv))<1.7))continue;b.bl.push(o);blobs.push(o);n--}};
+ place('low',M.lows[0]+Math.floor(R()*M.lows[1]));place('decoy',M.dec);place('high',3);
+ blobs.forEach(o=>{const b=br[o.b],base=baseE(b,o.u,o.v);
+  if(o.kind==='high')o.amp=1+.4*R();else{o.min=o.kind==='low'?(R()<M.subP?M.sub0+M.subR*R():.3+.38*R()):M.dec0+M.decR*R();o.amp=o.min-base}});
+ return{br,lows:blobs.filter(o=>o.kind==='low'),yaw:M.yaw?(R()<.5?-1:1)*(.6+.6*R()):0};
+}
+function classify(P,m){const b=P.br[m.b];let best=null,bd=1e9;
+ for(const o of b.bl){if(o.kind!=='low')continue;const d=Math.hypot((m.u-o.u)*b.len/o.su,wrap(m.v-o.v)/o.sv);if(d<bd){bd=d;best=o}}
+ return best&&(bd<2.3||ess(b,m.u,m.v)<THR)?best:null}
+
+/* ---------- colour bar ---------- */
+function drawCB(cmap){const cv=$('cb'),W=cv.clientWidth,H=cv.clientHeight,dp=Math.min(2,devicePixelRatio||1);cv.width=W*dp;cv.height=H*dp;
+ const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);const top=22,bot=H-10,bw=16,f=cmap==='rainbow'?jet:dvg;
+ x.fillStyle='rgba(255,255,255,.85)';x.fillRect(0,0,W,H);
+ for(let y=top;y<bot;y++){const e=EMAX*(bot-y)/(bot-top),c=f(e);x.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;x.fillRect(8,y,bw,1.5)}
+ x.strokeStyle='#555';x.lineWidth=1;x.strokeRect(8.5,top+.5,bw,bot-top-1);
+ x.fillStyle='#222';x.font='600 12px Literata,serif';x.fillText('ESS, Pa',4,14);x.font='12px Literata,serif';
+ for(const e of[0,1,2,3]){const y=bot-(bot-top)*e/EMAX;x.fillRect(8+bw,y-.5,4,1);x.fillText(e,30,y+4)}
+ const y1=bot-(bot-top)/EMAX;x.fillStyle='#10131a';x.fillRect(2,y1-1,bw+12,2.2);x.font='600 11px Literata,serif';x.fillText('low',42,y1+4);
+}
+
+/* ---------- 3D ---------- */
+let R3=null,scene,cam,pivot,root;const TEX={};
+function tex(kind){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
+ if(kind==='mark'){x.fillStyle='#fff';x.strokeStyle='#111';x.lineWidth=6;x.beginPath();x.arc(32,32,15,0,TAU);x.fill();x.stroke();x.fillStyle='#111';x.beginPath();x.arc(32,32,5,0,TAU);x.fill()}
+ else if(kind==='fa'){x.fillStyle='#fff';x.strokeStyle='#111';x.lineWidth=5;x.fillRect(14,14,36,36);x.strokeRect(14,14,36,36);x.beginPath();x.moveTo(22,22);x.lineTo(42,42);x.moveTo(42,22);x.lineTo(22,42);x.stroke()}
+ else{x.lineWidth=13;x.strokeStyle='#fff';x.beginPath();x.arc(32,32,24,0,TAU);x.stroke();x.lineWidth=7;x.strokeStyle=kind==='found'?'#1a8f52':'#111';if(kind==='miss')x.setLineDash([9,6]);x.beginPath();x.arc(32,32,24,0,TAU);x.stroke()}
+ const t=new THREE.CanvasTexture(c);return t}
+function init3D(){R3=new THREE.WebGLRenderer({canvas:$('c3'),antialias:true,alpha:true});R3.setPixelRatio(Math.min(2,devicePixelRatio||1));
+ scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(35,1,1,3000);
+ scene.add(new THREE.AmbientLight(0xffffff,.5));const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(30,50,100);scene.add(dl);
+ pivot=new THREE.Group();scene.add(pivot);['mark','fa','found','miss'].forEach(k=>TEX[k]=tex(k))}
+function build3D(){
+ while(pivot.children.length){const c=pivot.children.pop();c.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
+ const P=cur.P,f=cur.c==='rainbow'?jet:dvg;root=new THREE.Group();pivot.add(root);
+ const all=[];P.br.forEach(b=>all.push(...b.pts));const c=new THREE.Box3().setFromPoints(all).getCenter(new THREE.Vector3());
+ cur.rad=Math.max(...all.map(p=>p.distanceTo(c)))+5;root.position.copy(c).negate();cur.home=new THREE.Quaternion().setFromUnitVectors(c.clone().normalize(),new THREE.Vector3(0,0,1)).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),P.yaw));
+ pivot.quaternion.copy(cur.home);cur.meshes=[];
+ P.br.forEach((b,bi)=>{const cv=new THREE.CatmullRomCurve3(b.pts),N=Math.max(40,Math.round(b.len*1.3)),M=32,fr=cv.computeFrenetFrames(N,false);
+  const pos=[],nor=[],col=[],uv=[],idx=[];b.ring=[];
+  for(let i=0;i<=N;i++){const u=i/N,C=cv.getPointAt(u),r=rad(b,u),Nn=fr.normals[i],Bn=fr.binormals[i];b.ring.push([C,Nn,Bn]);
+   for(let j=0;j<=M;j++){const v=j/M,a=v*TAU,cs=Math.cos(a),sn=Math.sin(a),nx=cs*Nn.x+sn*Bn.x,ny=cs*Nn.y+sn*Bn.y,nz=cs*Nn.z+sn*Bn.z;
+    pos.push(C.x+r*nx,C.y+r*ny,C.z+r*nz);nor.push(nx,ny,nz);uv.push(u,v);const k=f(ess(b,u,v));col.push(k[0]/255,k[1]/255,k[2]/255)}}
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,d=a+M+1;idx.push(a,d,a+1,d,d+1,a+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
+  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));m.userData.b=bi;root.add(m);cur.meshes.push(m)})}
+function fit3D(){const cv=$('c3'),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;R3.setSize(W,H,false);cam.aspect=W/H;
+ const vf=cam.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*cam.aspect);cam.position.set(0,0,cur.rad/Math.sin(Math.min(vf,hf))*1.02);
+ cam.far=cam.position.z+cur.rad*4;cam.lookAt(0,0,0);cam.updateProjectionMatrix()}
+const draw3=()=>R3.render(scene,cam);
+function surf(b,u,v,off){const n=b.ring.length-1,[C,N,B]=b.ring[Math.round(u*n)],a=v*TAU,r=rad(b,u)+off,cs=Math.cos(a),sn=Math.sin(a);
+ return new THREE.Vector3(C.x+r*(cs*N.x+sn*B.x),C.y+r*(cs*N.y+sn*B.y),C.z+r*(cs*N.z+sn*B.z))}
+function sprite(kind,pos,size,onTop){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX[kind],depthTest:!onTop,transparent:true}));
+ s.position.copy(pos);s.scale.set(size,size,1);if(onTop)s.renderOrder=10;root.add(s);return s}
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+function pick3(e){const r=$('c3').getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+ const h=ray.intersectObjects(cur.meshes)[0];return h&&h.uv?{b:h.object.userData.b,u:h.uv.x,v:h.uv.y}:null}
+
+/* ---------- 2D ---------- */
+let L2=null;
+function layout2(P,W,H){const x0=[];P.br.forEach((b,i)=>x0[i]=b.p<0?0:x0[b.p]+b.t*P.br[b.p].len);
+ const maxX=Math.max(...P.br.map((b,i)=>x0[i]+b.len)),gap=ROWS.length>8?17:20,pad=14,right=W>560?96:76;
+ const sx=(W-pad-right)/maxX,sumC=ROWS.reduce((s,i)=>s+TAU*P.br[i].r0,0),sy=Math.min(sx*1.2,(H-2*pad-gap*ROWS.length)/sumC);
+ let y=0;const rows={};ROWS.forEach(i=>{const b=P.br[i],cm=TAU*b.r0*sy;y+=gap;rows[i]={x:pad+x0[i]*sx,w:b.len*sx,yc:y+cm/2,ly:y-5};y+=cm});
+ const off=(H-y)/2;ROWS.forEach(i=>{rows[i].yc+=off;rows[i].ly+=off});return{sy,sx,rows}}
+function paint2(){const cv=$('c2'),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;const dp=Math.min(2,devicePixelRatio||1);cv.width=W*dp;cv.height=H*dp;
+ const P=cur.P,Lt=L2=layout2(P,W,H),off=document.createElement('canvas');off.width=cv.width;off.height=cv.height;
+ const ox=off.getContext('2d'),img=ox.createImageData(off.width,off.height),D=img.data,f=cur.c==='rainbow'?jet:dvg;
+ ROWS.forEach(i=>{const b=P.br[i],r=Lt.rows[i],X0=Math.round(r.x*dp),X1=Math.round((r.x+r.w)*dp);
+  for(let X=X0;X<X1;X++){const u=cl((X+.5-r.x*dp)/(r.w*dp)),h=TAU*rad(b,u)*Lt.sy*dp,top=r.yc*dp-h/2;
+   for(let Y=Math.max(0,Math.ceil(top));Y<Math.min(off.height,top+h);Y++){const c=f(ess(b,u,(Y+.5-top)/h)),k=(Y*off.width+X)*4;D[k]=c[0];D[k+1]=c[1];D[k+2]=c[2];D[k+3]=255}}});
+ ox.putImageData(img,0,0);cur.off=off;draw2()}
+function pt2(b,u,v){const r=L2.rows[b],h=TAU*rad(cur.P.br[b],u)*L2.sy;return[r.x+u*r.w,r.yc-h/2+v*h,h]}
+function draw2(){const cv=$('c2'),x=cv.getContext('2d'),dp=cv.width/cv.clientWidth,P=cur.P;x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,cv.width,cv.height);
+ x.strokeStyle='#7a808a';x.lineWidth=1.5;
+ P.br.forEach((b,i)=>{if(b.p<0)return;const rp=L2.rows[b.p],rc=L2.rows[i],s=rc.yc>rp.yc?1:-1,hp=TAU*rad(P.br[b.p],b.t)*L2.sy/2,hc=TAU*b.r0*L2.sy/2;
+  x.beginPath();x.moveTo(rc.x,rp.yc+s*hp);x.lineTo(rc.x,rc.yc-s*hc);x.stroke()});
+ x.drawImage(cur.off,0,0,cv.clientWidth,cv.clientHeight);
+ x.fillStyle='#3a3f47';x.font='600 12px Literata,serif';ROWS.forEach(i=>x.fillText(P.br[i].n,L2.rows[i].x+4,L2.rows[i].ly));
+ const ring=(px,py,rx,ry,col,dash)=>{x.setLineDash([]);x.lineWidth=6;x.strokeStyle='#fff';x.beginPath();x.ellipse(px,py,rx,ry,0,0,TAU);x.stroke();
+  x.lineWidth=3;x.strokeStyle=col;x.setLineDash(dash?[6,4]:[]);x.beginPath();x.ellipse(px,py,rx,ry,0,0,TAU);x.stroke();x.setLineDash([])};
+ if(cur.phase==='revealed')P.lows.forEach(o=>{const[px,py,h]=pt2(o.b,o.u,o.v);ring(px,py,Math.max(9,o.su*L2.sx*1.7),Math.max(8,o.sv*h*1.7),cur.found.has(o)?'#1a8f52':'#111',!cur.found.has(o))});
+ cur.marks.forEach(m=>{const[px,py]=pt2(m.b,m.u,m.v);x.lineWidth=2;x.strokeStyle='#111';x.fillStyle='#fff';
+  if(cur.phase==='revealed'&&!m.hit){x.fillRect(px-6,py-6,12,12);x.strokeRect(px-6,py-6,12,12);x.beginPath();x.moveTo(px-3.5,py-3.5);x.lineTo(px+3.5,py+3.5);x.moveTo(px+3.5,py-3.5);x.lineTo(px-3.5,py+3.5);x.stroke()}
+  else{x.beginPath();x.arc(px,py,5.5,0,TAU);x.fill();x.stroke();x.fillStyle='#111';x.beginPath();x.arc(px,py,1.8,0,TAU);x.fill()}})}
+function pick2(e){const r=$('c2').getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+ for(const i of ROWS){const R=L2.rows[i];if(px<R.x||px>R.x+R.w)continue;const u=(px-R.x)/R.w,h=TAU*rad(cur.P.br[i],u)*L2.sy;
+  if(Math.abs(py-R.yc)<=h/2+3)return{b:i,u,v:cl((py-(R.yc-h/2))/h)*.9999}}return null}
+
+/* ---------- flow ---------- */
+let st={seed:0,order:[],i:0,res:[]},cur=null,tick=0;
+function newRun(){st.seed=(Math.random()*1e9)|0;const R=rng(st.seed),o=COND.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+ st.order=o;st.i=0;st.res=[];$('resBand').hidden=true;$('credit').hidden=true;$('again').hidden=true;$('sum').innerHTML='';$('tb').innerHTML='';loadCase()}
+function show(){if(cur.d==='3D'){fit3D();draw3()}else paint2()}
+function loadCase(){const c=st.order[st.i];cur={d:c.d,c:c.c,P:makePatient(st.seed+101*(st.i+1)),marks:[],sp:[],phase:'ready',found:new Set()};
+ $('c3').hidden=c.d!=='3D';$('c2').hidden=c.d!=='2D';$('reset').hidden=c.d!=='3D';
+ $('caseLbl').textContent=`Case ${st.i+1} of 4`;
+ $('timL').textContent=M.limit?'Time left':'Time';$('tim').textContent=(M.limit||0).toFixed(1)+' s';$('timS').classList.remove('warn');$('cnt').textContent='0';$('undo').disabled=true;$('done').disabled=true;$('next').hidden=true;$('key').hidden=true;
+ $('score').textContent='';
+ drawCB(c.c);if(c.d==='3D')build3D();show();
+ const how=c.d==='3D'?'A 3D model of the arteries. Drag to rotate it; a short click places a mark. Patches can sit on the far side of a vessel.':'Each vessel is cut open along its length and laid flat. Blood flows left to right. Click to place a mark.';
+ const cm='Use the colour bar on the right: the black line marks 1 Pa.';
+ $('ov').innerHTML=`<div class="card"><h3>Case ${st.i+1} of 4</h3><p>${how}</p><p><b>Mark every patch below 1 Pa.</b> ${cm} One mark per patch is enough. Click Done when you think you have them all.</p>${M.limit?`<p><b>You have ${M.limit} seconds.</b> The case closes on its own when time runs out.</p>`:''}<button type="button" id="go">Start case</button></div>`;
+ $('ov').hidden=false;$('go').onclick=start;$('go').focus()}
+function start(){$('ov').hidden=true;cur.phase='running';cur.t0=performance.now();$('done').disabled=false;
+ clearInterval(tick);tick=setInterval(()=>{const el=(performance.now()-cur.t0)/1000;
+  if(M.limit){const left=Math.max(0,M.limit-el);$('tim').textContent=left.toFixed(1)+' s';$('timS').classList.toggle('warn',left<10);if(left<=0)done()}
+  else $('tim').textContent=el.toFixed(1)+' s'},100)}
+function addMark(m){if(!m||cur.phase!=='running')return;cur.marks.push(m);
+ if(cur.d==='3D'){cur.sp.push(sprite('mark',surf(cur.P.br[m.b],m.u,m.v,2),4.2,false));draw3()}else draw2();
+ $('cnt').textContent=cur.marks.length;$('undo').disabled=false}
+function undo(){if(cur.phase!=='running'||!cur.marks.length)return;cur.marks.pop();
+ if(cur.d==='3D'){const s=cur.sp.pop();root.remove(s);s.material.dispose();draw3()}else draw2();$('cnt').textContent=cur.marks.length;$('undo').disabled=!cur.marks.length}
+function done(){if(cur.phase!=='running')return;clearInterval(tick);const el=(performance.now()-cur.t0)/1000;cur.out=!!M.limit&&el>=M.limit-.05;cur.time=M.limit?Math.min(el,M.limit):el;
+ drag=null;$('timS').classList.remove('warn');$('timL').textContent='Time';$('tim').textContent=cur.time.toFixed(1)+' s';
+ cur.phase='rating';$('done').disabled=true;$('undo').disabled=true;
+ $('ov').innerHTML=`<div class="card"><div class="tag">Before you see the answer</div><h3>What share of the low-ESS patches do you think you marked?</h3><div class="guess" id="gv">70%</div><input type="range" id="gs" min="0" max="100" step="5" value="70" aria-label="Your guess, percent"><p></p><button type="button" id="rev">Show the answer</button></div>`;
+ $('ov').hidden=false;$('gs').oninput=()=>$('gv').textContent=$('gs').value+'%';$('rev').onclick=reveal;$('gs').focus()}
+function reveal(){cur.guess=+$('gs').value;$('ov').hidden=true;cur.phase='revealed';const P=cur.P;let fa=0;
+ cur.marks.forEach(m=>{m.hit=classify(P,m);if(m.hit)cur.found.add(m.hit);else fa++});
+ const n=cur.found.size,T=P.lows.length,acc=Math.round(100*n/T),per=n?cur.time/n:null;
+ if(cur.d==='3D'){cur.marks.forEach((m,i)=>{if(!m.hit)cur.sp[i].material.map=TEX.fa;else cur.sp[i].visible=false});
+  P.lows.forEach(o=>sprite(cur.found.has(o)?'found':'miss',surf(P.br[o.b],o.u,o.v,3),10,true));draw3()}else draw2();
+ $('score').innerHTML=`${cur.out?'<b>Time ran out.</b> ':''}You found <b>${n} of ${T}</b> patches (<b>${acc}%</b>) in ${cur.time.toFixed(1)} s${per?`, ${per.toFixed(1)} s per patch`:''}. ${fa?`${fa} mark${fa>1?'s':''} on healthy wall. `:''}You guessed ${cur.guess}%.${cur.d==='3D'?' Rotate to see the missed ones; rings show through the vessels.':''}`;
+ $('key').hidden=false;$('next').textContent=st.i<3?'Next case':'See your score sheet';$('next').hidden=false;$('next').focus();
+ st.res.push({k:cur.d+' '+cur.c,d:cur.d,c:cur.c,n,T,acc,per,guess:cur.guess,time:cur.time});renderRes()}
+function renderRes(){$('resBand').hidden=st.res.length<4;
+ $('tb').innerHTML=st.res.map((r,i)=>`<tr><td>${i+1}</td><td>${r.d}, ${r.c}</td><td>${r.n} of ${r.T}</td><td><b>${r.acc}%</b></td><td>${r.per?r.per.toFixed(1)+' s':'–'}</td><td>${r.guess}%</td></tr>`).join('');
+ if(st.res.length<4){$('resTitle').textContent='Your score sheet so far';return}
+ $('resTitle').textContent='Your score sheet';
+ const ord=['2D diverging','2D rainbow','3D diverging','3D rainbow'],by=k=>st.res.find(r=>r.k===k);
+ const avg=d=>{const a=st.res.filter(r=>r.d===d),n=a.reduce((s,r)=>s+r.n,0),T=a.reduce((s,r)=>s+r.T,0),t=a.reduce((s,r)=>s+r.time,0);return[Math.round(100*n/T),n?t/n:0]};
+ const[a2,t2]=avg('2D'),[a3,t3]=avg('3D');
+ $('sum').innerHTML=`<p style="margin:0;max-width:70ch">Overall you found <b>${a2}%</b> of patches in the 2D maps and <b>${a3}%</b> in the 3D models, at ${t2?t2.toFixed(1)+' s':'–'} and ${t3?t3.toFixed(1)+' s':'–'} per patch.</p>
+ <div class="rows">${ord.map(k=>{const r=by(k);return`<div class="row"><span>${k.replace(' ',', ')}</span><div class="track"><div class="fill" style="width:${r.acc}%"></div></div><b>${r.acc}%</b></div>`}).join('')}</div>`;
+ $('again').hidden=false;$('credit').hidden=false}
+
+/* ---------- events ---------- */
+
+let drag=null;const c3=$('c3');
+c3.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,m:0};c3.setPointerCapture(e.pointerId);c3.style.cursor='grabbing'});
+c3.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;
+ if(drag.m>6){pivot.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),dx*.008)).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),dy*.008));draw3()}});
+c3.addEventListener('pointerup',e=>{if(drag&&drag.m<=6)addMark(pick3(e));drag=null;c3.style.cursor=''});
+c3.addEventListener('pointercancel',()=>{drag=null});
+$('c2').addEventListener('click',e=>addMark(pick2(e)));
+$('undo').onclick=undo;$('done').onclick=done;
+$('reset').onclick=()=>{if(cur&&cur.home){pivot.quaternion.copy(cur.home);draw3()}};
+$('next').onclick=()=>{if(st.i<3){st.i++;loadCase();$('viewer').scrollIntoView({block:'nearest'})}else $('resBand').scrollIntoView({behavior:'smooth'})};
+$('restart').onclick=()=>{newRun();$('viewer').scrollIntoView({behavior:'smooth',block:'center'})};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}});
+let rq=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(cur){show();drawCB(cur.c)}})});ro.observe($('viewer'));
+
+if(typeof THREE==='undefined'){$('ov').innerHTML='<div class="card"><h3>The 3D library did not load.</h3><p>Reload the page to try again.</p></div>'}
+else{try{init3D();newRun()}catch(err){$('ov').innerHTML='<div class="card"><h3>This browser could not start 3D graphics.</h3><p>WebGL is needed for the 3D cases.</p></div>'}}
+}
+</script>
+</body></html>
