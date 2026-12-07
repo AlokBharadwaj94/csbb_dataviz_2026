@@ -1,0 +1,104 @@
+<!--title: Three pictures in one-->
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity · about 15 min · no code needed · real medical image</p>
+ <h1>Three pictures in one</h1>
+ <p class="lede">This is a photo of the back of a human eye (the retina), taken through the pupil. Doctors look at the blood vessels to spot diabetes and high blood pressure. A colour photo is really <b>three measurements per pixel</b>: how much red, green and blue light came back.</p>
+ <div class="goal"><b>Your goal:</b> see that a colour image squeezes three measurements into one picture, find out which measurement carries the information you care about, and think about when "enhancing" an image is fair.</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section class="step">
+ <h2><span class="n">1</span>Predict</h2>
+ <div class="cols">
+  <div class="canvasbox"><canvas id="v1" aria-label="Colour retina photo"></canvas></div>
+  <div><div class="task"><b>Question.</b> Which colour channel do you think shows the blood vessels most clearly?</div><div id="q1"></div>
+  <p class="note">The bright spot on the left is where the optic nerve leaves the eye. The dark spot in the middle is the fovea, the place of sharpest vision.</p></div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">2</span>Pull the picture apart</h2>
+ <div class="task"><b>Task.</b> Look at each channel on its own (shown in grey). In which channel do you see the most vessels? Which channel is bright everywhere but shows few vessels? Which is dark and grainy? Use the histogram and the table to back up what you see.</div>
+ <div class="cols">
+  <div class="canvasbox"><canvas id="v2" aria-label="Retina, selected channel"></canvas><svg id="ov2"></svg></div>
+  <div>
+   <div class="ctl"><label>Show</label><div id="ch"></div></div>
+   <p class="note" id="chNote"></p>
+   <svg class="chart" id="h2" role="img" aria-label="Histograms of the three channels"></svg>
+   <table class="readout"><thead><tr><th>channel</th><th>mean value</th><th>pixels at 255</th><th>pixels below 10</th></tr></thead><tbody id="rt"></tbody></table>
+   <p class="note">Counted inside the round photo only.</p>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">3</span>Experiment: measure a vessel</h2>
+ <div class="task"><b>Task.</b> Click twice on the image in step 2 to draw a short line <i>across</i> a blood vessel. The plot shows the red, green and blue values along your line. A vessel shows up as a dip. In which channel is the dip deepest? Try a thick vessel near the optic nerve and a thin one near the fovea.</div>
+ <div class="cols">
+  <svg class="chart" id="pf" role="img" aria-label="Red, green and blue values along the drawn line"></svg>
+  <div><table class="readout"><thead><tr><th>channel</th><th>highest</th><th>lowest</th><th>dip depth</th></tr></thead><tbody id="dip"></tbody></table>
+  <p class="note" id="pfNote">Click two points on the image in step 2.</p></div>
+ </div>
+ <h3>Discuss in your group</h3>
+ <ul class="discuss">
+  <li>The "local contrast" view shows many more tiny vessels. Is it still the same data? Could you use it to <i>measure</i> how dark a vessel is? To <i>count</i> vessels?</li>
+  <li>Your own data may have several channels too (fluorescent stains, RGB, spectra). How would you choose which ones to show, and how would you tell the reader?</li>
+ </ul>
+ <button type="button" data-reveal="lesson">Show the lesson</button>
+ <div class="lesson" id="lesson" hidden>
+  <h2>Lesson learnt</h2>
+  <ul>
+   <li><b>A colour picture compresses several measurements into one image.</b> Your eye mixes them, and the signal you care about can drown in the others.</li>
+   <li><b>Channels are not equal.</b> Blood absorbs green light strongly but reflects red. So in the red channel the whole retina is bright and vessels barely show, blue is dark and grainy, and green carries most of the vessel contrast (in this photo about three times more than red). Showing one channel can be clearer and more honest than showing all three.</li>
+   <li><b>Enhancement is fine for seeing, not for measuring.</b> Local contrast changes pixel values differently in different places, so brightness no longer means the same thing everywhere.</li>
+   <li><b>Say what you did</b>: which channel, which display range, which processing. A reader cannot undo a step they do not know about.</li>
+  </ul>
+ </div>
+</section>
+</div></main>
+<footer class="band"><div class="wrap">Image: <code>skimage.data.retina()</code>, from Häggström, M. (2014), "Medical gallery of Mikael Häggström 2014", WikiJournal of Medicine 1(2); public domain (CC0). Local contrast: CLAHE (scikit-image <code>equalize_adapthist</code>) on the green channel. Shown at reduced size.</div></footer>
+
+<script>
+const W = DATA.w, H = DATA.h; let RGB = null, CL = null, MASK = null, view = 'rgb', line = [];
+const NAMES = { rgb: 'All three channels mixed, as the camera saved them.', r: 'Red channel only: how much red light came back from each spot.', g: 'Green channel only.', b: 'Blue channel only.',
+  clahe: 'Green channel after local contrast enhancement (CLAHE). This is processed data: brightness is stretched differently in each region.' };
+function load(src, cb) { const im = new Image(); im.onload = () => { const t = document.createElement('canvas'); t.width = W; t.height = H; const g = t.getContext('2d'); g.drawImage(im, 0, 0); cb(g.getImageData(0, 0, W, H).data); }; im.src = src; }
+load(DATA.rgb, d => { RGB = d; load(DATA.clahe, e => { CL = e; init(); }); });
+function show(id, mode) { const cv = document.getElementById(id); cv.width = W; cv.height = H; const g = cv.getContext('2d'), o = g.createImageData(W, H);
+  for (let i = 0; i < W * H; i++) { let r, gg, b;
+    if (mode === 'rgb') { r = RGB[4 * i]; gg = RGB[4 * i + 1]; b = RGB[4 * i + 2]; }
+    else { const v = mode === 'clahe' ? CL[4 * i] : RGB[4 * i + { r: 0, g: 1, b: 2 }[mode]]; r = gg = b = v; }
+    o.data[4 * i] = r; o.data[4 * i + 1] = gg; o.data[4 * i + 2] = b; o.data[4 * i + 3] = 255; }
+  g.putImageData(o, 0, 0); }
+DV.choice('q1', [['r', 'Red'], ['g', 'Green'], ['b', 'Blue'], ['same', 'All the same']]);
+const CH = [['r', 0, '#d62728'], ['g', 1, '#2ca02c'], ['b', 2, '#1f77b4']];
+function init() {
+  show('v1', 'rgb');
+  MASK = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) MASK[i] = RGB[4 * i] + RGB[4 * i + 1] + RGB[4 * i + 2] > 40 ? 1 : 0;
+  const nIn = MASK.reduce((s, v) => s + v, 0), hists = CH.map(() => new Array(256).fill(0));
+  for (let i = 0; i < W * H; i++) if (MASK[i]) CH.forEach(([, k], j) => hists[j][RGB[4 * i + k]]++);
+  document.getElementById('rt').innerHTML = CH.map(([n], j) => { const h = hists[j], m = h.reduce((s, c, v) => s + c * v, 0) / nIn;
+    return `<tr><td><span class="sw" style="background:${CH[j][2]}"></span>${{ r: 'red', g: 'green', b: 'blue' }[n]}</td><td>${m.toFixed(0)}</td><td>${(h[255] / nIn * 100).toFixed(1)}%</td><td>${(h.slice(0, 10).reduce((s, c) => s + c, 0) / nIn * 100).toFixed(1)}%</td></tr>`; }).join('');
+  const ymax = Math.max(...hists.flat()) / nIn * 100 * 1.08;
+  const c = DV.frame(document.getElementById('h2'), { x: [0, 255], y: [0, ymax], xlab: 'pixel value', ylab: '% of pixels', h: 220, w: 420, ml: 50, yn: 4 });
+  hists.forEach((h, j) => DV.line(c, h.map((_, v) => v), h.map(n => n / nIn * 100), { col: CH[j][2], w: 1.8 }));
+  DV.seg('ch', [['rgb', 'Colour'], ['r', 'Red'], ['g', 'Green'], ['b', 'Blue'], ['clahe', 'Green + local contrast']], 'rgb', v => { view = v; draw(); });
+  const cv = document.getElementById('v2');
+  cv.addEventListener('click', ev => { const r = cv.getBoundingClientRect(); const p = [Math.round((ev.clientX - r.left) / r.width * (W - 1)), Math.round((ev.clientY - r.top) / r.height * (H - 1))];
+    line = line.length >= 2 ? [p] : [...line, p]; overlay(); profile(); });
+  draw();
+}
+function draw() { show('v2', view); document.getElementById('chNote').textContent = NAMES[view]; }
+function overlay() { const s = document.getElementById('ov2'); s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.innerHTML = '';
+  line.forEach(p => DV.el('circle', { cx: p[0], cy: p[1], r: 4, style: 'fill:#fff;stroke:#000;stroke-width:1.5' }, s));
+  if (line.length === 2) DV.el('line', { x1: line[0][0], y1: line[0][1], x2: line[1][0], y2: line[1][1], style: 'stroke:#fff;stroke-width:2;stroke-dasharray:5 4' }, s); }
+function profile() {
+  if (line.length < 2) return; const [a, b] = line, n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1])) + 1);
+  const idx = DV.range(0, 1, n).map(t => Math.round(a[1] + (b[1] - a[1]) * t) * W + Math.round(a[0] + (b[0] - a[0]) * t));
+  const c = DV.frame(document.getElementById('pf'), { x: [0, n - 1], y: [0, 260], xlab: 'distance along your line (pixels)', ylab: 'pixel value', h: 320 });
+  const rows = CH.map(([nm, k, col]) => { const v = idx.map(i => RGB[4 * i + k]); DV.line(c, v.map((_, i) => i), v, { col, w: 2.2 });
+    const mx = Math.max(...v), mn = Math.min(...v); return `<tr><td><span class="sw" style="background:${col}"></span>${{ r: 'red', g: 'green', b: 'blue' }[nm]}</td><td>${mx}</td><td>${mn}</td><td><b>${mx - mn}</b></td></tr>`; });
+  document.getElementById('dip').innerHTML = rows.join('');
+  document.getElementById('pfNote').textContent = 'Dip depth = highest minus lowest value along the line. Draw a new line by clicking twice again.';
+}
+</script>

@@ -1,0 +1,103 @@
+<!--title: Would you have launched?-->
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity · about 15 min · no code needed · real data · a true story</p>
+ <h1>Would you have launched?</h1>
+ <p class="lede">On 28 January 1986 the Space Shuttle <i>Challenger</i> broke apart 73 seconds after launch, and all seven crew members died. Cold weather had stiffened rubber seals (O-rings) in the rocket boosters. The night before, engineers worried about exactly this. You get the flight data they had: for each earlier flight, the temperature at launch and how many of the six seals showed damage afterwards.</p>
+ <div class="goal"><b>Your goal:</b> see how <i>choosing which data to plot</i> can hide the most important pattern, and why a figure for a decision must show the comparison, not only the problem cases.</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section class="step">
+ <h2><span class="n">1</span>Look at the problem flights</h2>
+ <div class="cols">
+  <svg class="chart" id="c1" role="img" aria-label="Seal damage against launch temperature, damaged flights only"></svg>
+  <div>
+   <div class="task"><b>Question.</b> This plot shows the earlier flights that had seal damage. The forecast for launch morning was near freezing, much colder than any flight here. From this plot: does temperature seem to matter for seal damage?</div>
+   <div id="q1"></div>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">2</span>Add the flights that went well</h2>
+ <button type="button" data-reveal="s2">Add the flights with no damage</button>
+ <div id="s2" hidden>
+  <div class="cols">
+   <svg class="chart" id="c2" role="img" aria-label="Seal damage against launch temperature, all flights"></svg>
+   <div>
+    <div class="task"><b>Question.</b> Now look again. Does temperature matter?</div>
+    <div id="q2"></div>
+    <table class="readout"><thead><tr><th>flights launched…</th><th>flights</th><th>with damage</th></tr></thead><tbody id="rt"></tbody></table>
+    <p class="note">The dots at 0 are flights with no seal damage. Points at the same spot are drawn side by side.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">3</span>Experiment: where is the launch?</h2>
+ <p class="note" id="s3wait">Do step 2 first.</p>
+ <div id="s3" hidden>
+ <div class="task"><b>Task.</b> Move the slider to the launch temperature. It was 36 °F (2 °C) at launch. How far is that from the coldest earlier flight? What does the plot tell you about damage at that temperature, and what can it <i>not</i> tell you?</div>
+ <div class="cols">
+  <svg class="chart" id="c3" role="img" aria-label="All flights with the chosen launch temperature marked"></svg>
+  <div>
+   <div class="ctl"><label>Launch temperature: <output id="tOut"></output></label><input type="range" id="t" min="25" max="85" value="66"></div>
+   <p id="gap" class="flag"></p>
+   <h3>What happened that night</h3>
+   <p>In a teleconference the evening before, engineers of the booster maker (Morton Thiokol) recommended not launching until the seals were at least 53 °F, the coldest earlier launch. NASA challenged that recommendation, the company's managers reversed it, and the launch went ahead the next morning.</p>
+  </div>
+ </div>
+ </div>
+ <h3>Discuss in your group</h3>
+ <ul class="discuss">
+  <li>Why might someone plot only the flights with damage? It seems logical: those are the problem cases. What does it leave out?</li>
+  <li>In biology: what goes wrong if you study only the patients who got sick, or only the cells that responded to a drug?</li>
+  <li>The launch temperature lies far outside all earlier data. How should a figure show that you are guessing beyond your data?</li>
+  <li>If you had five minutes on that teleconference, what one figure would you show, and what would its title say?</li>
+ </ul>
+ <button type="button" data-reveal="lesson">Show the lesson</button>
+ <div class="lesson" id="lesson" hidden>
+  <h2>Lesson learnt</h2>
+  <ul>
+   <li><b>Choosing which data to plot is also compression, and the most dangerous kind</b>, because the reader cannot see what is missing.</li>
+   <li><b>A pattern needs a comparison.</b> With the problem flights only, temperature seems not to matter. With all flights, every flight below 65 °F had damage, and few flights above it did.</li>
+   <li><b>Show where your data end.</b> The launch was far colder than any earlier flight; a good figure makes that gap impossible to miss.</li>
+   <li><b>A figure for a decision has one job</b>: make the deciding pattern obvious to people who were not in the room when the data were collected.</li>
+   <li>The presidential commission that investigated the accident printed both versions of this plot side by side (Rogers Commission report, vol. 1, p. 146, Figures 6 and 7).</li>
+  </ul>
+ </div>
+</section>
+</div></main>
+<footer class="band"><div class="wrap">Data: launch temperature and number of booster field-joint O-rings (of 6) with damage for the 23 shuttle flights before <i>Challenger</i> whose boosters were recovered; Dalal, Fowlkes &amp; Hoadley (1989), J. Am. Stat. Assoc. 84: 945–957, via the R package vcd. Story: Report of the Presidential Commission on the Space Shuttle Challenger Accident (1986). The commission's own figures use a calculated joint temperature, so they differ slightly from this plot.</div></footer>
+
+<script>
+const F = DATA.flights; // [temp, damaged, order]
+const dmg = F.filter(f => f[1] > 0);
+// spread identical points sideways a little so none hide
+function jit(list) { const seen = {}; return list.map(f => { const k = f[0] + '_' + f[1]; seen[k] = (seen[k] || 0) + 1; return [f[0] + (seen[k] - 1) * 0.7, f[1], f[2], f[0]]; }); }
+const tip = f => `flight ${f[2]}: ${f[3]} °F, ${f[1]} of 6 seals damaged`;
+function plot(id, list, opts = {}) {
+  const c = DV.frame(document.getElementById(id), { x: [25, 85], y: [-0.3, 3.3], xlab: 'temperature at launch (°F)', ylab: 'seals with damage (of 6)', h: 340, yn: 3 });
+  if (opts.zone) { const lo = opts.zone[0], hi = opts.zone[1];
+    DV.el('rect', { x: c.x(lo), y: 0, width: c.x(hi) - c.x(lo), height: c.ph, style: 'fill:var(--soft)' }, c.g);
+    DV.txt(c.top, c.x(lo) + 8, c.ph / 2, 'no earlier flights', 'start', 'mut'); DV.txt(c.top, c.x(lo) + 8, c.ph / 2 + 18, 'this cold', 'start', 'mut'); }
+  const j = jit(list); DV.scatter(c, j.map(f => f[0]), j.map(f => f[1]), { col: j.map(f => f[1] > 0 ? 'var(--s2)' : 'var(--s1)'), r: 6, alpha: 0.9, tips: j.map(tip) });
+  return c; }
+plot('c1', dmg);
+DV.choice('q1', [['yes', 'Yes, clearly'], ['maybe', 'Maybe a little'], ['no', 'Not really']]);
+DV.choice('q2', [['yes', 'Yes, clearly'], ['maybe', 'Maybe a little'], ['no', 'Not really']]);
+document.getElementById('s2').addEventListener('revealed', () => {
+  plot('c2', F);
+  const cold = F.filter(f => f[0] < 65), warm = F.filter(f => f[0] >= 65);
+  document.getElementById('rt').innerHTML = `<tr><td>below 65 °F</td><td>${cold.length}</td><td><b>${cold.filter(f => f[1] > 0).length}</b></td></tr><tr><td>at 65 °F or warmer</td><td>${warm.length}</td><td><b>${warm.filter(f => f[1] > 0).length}</b></td></tr>`;
+});
+const tIn = document.getElementById('t'), coldest = Math.min(...F.map(f => f[0]));
+function draw3() { const t = +tIn.value; document.getElementById('tOut').textContent = `${t} °F (${((t - 32) * 5 / 9).toFixed(0)} °C)`;
+  const c = plot('c3', F, { zone: [25, coldest] });
+  DV.el('line', { x1: c.x(t), x2: c.x(t), y1: 0, y2: c.ph, style: 'stroke:var(--car);stroke-width:2.5;stroke-dasharray:6 4' }, c.top);
+  DV.txt(c.top, c.x(t) + 6, c.ph - 8, 'launch', 'start').style.fill = 'var(--car)';
+  const g = coldest - t; document.getElementById('gap').textContent = g > 0 ? `${g} °F colder than the coldest earlier flight (${coldest} °F).` : `Within the range of earlier flights (coldest: ${coldest} °F).`; }
+tIn.oninput = draw3;
+document.getElementById('s2').addEventListener('revealed', () => { document.getElementById('s3').hidden = false; document.getElementById('s3wait').hidden = true; draw3(); });
+</script>

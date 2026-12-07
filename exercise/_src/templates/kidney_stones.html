@@ -1,0 +1,116 @@
+<!--title: Which treatment is better?-->
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity · about 15 min · no code needed · real clinical data</p>
+ <h1>Which treatment is better?</h1>
+ <p class="lede">A hospital compared two ways of removing kidney stones in 700 patients: <b>A</b>, open surgery, and <b>B</b>, a less invasive keyhole method (percutaneous nephrolithotomy). Success means the stone was gone after the operation.</p>
+ <div class="goal"><b>Your goal:</b> see how adding up groups can reverse a conclusion, and learn to show <i>who</i> ended up in each group (the composition), not only the result.</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section class="step">
+ <h2><span class="n">1</span>Choose a treatment</h2>
+ <div class="cols">
+  <svg class="chart" id="c1" role="img" aria-label="Overall success rate of treatments A and B"></svg>
+  <div><div class="task"><b>Question.</b> You are the doctor. Your next patient has a kidney stone. Which treatment do you choose?</div><div id="q1"></div></div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">2</span>Split by stone size</h2>
+ <button type="button" data-reveal="s2">Split the patients by stone size</button>
+ <div id="s2" hidden>
+  <div class="cols">
+   <svg class="chart" id="c2" role="img" aria-label="Success rate by treatment and stone size"></svg>
+   <div><div class="task"><b>Question.</b> Look again. Which treatment would you choose now, for a small stone? For a large stone?</div><div id="q2"></div>
+    <table class="readout"><thead><tr><th></th><th>A: success / patients</th><th>B: success / patients</th></tr></thead><tbody id="rt"></tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">3</span>Who got which treatment?</h2>
+ <div class="task"><b>Task.</b> This plot shows the <i>composition</i> of each treatment group. Use it to explain, in one sentence, why B wins overall although A wins in both stone sizes.</div>
+ <div class="cols">
+  <svg class="chart" id="c3" role="img" aria-label="Share of small and large stones in each treatment group"></svg>
+  <div><div class="legend"><span><span class="sw" style="background:var(--s3)"></span>small stones</span><span><span class="sw" style="background:var(--s4)"></span>large stones</span></div>
+  <p class="note">Large stones are harder to remove: both treatments succeed less often with them.</p></div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">4</span>Experiment: change the mix</h2>
+ <div class="task"><b>Task.</b> Keep the success rates per stone size fixed, and change only which patients each treatment gets. Find a mix where A wins overall. What mix makes the comparison fair?</div>
+ <div class="cols">
+  <svg class="chart" id="c4" role="img" aria-label="Overall success rate for the chosen patient mix"></svg>
+  <div>
+   <div class="ctl"><label>Treatment A: patients with large stones <output id="aOut"></output>%</label><input type="range" id="fa" min="0" max="100" value="75"></div>
+   <div class="ctl"><label>Treatment B: patients with large stones <output id="bOut"></output>%</label><input type="range" id="fb" min="0" max="100" value="23"></div>
+   <button class="ghost" type="button" id="real">Back to the real mix</button> <button class="ghost" type="button" id="same">Same mix for both</button>
+   <p id="verdict" class="flag" style="margin-top:12px"></p>
+  </div>
+ </div>
+ <h3>Discuss in your group</h3>
+ <ul class="discuss">
+  <li>Why might doctors have given the harder cases to open surgery?</li>
+  <li>In your project, could the groups you compare differ in some other way (age, batch, cell density, day of the experiment)?</li>
+  <li>Which plot from this sheet would you put in a paper? Which one in a 1-minute talk?</li>
+ </ul>
+ <button type="button" data-reveal="lesson">Show the lesson</button>
+ <div class="lesson" id="lesson" hidden>
+  <h2>Lesson learnt</h2>
+  <ul>
+   <li><b>An overall rate is an average weighted by who is in the group.</b> If the groups have a different mix (here: stone size), totals can point the opposite way from every subgroup. This is Simpson's paradox again.</li>
+   <li><b>The split plot keeps the information the total threw away</b>: stone size. The composition plot shows <i>why</i> the totals mislead.</li>
+   <li><b>Compare like with like.</b> When groups differ in something that affects the outcome, show the outcome per subgroup, or show the composition next to the result.</li>
+   <li><b>This is why trials randomise</b>: random assignment gives both groups the same mix on average.</li>
+  </ul>
+ </div>
+</section>
+</div></main>
+<footer class="band"><div class="wrap">Data: Charig, Webb, Payne &amp; Wickham (1986). Comparison of treatment of renal calculi by open surgery, percutaneous nephrolithotomy, and extracorporeal shockwave lithotripsy. BMJ 292: 879–882. Small stones: &lt; 2 cm.</div></footer>
+
+<script>
+const K = DATA; // {A:{small:[s,n],large:[s,n]}, B:{...}}
+const rate = (t, s) => K[t][s][0] / K[t][s][1];
+const tot = t => (K[t].small[0] + K[t].large[0]) / (K[t].small[1] + K[t].large[1]);
+const pct = v => Math.round(v * 100) + '%';
+const label = (c, i, v) => DV.txt(c.top, c.x(i), c.y(v * 100) - 8, pct(v), 'middle');
+(() => { const c = DV.frame(document.getElementById('c1'), { cats: ['A: open surgery', 'B: keyhole'], y: [0, 100], ylab: 'success (%)', h: 320 });
+  DV.bars(c, [tot('A') * 100, tot('B') * 100], { w: 0.45 }); label(c, 0, tot('A')); label(c, 1, tot('B')); })();
+DV.choice('q1', [['A', 'A'], ['B', 'B'], ['same', 'No real difference']]);
+
+document.getElementById('s2').addEventListener('revealed', () => {
+  const c = DV.frame(document.getElementById('c2'), { cats: ['small stones', 'large stones'], y: [0, 100], ylab: 'success (%)', h: 320 });
+  const w = c.band * 0.36;
+  ['small', 'large'].forEach((s, i) => ['A', 'B'].forEach((t, j) => { const v = rate(t, s) * 100, x = c.x(i) + (j - 0.5) * w * 1.05;
+    DV.el('rect', { x: x - w / 2, y: c.y(v), width: w, height: c.y(0) - c.y(v), rx: 3, style: `fill:${DV.COL[j]}` }, c.g);
+    DV.txt(c.top, x, c.y(v) - 8, pct(v / 100), 'middle'); DV.txt(c.top, x, c.y(0) - 8, t, 'middle').style.fill = '#fff'; }));
+  document.getElementById('rt').innerHTML = ['small', 'large'].map(s => `<tr><td>${s}</td><td>${K.A[s][0]} / ${K.A[s][1]}</td><td>${K.B[s][0]} / ${K.B[s][1]}</td></tr>`).join('') +
+    `<tr><td><b>total</b></td><td><b>${K.A.small[0] + K.A.large[0]} / ${K.A.small[1] + K.A.large[1]}</b></td><td><b>${K.B.small[0] + K.B.large[0]} / ${K.B.small[1] + K.B.large[1]}</b></td></tr>`;
+});
+DV.choice('q2', [['A', 'A for both'], ['B', 'B for both'], ['mix', 'It depends on the size']]);
+
+(() => { const c = DV.frame(document.getElementById('c3'), { cats: ['A: open surgery', 'B: keyhole'], y: [0, 100], ylab: 'share of patients (%)', h: 320 });
+  ['A', 'B'].forEach((t, i) => { const n = K[t].small[1] + K[t].large[1], fs = K[t].small[1] / n * 100, w = c.band * 0.45, x = c.x(i) - w / 2;
+    DV.el('rect', { x, y: c.y(fs), width: w, height: c.y(0) - c.y(fs), style: 'fill:var(--s3)' }, c.g);
+    DV.el('rect', { x, y: c.y(100), width: w, height: c.y(fs) - c.y(100) - 2, style: 'fill:var(--s4)' }, c.g);
+    DV.txt(c.top, c.x(i), c.y(fs / 2) + 5, `${K[t].small[1]} small`, 'middle');
+    DV.txt(c.top, c.x(i), c.y(fs + (100 - fs) / 2) + 5, `${K[t].large[1]} large`, 'middle'); }); })();
+
+const fa = document.getElementById('fa'), fb = document.getElementById('fb');
+const REAL_A = Math.round(K.A.large[1] / (K.A.small[1] + K.A.large[1]) * 100), REAL_B = Math.round(K.B.large[1] / (K.B.small[1] + K.B.large[1]) * 100);
+function draw4() {
+  const a = +fa.value / 100, b = +fb.value / 100; document.getElementById('aOut').textContent = fa.value; document.getElementById('bOut').textContent = fb.value;
+  const ra = rate('A', 'small') * (1 - a) + rate('A', 'large') * a, rb = rate('B', 'small') * (1 - b) + rate('B', 'large') * b;
+  const c = DV.frame(document.getElementById('c4'), { cats: ['A: open surgery', 'B: keyhole'], y: [0, 100], ylab: 'overall success (%)', h: 320 });
+  DV.bars(c, [ra * 100, rb * 100], { w: 0.45 });
+  DV.txt(c.top, c.x(0), c.y(ra * 100) - 8, (ra * 100).toFixed(1) + '%', 'middle'); DV.txt(c.top, c.x(1), c.y(rb * 100) - 8, (rb * 100).toFixed(1) + '%', 'middle');
+  const v = document.getElementById('verdict');
+  v.textContent = Math.abs(ra - rb) < 0.005 ? 'A tie overall.' : ra > rb ? 'A wins overall.' : 'B wins overall.';
+  v.className = 'flag';
+}
+fa.oninput = draw4; fb.oninput = draw4;
+document.getElementById('real').onclick = () => { fa.value = REAL_A; fb.value = REAL_B; draw4(); };
+document.getElementById('same').onclick = () => { fb.value = fa.value; draw4(); };
+fa.value = REAL_A; fb.value = REAL_B; draw4();
+</script>

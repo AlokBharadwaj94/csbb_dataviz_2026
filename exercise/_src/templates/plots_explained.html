@@ -1,0 +1,787 @@
+<!--title: Eight plots, taken apart-->
+<style>
+.toc{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 18px;font-size:16px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}.toc b{display:inline-block;min-width:1.4em}
+.pystatus{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding:10px 14px;border-radius:8px;background:var(--soft);font-size:15px;max-width:78ch}
+.pystatus>span:last-child{flex:1}
+.pystatus .dot{width:11px;height:11px;border-radius:50%;background:var(--s4);flex:none}
+.pystatus[data-state=ready] .dot{background:var(--ok)}.pystatus[data-state=failed] .dot{background:var(--car)}
+.howto{margin:12px 0 0;padding-left:22px;max-width:80ch}.howto li{margin-bottom:4px}
+section.plot{scroll-margin-top:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.two.wideleft{grid-template-columns:minmax(0,1fr);gap:0}
+@media (max-width:900px){.two,.two.wideleft{grid-template-columns:1fr}}
+.part{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:14px 0 6px;font-weight:600}
+.what{max-width:80ch}
+.dtable{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:8px;-webkit-overflow-scrolling:touch}
+.dtable table{border-collapse:collapse;font-size:14px;width:100%}
+.dtable th,.dtable td{padding:4px 10px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+.dtable th.txt,.dtable td.txt{text-align:left}
+.dtable td.idx,.dtable th.idx{color:var(--mut);text-align:right}
+.dtable thead th{position:sticky;top:0;background:var(--bg);z-index:1;vertical-align:bottom;box-shadow:0 1px 0 var(--line)}
+.dtable th button{all:unset;cursor:pointer;font:600 14px Literata,Georgia,serif;color:var(--acc);white-space:normal;display:inline-block;max-width:13ch;line-height:1.25}
+.dtable th button:focus-visible{outline:3px solid var(--car);outline-offset:2px}
+.dtable th button .ar{color:var(--mut);font-weight:400;margin-left:3px}
+.rowcount{font-size:14px;color:var(--mut);margin:4px 0 0}
+pre.code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border-radius:8px;padding:12px 14px;margin:0;overflow:auto;white-space:pre;tab-size:4}
+pre.code .cm{color:var(--ok)}
+.qs{margin:0 0 10px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.qs li{background:var(--soft);border-radius:8px;padding:10px 14px}.qs li b{color:var(--acc);display:block}
+@media (max-width:900px){.qs{grid-template-columns:1fr}}
+.answers{background:var(--soft);border:1.5px solid var(--ok);border-radius:8px;padding:12px 16px 4px;margin:10px 0}
+.answers ul{margin:0 0 8px;padding-left:20px}.answers li{margin-bottom:6px}
+.console{border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;margin:18px 0 6px}
+.console h3{margin:0 0 4px}
+.console textarea{width:100%;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;resize:vertical;white-space:pre;overflow:auto}
+.console .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.console .pystat{font-size:14px;color:var(--mut)}
+.pyout:empty{display:none}
+.pyout{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.pyout pre{font:13.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0 0 10px;overflow:auto;white-space:pre;max-height:420px}
+.pyout .err{color:var(--car);background:light-dark(#fdeced,#2a1517);border-radius:6px;padding:10px 12px;margin:0 0 10px;white-space:pre-wrap}
+.pyout img{display:block;max-width:100%;height:auto;background:#fff;border-radius:6px;margin:0 0 10px}
+.toplink{font-size:14px;margin:8px 0 0}
+.heatlegend{font-size:14px;color:var(--mut)}
+.tapinfo{margin:2px 0 4px;min-height:1.5em}
+.corrtab{overflow:auto}.corrtab table{font-size:14px}
+.corrtab td,.corrtab th{white-space:nowrap}
+</style>
+
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity sheet · block 3 · no code needed (Python optional) · real data</p>
+ <h1>Eight plots, taken apart</h1>
+ <p class="lede">Every plot starts as a table of numbers. When your teacher shows <b>plot N</b> on a slide, open section N below. You will find the data, the plot made from it, and the Python code that makes it.</p>
+ <div class="goal"><b>Your goal:</b> for each plot, trace how the rows of the table turn into marks on the plot, and say what the plot leaves out.</div>
+ <ol class="howto">
+  <li><b>Look at the data.</b> Click a column name to sort the table.</li>
+  <li><b>Find the data in the plot.</b> Hover over (or tap) a mark to see its numbers.</li>
+  <li><b>Read the code.</b> Every step has a comment in plain words.</li>
+  <li><b>Discuss the three questions</b>, then open the answers.</li>
+  <li><b>Optional:</b> change the code in the Python box and press <i>Run</i>.</li>
+ </ol>
+ <div class="pystatus" id="pystatus" data-state="loading" role="status" aria-live="polite"><span class="dot"></span><span id="pystatusText">Python: loading (about 30 MB, first time only)…</span></div>
+ <p class="note" style="margin-top:8px">Tip: open this page at the start of class, so Python has time to load. The tables, plots, code and questions work without Python.</p>
+ <nav aria-label="Contents"><ol class="toc">
+  <li><a href="#plot-1"><b>1</b> Scatter plot</a></li>
+  <li><a href="#plot-2"><b>2</b> Line plot</a></li>
+  <li><a href="#plot-3"><b>3</b> Bar chart</a></li>
+  <li><a href="#plot-4"><b>4</b> Histogram</a></li>
+  <li><a href="#plot-5"><b>5</b> Density plot (KDE)</a></li>
+  <li><a href="#plot-6"><b>6</b> Box plot</a></li>
+  <li><a href="#plot-7"><b>7</b> Violin plot</a></li>
+  <li><a href="#plot-8"><b>8</b> Heatmap</a></li>
+ </ol></nav>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+
+<!-- ======================================================= 1 scatter -->
+<section class="step plot" id="plot-1">
+ <h2><span class="n">1</span>Scatter plot</h2>
+ <p class="what">569 breast tumours, one row each. <b>mean radius</b> is the average size of the cell nuclei in a biopsy image, <b>mean texture</b> is how much the grey level varies inside the nuclei, and <b>diagnosis</b> says whether the tumour was benign or malignant.</p>
+ <div class="two">
+  <div><p class="part">The data</p><div class="dtable" id="t1"></div><p class="rowcount" id="rc1"></p></div>
+  <div><p class="part">The plot</p><svg class="chart" id="c1" role="img" aria-label="Scatter plot of mean texture against mean radius, coloured by diagnosis"></svg>
+   <div class="legend"><span><span class="sw" style="background:var(--s1)"></span>benign</span><span><span class="sw" style="background:var(--s2)"></span>malignant</span></div></div>
+ </div>
+ <div class="two wideleft">
+  <div><p class="part">The code</p>
+<pre class="code" id="code-1">import matplotlib.pyplot as plt
+
+# df is the table above: one row per tumour
+
+# split the rows by diagnosis, so each group gets its own colour
+for diagnosis, colour in [("benign", "#257de0"), ("malignant", "#f47230")]:
+    rows = df[df["diagnosis"] == diagnosis]
+    # each row (each tumour) becomes one point: x = radius, y = texture
+    plt.scatter(rows["mean radius"], rows["mean texture"],
+                color=colour, s=12, alpha=0.55, label=diagnosis)
+
+# label the axes and explain the colours
+plt.xlabel("nucleus radius (mean)")
+plt.ylabel("texture (mean)")
+plt.legend(title="diagnosis")
+plt.show()</pre></div>
+  <div><p class="part">Discuss</p>
+   <ol class="qs">
+    <li><b>Look at the data:</b> sort by <i>mean radius</i>. What are the smallest and the largest tumour, and what was their diagnosis?</li>
+    <li><b>How is the plot built from it?</b> Pick one row and find its point in the plot. Which column sets x, which sets y, and which sets the colour?</li>
+    <li><b>What does it leave out?</b> The full dataset has 30 measurements per tumour. What is missing here? What happens where many points land on top of each other?</li>
+   </ol>
+   <button type="button" class="ghost" data-reveal="ans-1">Show some answers</button>
+   <div class="answers" id="ans-1" hidden><ul>
+    <li><b>Built:</b> each row becomes one point. <i>mean radius</i> sets x, <i>mean texture</i> sets y, <i>diagnosis</i> sets the colour. Nothing is averaged, so every value is kept, with its clusters, gaps and outliers.</li>
+    <li><b>Leaves out:</b> all other columns (2 of 30 are shown), and which point is which: you cannot read a row number off the plot.</li>
+    <li><b>Leaves out:</b> how many points pile up. Where points sit on top of each other, 1 tumour and 20 tumours look almost the same.</li>
+   </ul></div>
+  </div>
+ </div>
+ <div class="console" data-n="1"></div>
+ <p class="toplink"><a href="#top">↑ back to contents</a></p>
+</section>
+
+<!-- ======================================================= 2 line -->
+<section class="step plot" id="plot-2">
+ <h2><span class="n">2</span>Line plot</h2>
+ <p class="what">A brain scan (fMRI) study of 14 people. Each row is one measurement: the brain <b>signal</b> in the parietal region of one <b>subject</b> (s0 to s13) at one <b>timepoint</b> (0 to 18) after a stimulus. <b>event</b> and <b>region</b> are the same in every row: we kept only these.</p>
+ <div class="two">
+  <div><p class="part">The data</p><div class="dtable" id="t2"></div><p class="rowcount" id="rc2"></p></div>
+  <div><p class="part">The plot</p><svg class="chart" id="c2" role="img" aria-label="Line plot of brain signal over time: 14 grey subject lines and a blue mean line"></svg>
+   <div class="legend"><span><span class="sw" style="background:var(--mut)"></span>one subject</span><span><span class="sw" style="background:var(--s1)"></span>mean of 14 subjects</span></div></div>
+ </div>
+ <div class="two wideleft">
+  <div><p class="part">The code</p>
+<pre class="code" id="code-2">import matplotlib.pyplot as plt
+
+# df is the table above: one row per subject per time point
+
+# reshape: one row per time point, one column per subject
+wide = df.pivot_table(index="timepoint", columns="subject", values="signal")
+print(wide.round(2).head())
+
+# each subject becomes one thin grey line, points joined in time order
+plt.plot(wide.index, wide, color="grey", linewidth=1, alpha=0.6)
+
+# at each time point, squeeze the 14 subjects into one number: the mean
+mean = wide.mean(axis=1)
+# one dot per time point, dots connected in time order
+plt.plot(mean.index, mean, color="#257de0", linewidth=3, marker="o")
+
+plt.xlabel("time point")
+plt.ylabel("brain signal")
+plt.show()</pre></div>
+  <div><p class="part">Discuss</p>
+   <ol class="qs">
+    <li><b>Look at the data:</b> how many rows are there for one subject? Sort by <i>signal</i>: which subject has the highest value, and at which time point?</li>
+    <li><b>How is the plot built from it?</b> At time point 5 there are 14 values. How do they become one blue dot? What does the line between two dots stand for?</li>
+    <li><b>What does it leave out?</b> Imagine the blue line alone, without the grey lines. What could a reader no longer see?</li>
+   </ol>
+   <button type="button" class="ghost" data-reveal="ans-2">Show some answers</button>
+   <div class="answers" id="ans-2" hidden><ul>
+    <li><b>Built:</b> x is ordered (time). At each of the 19 time points, the 14 values are averaged into one dot, and the dots are joined in time order. Each grey line is one subject, joined the same way.</li>
+    <li><b>Leaves out:</b> the people behind the mean. Their peak signal ranges from <span class="f" data-f="peak_lo"></span> to <span class="f" data-f="peak_hi"></span>; the blue line alone shows none of that.</li>
+    <li><b>Leaves out:</b> what happened between measurements (the line just fills the gap with a straight piece) and how many measurements are behind each dot.</li>
+   </ul></div>
+  </div>
+ </div>
+ <div class="console" data-n="2"></div>
+ <p class="toplink"><a href="#top">↑ back to contents</a></p>
+</section>
+
+<!-- ======================================================= 3 bar -->
+<section class="step plot" id="plot-3">
+ <h2><span class="n">3</span>Bar chart</h2>
+ <p class="what">The same 569 breast tumours. <b>mean texture</b> is how much the grey level varies inside the cell nuclei; <b>diagnosis</b> is benign or malignant.</p>
+ <div class="two">
+  <div><p class="part">The data</p><div class="dtable" id="t3"></div><p class="rowcount" id="rc3"></p></div>
+  <div><p class="part">The plot</p><svg class="chart" id="c3" role="img" aria-label="Bar chart of mean texture per diagnosis"></svg></div>
+ </div>
+ <div class="two wideleft">
+  <div><p class="part">The code</p>
+<pre class="code" id="code-3">import matplotlib.pyplot as plt
+
+# df is the table above: one row per tumour
+
+# split the rows by diagnosis and squeeze each group into one number: the mean
+means = df.groupby("diagnosis")["mean texture"].mean()
+print(means.round(1))
+
+# bar length = that number; bars start at zero
+plt.bar(means.index, means, color=["#257de0", "#f47230"], width=0.55)
+
+plt.ylabel("texture (mean)")
+plt.show()</pre></div>
+  <div><p class="part">Discuss</p>
+   <ol class="qs">
+    <li><b>Look at the data:</b> sort by <i>mean texture</i>. What are the lowest and highest values? Are the top rows all malignant, and the bottom rows all benign?</li>
+    <li><b>How is the plot built from it?</b> How many rows go into each bar? Which single number sets the bar's height?</li>
+    <li><b>What does it leave out?</b> A new tumour has a texture of 20. Can you tell from the bars whether that is common in both groups?</li>
+   </ol>
+   <button type="button" class="ghost" data-reveal="ans-3">Show some answers</button>
+   <div class="answers" id="ans-3" hidden><ul>
+    <li><b>Built:</b> the rows are split by diagnosis and each group is squeezed into one number: benign, mean of <span class="f" data-f="tex_b_n"></span> tumours = <span class="f" data-f="tex_b_m"></span>; malignant, mean of <span class="f" data-f="tex_m_n"></span> tumours = <span class="f" data-f="tex_m_m"></span>. Bar length = that number, starting at zero.</li>
+    <li><b>Leaves out:</b> the spread. Benign textures run from <span class="f" data-f="tex_b_lo"></span> to <span class="f" data-f="tex_b_hi"></span>, malignant from <span class="f" data-f="tex_m_lo"></span> to <span class="f" data-f="tex_m_hi"></span>: the groups overlap a lot, so a texture of 20 is common in both.</li>
+    <li><b>Leaves out:</b> the shape (one hump or two?), how many tumours are behind each bar, and the values themselves.</li>
+   </ul></div>
+  </div>
+ </div>
+ <div class="console" data-n="3"></div>
+ <p class="toplink"><a href="#top">↑ back to contents</a></p>
+</section>
+
+<!-- ======================================================= 4 histogram -->
+<section class="step plot" id="plot-4">
+ <h2><span class="n">4</span>Histogram</h2>
+ <p class="what">One column: the <b>mean radius</b> (average size of the cell nuclei) of the same 569 breast tumours.</p>
+ <div class="two">
+  <div><p class="part">The data</p><div class="dtable" id="t4"></div><p class="rowcount" id="rc4"></p></div>
+  <div><p class="part">The plot</p><svg class="chart" id="c4" role="img" aria-label="Histogram of mean radius with bins of width 2"></svg>
+   <p class="note">Bin width 2. The number above each bar is its count.</p></div>
+ </div>
+ <div class="two wideleft">
+  <div><p class="part">The code</p>
+<pre class="code" id="code-4">import numpy as np
+import matplotlib.pyplot as plt
+
+# df is the table above: one row per tumour
+
+# cut the range into bins of width 2: 6–8, 8–10, ..., 28–30
+edges = np.arange(6, 32, 2)
+
+# count how many tumours fall into each bin
+counts, _ = np.histogram(df["mean radius"], bins=edges)
+print(counts)
+
+# bar height = count; the bars touch because the bins touch
+plt.hist(df["mean radius"], bins=edges, color="#257de0", edgecolor="white")
+
+plt.xlabel("nucleus radius (mean)")
+plt.ylabel("number of tumours")
+plt.show()</pre></div>
+  <div><p class="part">Discuss</p>
+   <ol class="qs">
+    <li><b>Look at the data:</b> sort by <i>mean radius</i>. What are the smallest and largest values? Scroll through: where do most values lie?</li>
+    <li><b>How is the plot built from it?</b> Which rows of the table end up in the bar from 12 to 14? What would change if the bins were 1 wide, or 6 wide?</li>
+    <li><b>What does it leave out?</b> A tumour with radius 12.1 and one with 13.9 land in the same bar. What else does the histogram lose?</li>
+   </ol>
+   <button type="button" class="ghost" data-reveal="ans-4">Show some answers</button>
+   <div class="answers" id="ans-4" hidden><ul>
+    <li><b>Built:</b> the range is cut into bins of width 2 (6–8, 8–10, …, 28–30). Each tumour is counted in the bin its radius falls into, and bar height = count. For example, the 12–14 bin holds the <span class="f" data-f="bin12"></span> tumours with a radius from 12 up to (not including) 14.</li>
+    <li><b>Leaves out:</b> the exact values inside a bin. You keep the shape and counts you can read.</li>
+    <li><b>The bin width is your choice, and it changes the picture:</b> bins too wide hide detail, bins too narrow turn the shape into noise. Try it: change the 2 in the code.</li>
+   </ul></div>
+  </div>
+ </div>
+ <div class="console" data-n="4"></div>
+ <p class="toplink"><a href="#top">↑ back to contents</a></p>
+</section>
+
+<!-- ======================================================= 5 KDE -->
+<section class="step plot" id="plot-5">
+ <h2><span class="n">5</span>Density plot (KDE)</h2>
+ <p class="what">The same column as plot 4: the <b>mean radius</b> of 569 breast tumours. KDE stands for <i>kernel density estimate</i>; the kernel is a small bell curve (a Gaussian).</p>
+ <div class="two">
+  <div><p class="part">The data</p><div class="dtable" id="t5"></div><p class="rowcount" id="rc5"></p></div>
+  <div><p class="part">The plot</p><svg class="chart" id="c5" role="img" aria-label="Density curve of mean radius with a Gaussian kernel of width 1"></svg>
+   <p class="note">Bell width (bandwidth) 1.0. The small grey ticks at the bottom are the 569 values.</p></div>
+ </div>
+ <div class="two wideleft">
+  <div><p class="part">The code</p>
+<pre class="code" id="code-5">import numpy as np
+import matplotlib.pyplot as plt
+
+# df is the table above: one row per tumour
+x = df["mean radius"].to_numpy()
+
+# the bandwidth: how wide each small bell curve is (your choice)
+bw = 1.0
+# the positions along the x-axis where we draw the curve
+grid = np.linspace(0, 32, 400)
+
+# put a Gaussian bell curve on every value
+# (a table: one row per grid position, one column per tumour)
+distance = (grid[:, None] - x[None, :]) / bw
+bells = np.exp(-0.5 * distance ** 2) / (bw * np.sqrt(2 * np.pi))
+
+# average the bells: that is the density curve (area under it = 1)
+density = bells.mean(axis=1)
+plt.plot(grid, density, color="#257de0", linewidth=2.5)
+
+# small ticks at the bottom: the raw values
+plt.plot(x, np.zeros_like(x), "|", color="black", alpha=0.3)
+
+plt.xlabel("nucleus radius (mean)")
+plt.ylabel("density")
+plt.show()</pre></div>
+  <div><p class="part">Discuss</p>
+   <ol class="qs">
+    <li><b>Look at the data:</b> sort by <i>mean radius</i>. What is the smallest radius that was measured?</li>
+    <li><b>How is the plot built from it?</b> Every value gets its own small bell curve. Why is the curve highest where it is?</li>
+    <li><b>What does it leave out?</b> Read the y-axis: is it the number of tumours? Where does the curve start, compared with the smallest value? Would 10 tumours give an equally smooth curve?</li>
+   </ol>
+   <button type="button" class="ghost" data-reveal="ans-5">Show some answers</button>
+   <div class="answers" id="ans-5" hidden><ul>
+    <li><b>Built:</b> every tumour gets a bell curve of width 1.0, centred on its radius. The 569 bells are added up and divided by 569, so the area under the curve is 1. The curve is highest where many values sit close together.</li>
+    <li><b>Leaves out:</b> the counts. The y-axis is density, not number of tumours, and 10 or 10 000 tumours look equally smooth.</li>
+    <li><b>It can draw values that never occurred:</b> the curve rises before the smallest radius (<span class="f" data-f="rad_min"></span>). The bandwidth is your choice: try 0.15 or 4 in the code.</li>
+   </ul></div>
+  </div>
+ </div>
+ <div class="console" data-n="5"></div>
+ <p class="toplink"><a href="#top">↑ back to contents</a></p>
+</section>
+
+<!-- ======================================================= 6 box -->
+<section class="step plot" id="plot-6">
+ <h2><span class="n">6</span>Box plot</h2>
+ <p class="what">342 penguins measured near Palmer Station, Antarctica. <b>species</b> is Adelie, Chinstrap or Gentoo; <b>flipper_length_mm</b> is the length of the flipper (the penguin's wing) in millimetres.</p>
+ <div class="two">
+  <div><p class="part">The data</p><div class="dtable" id="t6"></div><p class="rowcount" id="rc6"></p></div>
+  <div><p class="part">The plot</p><svg class="chart" id="c6" role="img" aria-label="Box plots of flipper length per species"></svg></div>
+ </div>
+ <div class="two wideleft">
+  <div><p class="part">The code</p>
+<pre class="code" id="code-6">import matplotlib.pyplot as plt
+
+# df is the table above: one row per penguin
+species = ["Adelie", "Chinstrap", "Gentoo"]
+
+# split the rows by species: one list of flipper lengths per box
+groups = [df.loc[df["species"] == s, "flipper_length_mm"] for s in species]
+
+# for each group: sort, find the median and the 25% and 75% points (the box),
+# whiskers to the furthest value within 1.5 box lengths, circles beyond
+boxes = plt.boxplot(groups, whis=1.5, patch_artist=True,
+                    medianprops={"color": "black", "linewidth": 2})
+
+# colour the boxes and name them
+for box, colour in zip(boxes["boxes"], ["#257de0", "#f47230", "#00a383"]):
+    box.set_facecolor(colour)
+    box.set_alpha(0.55)
+plt.xticks([1, 2, 3], species)
+plt.ylabel("flipper length (mm)")
+plt.show()
+
+# the numbers behind each box: 25%, median (50%) and 75%
+quartiles = df.groupby("species")["flipper_length_mm"].quantile([0.25, 0.5, 0.75])
+print(quartiles.unstack())</pre></div>
+  <div><p class="part">Discuss</p>
+   <ol class="qs">
+    <li><b>Look at the data:</b> how many penguins of each species are there? Sort by <i>flipper_length_mm</i>: which species has the shortest and the longest flippers?</li>
+    <li><b>How is the plot built from it?</b> Take the Adelie rows and imagine them sorted. Which value is the median? How would you find the bottom and top of the box? Hover over a box to check.</li>
+    <li><b>What does it leave out?</b> Can you see from the boxes how many penguins each one is based on? Could two very different groups give the same box?</li>
+   </ol>
+   <button type="button" class="ghost" data-reveal="ans-6">Show some answers</button>
+   <div class="answers" id="ans-6" hidden><ul>
+    <li><b>Built:</b> per species, sort the values and find the median and the 25% and 75% points. The box runs from 25% to 75% with a line at the median; whiskers reach the furthest values within 1.5 box lengths; values beyond are drawn as circles. Adelie: 25% = <span class="f" data-f="ad_q1"></span>, median = <span class="f" data-f="ad_q2"></span>, 75% = <span class="f" data-f="ad_q3"></span> mm.</li>
+    <li><b>Leaves out:</b> how many values there are. <span class="f" data-f="n_ch"></span> Chinstrap and <span class="f" data-f="n_ad"></span> Adelie penguins give boxes that look equally solid.</li>
+    <li><b>Leaves out:</b> everything between the five summary numbers, so the shape: a group with two humps can give the same box as a group with one.</li>
+   </ul></div>
+  </div>
+ </div>
+ <div class="console" data-n="6"></div>
+ <p class="toplink"><a href="#top">↑ back to contents</a></p>
+</section>
+
+<!-- ======================================================= 7 violin -->
+<section class="step plot" id="plot-7">
+ <h2><span class="n">7</span>Violin plot</h2>
+ <p class="what">The same 342 penguins as plot 6: <b>species</b> and <b>flipper_length_mm</b> (flipper length in millimetres).</p>
+ <div class="two">
+  <div><p class="part">The data</p><div class="dtable" id="t7"></div><p class="rowcount" id="rc7"></p></div>
+  <div><p class="part">The plot</p><svg class="chart" id="c7" role="img" aria-label="Violin plots of flipper length per species"></svg>
+   <p class="note">Each violin is a density curve with bell width 3 mm, and stops at the shortest and longest flipper of its species.</p></div>
+ </div>
+ <div class="two wideleft">
+  <div><p class="part">The code</p>
+<pre class="code" id="code-7">import numpy as np
+import matplotlib.pyplot as plt
+
+# df is the table above: one row per penguin
+species = ["Adelie", "Chinstrap", "Gentoo"]
+colours = ["#257de0", "#f47230", "#00a383"]
+bw = 3.0   # width of each small bell curve, in mm (your choice)
+
+for i, s in enumerate(species):
+    # 1. take the flipper lengths of one species
+    v = df.loc[df["species"] == s, "flipper_length_mm"].to_numpy()
+    # 2. make a density curve (as in plot 5): a bell on every value, added up
+    y = np.linspace(v.min(), v.max(), 200)
+    d = np.exp(-0.5 * ((y[:, None] - v[None, :]) / bw) ** 2).sum(axis=1)
+    # 3. scale it so the widest point is 0.4, turn it on its side and mirror it
+    d = d / d.max() * 0.4
+    plt.fill_betweenx(y, i - d, i + d, color=colours[i], alpha=0.35)
+
+plt.xticks([0, 1, 2], species)
+plt.ylabel("flipper length (mm)")
+plt.show()</pre></div>
+  <div><p class="part">Discuss</p>
+   <ol class="qs">
+    <li><b>Look at the data:</b> which species has the fewest penguins in the table? (Sort by <i>species</i> and scroll, or use the box plot answers.)</li>
+    <li><b>How is the plot built from it?</b> Where is the Gentoo violin widest? What does a wide part of a violin mean, in terms of rows in the table?</li>
+    <li><b>What does it leave out?</b> Can you tell from the violins which species has the fewest penguins? Compare with the box plot in section 6: what does each one show that the other does not?</li>
+   </ol>
+   <button type="button" class="ghost" data-reveal="ans-7">Show some answers</button>
+   <div class="answers" id="ans-7" hidden><ul>
+    <li><b>Built:</b> the rows are split by species; for each group a density curve (plot 5) is made, turned on its side and mirrored. Width = how many penguins have a flipper length near that height.</li>
+    <li><b>Leaves out:</b> how many values. <span class="f" data-f="n_ch2"></span> Chinstrap and <span class="f" data-f="n_ad2"></span> Adelie penguins give violins that look equally smooth and confident (on the slides: 6 and 123 Gentoo penguins).</li>
+    <li><b>Leaves out:</b> the individual values (you can add them as dots) and everything a density plot leaves out. It does show the shape, which the box hides.</li>
+   </ul></div>
+  </div>
+ </div>
+ <div class="console" data-n="7"></div>
+ <p class="toplink"><a href="#top">↑ back to contents</a></p>
+</section>
+
+<!-- ======================================================= 8 heatmap -->
+<section class="step plot" id="plot-8">
+ <h2><span class="n">8</span>Heatmap</h2>
+ <p class="what">The same 569 breast tumours, now with all 10 measurements whose name starts with "mean": size, shape and texture of the cell nuclei, each averaged over the nuclei in one image. The heatmap does not show these values directly. It shows, for each pair of columns, how strongly they go up and down together: the <b>correlation</b>, a number from −1 to +1.</p>
+ <p class="part">The data</p><div class="dtable" id="t8"></div><p class="rowcount" id="rc8"></p>
+ <div class="two">
+  <div><p class="part">The plot</p><svg class="chart" id="c8" role="img" aria-label="Correlation heatmap of the 10 mean measurements"></svg></div>
+  <div><p class="part">Reading the colours</p><p class="heatlegend">Blue −1, white 0, orange +1 (correlation). Hover over or tap a cell to see its number.</p>
+   <p class="heatlegend">Rows and columns are the same 10 measurements; the word "mean" is left out of the labels.</p>
+   <button type="button" class="ghost" data-reveal="corr8">Show the 100 numbers behind the colours</button>
+  </div>
+ </div>
+ <div class="corrtab" id="corr8" hidden></div>
+ <p class="part">The code</p>
+<pre class="code" id="code-8">import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
+
+# df is the table above: 10 measurement columns, one row per tumour
+
+# squeeze each pair of columns into one number: the correlation (-1 to +1)
+corr = df.corr()
+print(corr.round(2))
+
+# a colour map: blue for -1, white for 0, orange for +1
+cmap = LinearSegmentedColormap.from_list("bwo", ["#257de0", "white", "#f47230"])
+
+# each number in the 10 x 10 table becomes one coloured cell
+plt.imshow(corr, cmap=cmap, vmin=-1, vmax=1)
+plt.colorbar(label="correlation")
+
+# name the rows and columns (drop the word "mean " to save space)
+names = [c.replace("mean ", "") for c in corr.columns]
+plt.xticks(range(10), names, rotation=90)
+plt.yticks(range(10), names)
+plt.show()</pre>
+ <p class="part">Discuss</p>
+   <ol class="qs">
+    <li><b>Look at the data:</b> sort by <i>mean radius</i>. Do <i>mean perimeter</i> and <i>mean area</i> go up with it? Does <i>mean fractal dimension</i>?</li>
+    <li><b>How is the plot built from it?</b> One cell compares two columns. Which colour means "go up together"? Why is the diagonal always the darkest orange?</li>
+    <li><b>What does it leave out?</b> Can you read the exact correlation of <i>smoothness</i> and <i>area</i> from the colour? Where did the 569 tumours go? What would happen if the rows and columns were in a random order?</li>
+   </ol>
+   <button type="button" class="ghost" data-reveal="ans-8">Show some answers</button>
+   <div class="answers" id="ans-8" hidden><ul>
+    <li><b>Built:</b> for each pair of columns, the 569 pairs of values are squeezed into one number, the correlation (+1: they rise together, 0: no straight-line link, −1: one rises as the other falls). Each of the 10 × 10 numbers becomes one cell, and a colour map turns the number into a colour. The diagonal is each column with itself: always +1.</li>
+    <li><b>Leaves out:</b> exact values (colour is the hardest channel to read precisely) and the tumours themselves: 569 rows become 100 numbers, and a correlation says nothing about the shape of the relationship.</li>
+    <li><b>Leaves out:</b> patterns, if the rows are in a poor order. Blocks of similar measurements show up only when similar rows sit next to each other (see the two heatmaps on the slides).</li>
+   </ul></div>
+ <div class="console" data-n="8"></div>
+ <p class="toplink"><a href="#top">↑ back to contents</a></p>
+</section>
+
+</div></main>
+<footer class="band"><div class="wrap">Data: Breast Cancer Wisconsin (Diagnostic) dataset, Wolberg, Street &amp; Mangasarian, UCI Machine Learning Repository (via scikit-learn); <code>fmri</code> example dataset from seaborn (parietal region, stimulus events); Palmer Penguins, Gorman, Williams &amp; Fraser (2014), PLoS ONE 9(3): e90081, via the palmerpenguins / seaborn datasets (2 penguins without a flipper length are left out). Live Python: <a href="https://pyodide.org">Pyodide</a> (runs in your browser; nothing is sent anywhere).</div></footer>
+
+<script>
+document.body.id = 'top';
+const BC = DATA.bc, FM = DATA.fmri, PEN = DATA.pen, FX = DATA.facts;
+const FEATS = Object.keys(BC).filter(k => k.startsWith('mean '));
+const DIAG_COL = { benign: 'var(--s1)', malignant: 'var(--s2)' };
+const SPECIES = ['Adelie', 'Chinstrap', 'Gentoo'], SP_COL = ['var(--s1)', 'var(--s2)', 'var(--s3)'];
+// which columns of which dataset each section uses (also what Python gets as df)
+const SECT = {
+  1: { src: BC, cols: ['mean radius', 'mean texture', 'diagnosis'] },
+  2: { src: FM, cols: ['subject', 'timepoint', 'event', 'region', 'signal'] },
+  3: { src: BC, cols: ['mean texture', 'diagnosis'] },
+  4: { src: BC, cols: ['mean radius'] },
+  5: { src: BC, cols: ['mean radius'] },
+  6: { src: PEN, cols: ['species', 'flipper_length_mm'] },
+  7: { src: PEN, cols: ['species', 'flipper_length_mm'] },
+  8: { src: BC, cols: FEATS },
+};
+const safely = (what, f) => { try { f(); } catch (e) { console.warn('Could not draw ' + what, e); } };
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/* ---------- sortable data tables ---------- */
+function makeTable(n) {
+  const { src, cols } = SECT[n], N = src[cols[0]].length;
+  const isNum = cols.map(c => typeof src[c][0] === 'number');
+  let order = Array.from({ length: N }, (_, i) => i), sortCol = -1, dir = 1;
+  const box = document.getElementById('t' + n);
+  const head = '<th class="idx"><button type="button" data-c="-1">row<span class="ar"></span></button></th>' +
+    cols.map((c, j) => `<th class="${isNum[j] ? '' : 'txt'}"><button type="button" data-c="${j}" aria-label="Sort by ${esc(c)}">${esc(c)}<span class="ar">↕</span></button></th>`).join('');
+  box.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody></tbody></table>`;
+  const tb = box.querySelector('tbody');
+  const render = () => {
+    let h = '';
+    for (const i of order) { h += `<tr><td class="idx">${i}</td>`; cols.forEach((c, j) => { h += `<td class="${isNum[j] ? '' : 'txt'}">${esc(src[c][i])}</td>`; }); h += '</tr>'; }
+    tb.innerHTML = h;
+    box.querySelectorAll('th button').forEach(b => { const j = +b.dataset.c, ar = b.querySelector('.ar');
+      ar.textContent = j === sortCol ? (dir > 0 ? '▲' : '▼') : (j === -1 ? '' : '↕');
+      b.closest('th').setAttribute('aria-sort', j === sortCol ? (dir > 0 ? 'ascending' : 'descending') : 'none'); });
+  };
+  box.querySelectorAll('th button').forEach(b => b.addEventListener('click', () => {
+    const j = +b.dataset.c; dir = j === sortCol ? -dir : 1; sortCol = j;
+    if (j === -1) order.sort((a, b2) => dir * (a - b2));
+    else { const v = src[cols[j]];
+      order.sort((a, b2) => { const x = v[a], y = v[b2]; const r = isNum[j] ? x - y : String(x).localeCompare(String(y), 'en', { numeric: true }); return dir * (r || a - b2); }); }
+    render(); }));
+  render();
+  document.getElementById('rc' + n).textContent = `${N} rows × ${cols.length} column${cols.length > 1 ? 's' : ''} · click a column name to sort (click again to reverse)`;
+}
+for (let n = 1; n <= 8; n++) safely('table ' + n, () => makeTable(n));
+
+/* ---------- code blocks: grey out nothing, just tint full-line comments ---------- */
+const CODE = {};
+for (let n = 1; n <= 8; n++) safely('code ' + n, () => {
+  const pre = document.getElementById('code-' + n); CODE[n] = pre.textContent;
+  pre.innerHTML = CODE[n].split('\n').map(l => /^\s*#/.test(l) ? `<span class="cm">${esc(l)}</span>` : esc(l)).join('\n');
+});
+
+/* ---------- facts quoted in the answers ---------- */
+const radii = BC['mean radius'];
+const factVals = { peak_lo: FX.peak_lo.toFixed(2), peak_hi: FX.peak_hi.toFixed(2),
+  tex_b_n: FX.tex.benign[3], tex_b_m: FX.tex.benign[0].toFixed(1), tex_b_lo: FX.tex.benign[1], tex_b_hi: FX.tex.benign[2],
+  tex_m_n: FX.tex.malignant[3], tex_m_m: FX.tex.malignant[0].toFixed(1), tex_m_lo: FX.tex.malignant[1], tex_m_hi: FX.tex.malignant[2],
+  bin12: radii.filter(v => v >= 12 && v < 14).length, rad_min: FX.rad_min,
+  ad_q1: FX.pen_q.Adelie[0], ad_q2: FX.pen_q.Adelie[1], ad_q3: FX.pen_q.Adelie[2],
+  n_ch: FX.pen_n.Chinstrap, n_ad: FX.pen_n.Adelie, n_ch2: FX.pen_n.Chinstrap, n_ad2: FX.pen_n.Adelie };
+document.querySelectorAll('.f').forEach(s => { s.textContent = factVals[s.dataset.f]; });
+
+/* ---------- the eight plots (same data and choices as the slides) ---------- */
+const NARROW = window.innerWidth < 600, PW = NARROW ? 400 : 560, H = NARROW ? 330 : 360;
+const addTitle = (e, s) => { DV.el('title', {}, e).textContent = s; return e; };
+
+safely('scatter', () => {   // 1
+  const c = DV.frame(document.getElementById('c1'), { x: [5, 30], y: [8, 42], xlab: 'nucleus radius (mean)', ylab: 'texture (mean)', w: PW, h: H });
+  const D = BC.diagnosis;
+  DV.scatter(c, radii, BC['mean texture'], { col: D.map(d => DIAG_COL[d]), r: 3, alpha: 0.55,
+    tips: D.map((d, i) => `row ${i}: radius ${radii[i]}, texture ${BC['mean texture'][i]}, ${d}`) });
+});
+
+safely('line', () => {   // 2
+  const subs = [...new Set(FM.subject)], T = [...new Set(FM.timepoint)].sort((a, b) => a - b);
+  const by = {}; subs.forEach(s => by[s] = T.map(() => null));
+  FM.subject.forEach((s, i) => { by[s][T.indexOf(FM.timepoint[i])] = FM.signal[i]; });
+  const mean = T.map((_, k) => DV.mean(subs.map(s => by[s][k])));
+  const c = DV.frame(document.getElementById('c2'), { x: [0, 18], y: [-0.3, 0.6], xlab: 'time point', ylab: 'brain signal', w: PW, h: H });
+  subs.forEach(s => addTitle(DV.line(c, T, by[s], { col: 'var(--mut)', w: 1.2, alpha: 0.55 }), 'subject ' + s));
+  DV.line(c, T, mean, { col: 'var(--s1)', w: 3.2 });
+  DV.scatter(c, T, mean, { col: 'var(--s1)', r: 4, alpha: 1, tips: T.map((t, k) => `time point ${t}: mean of ${subs.length} subjects = ${mean[k].toFixed(3)}`) });
+});
+
+safely('bar', () => {   // 3
+  const tex = BC['mean texture'], g = ['benign', 'malignant'];
+  const m = g.map(d => DV.mean(tex.filter((_, i) => BC.diagnosis[i] === d)));
+  const n = g.map(d => BC.diagnosis.filter(x => x === d).length);
+  const c = DV.frame(document.getElementById('c3'), { cats: g, y: [0, 32], ylab: 'texture (mean)', w: PW, h: H });
+  DV.bars(c, m, { cols: g.map(d => DIAG_COL[d]), w: 0.55, tips: g.map((d, i) => `${d}: mean of ${n[i]} tumours = ${m[i].toFixed(2)}`) });
+  m.forEach((v, i) => DV.txt(c.top, c.x(i), c.y(v) - 8, 'mean ' + v.toFixed(1), 'middle', 'lab'));
+});
+
+safely('histogram', () => {   // 4
+  const edges = DV.range(6, 30, 13);   // 6, 8, …, 30: bins of width 2
+  const cnt = edges.slice(0, -1).map((a, k) => radii.filter(v => v >= a && (v < edges[k + 1] || (k === edges.length - 2 && v <= edges[k + 1]))).length);
+  const c = DV.frame(document.getElementById('c4'), { x: [5, 30], y: [0, Math.max(...cnt) * 1.15], xlab: 'nucleus radius (mean)', ylab: 'number of tumours', w: PW, h: H });
+  cnt.forEach((n, k) => { if (!n) return;
+    addTitle(DV.el('rect', { x: c.x(edges[k]) + 0.5, y: c.y(n), width: c.x(edges[k + 1]) - c.x(edges[k]) - 1, height: c.y(0) - c.y(n), style: 'fill:var(--s1);opacity:.8' }, c.g),
+      `${edges[k]} to ${edges[k + 1]}: ${n} tumours`);
+    DV.txt(c.top, (c.x(edges[k]) + c.x(edges[k + 1])) / 2, c.y(n) - 5, String(n), 'middle', 'mut'); });
+});
+
+safely('density', () => {   // 5
+  const grid = DV.range(0, 32, 400), d = DV.kde(radii, grid, 1.0);
+  const c = DV.frame(document.getElementById('c5'), { x: [0, 32], y: [0, Math.max(...d) * 1.15], xlab: 'nucleus radius (mean)', ylab: 'density', w: PW, h: H });
+  radii.forEach(v => DV.el('line', { x1: c.x(v), x2: c.x(v), y1: c.ph, y2: c.ph - 9, style: 'stroke:var(--ink);stroke-width:1;opacity:.25' }, c.g));
+  DV.line(c, grid, d, { col: 'var(--s1)', w: 2.6 });
+});
+
+const penGroups = SPECIES.map(s => PEN.flipper_length_mm.filter((_, i) => PEN.species[i] === s));
+safely('box', () => {   // 6
+  const c = DV.frame(document.getElementById('c6'), { cats: SPECIES, y: [165, 240], ylab: 'flipper length (mm)', w: PW, h: H });
+  DV.box(c, penGroups, { cols: SP_COL, w: 0.45 });
+});
+
+safely('violin', () => {   // 7
+  const c = DV.frame(document.getElementById('c7'), { cats: SPECIES, y: [165, 240], ylab: 'flipper length (mm)', w: PW, h: H });
+  DV.violin(c, penGroups, { cols: SP_COL, w: 0.8, bw: 3.0, alpha: 0.35 });
+});
+
+safely('heatmap', () => {   // 8
+  const n = FEATS.length, short = FEATS.map(f => f.replace('mean ', ''));
+  const R = FEATS.map(a => FEATS.map(b => DV.pearson(BC[a], BC[b])));
+  const BLUE = [37, 125, 224], ORANGE = [244, 114, 48];
+  const colour = v => { const t = Math.min(1, Math.abs(v)), c = v >= 0 ? ORANGE : BLUE;
+    return `rgb(${c.map(x => Math.round(255 + (x - 255) * t)).join(',')})`; };
+  const svg = document.getElementById('c8'), cell = NARROW ? 26 : 34, ox = 128, oy = 8, W = ox + n * cell + 78, Hh = oy + n * cell + 118;
+  svg.innerHTML = ''; svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+  const g = DV.el('g', {}, svg);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++)
+      addTitle(DV.el('rect', { x: ox + j * cell, y: oy + i * cell, width: cell - 2, height: cell - 2, fill: colour(R[i][j]) }, g),
+        `${short[i]} × ${short[j]}: correlation ${DV.fmt(R[i][j], 2)}`);
+    DV.txt(g, ox - 8, oy + i * cell + cell * 0.62, short[i], 'end', 'lab');
+    const t = DV.txt(g, 0, 0, short[i], 'end', 'lab');
+    t.setAttribute('transform', `translate(${ox + i * cell + cell * 0.6},${oy + n * cell + 6}) rotate(-50)`);
+  }
+  // colour bar
+  const defs = DV.el('defs', {}, svg), lg = DV.el('linearGradient', { id: 'hm-grad', x1: 0, x2: 0, y1: 1, y2: 0 }, defs);
+  [[0, colour(-1)], [0.5, colour(0)], [1, colour(1)]].forEach(([o, c]) => DV.el('stop', { offset: o, 'stop-color': c }, lg));
+  const bx = ox + n * cell + 16;
+  DV.el('rect', { x: bx, y: oy, width: 14, height: n * cell - 2, fill: 'url(#hm-grad)', stroke: 'var(--line)' }, g);
+  [[1, '+1'], [0, '0'], [-1, '−1']].forEach(([v, s]) => DV.txt(g, bx + 20, oy + (1 - v) / 2 * (n * cell - 2) + 5, s, 'start', 'mut'));
+  // the numbers, for the reveal
+  document.getElementById('corr8').innerHTML = '<table class="readout"><thead><tr><th></th>' + short.map(s => `<th>${esc(s)}</th>`).join('') + '</tr></thead><tbody>' +
+    R.map((row, i) => `<tr><th>${esc(short[i])}</th>` + row.map(v => `<td>${DV.fmt(v, 2)}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+});
+
+/* ---------- tap or click a mark to read its numbers (tooltips do not show on touch screens) ---------- */
+safely('readouts', () => document.querySelectorAll('svg.chart').forEach(svg => {
+  const p = document.createElement('p'); p.className = 'note tapinfo'; p.setAttribute('aria-live', 'polite');
+  p.textContent = 'Hover over or tap a mark to read its numbers.';
+  svg.after(p);
+  svg.addEventListener('click', e => { const t = e.target.querySelector && e.target.querySelector(':scope > title'); if (t) p.textContent = t.textContent; });
+}));
+
+/* ---------- Plan A: a live Python console in every section (Pyodide) ---------- */
+const PYODIDE_VERSION = '0.27.7';
+const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
+const PY = { state: 'loading', py: null, json: {} };
+const PY_SETUP = `
+import io, json, ast, base64, contextlib, traceback
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+pd.set_option("display.width", 160)
+pd.set_option("display.max_columns", 12)
+plt.rcParams.update({"figure.figsize": (6.4, 4.2), "figure.dpi": 100, "axes.spines.top": False, "axes.spines.right": False})
+plt.show = lambda *a, **k: None          # figures are collected after each run
+_DATA = {}
+_HINTS = {
+    "NameError": "Python does not know this name. Check the spelling, and check that the line that creates it ran.",
+    "KeyError": "There is no column (or row) with this name. Column names must match exactly, for example 'mean radius' with a space.",
+    "SyntaxError": "Python could not read this line. Look for a missing bracket, quote, comma or colon.",
+    "IndentationError": "The spaces at the start of a line do not line up. Lines inside a for-loop need the same indent.",
+    "TypeError": "A function got the wrong kind of value, or the wrong number of values.",
+    "ValueError": "A function got a value it cannot use, for example lists of different lengths.",
+    "AttributeError": "This thing has no part with that name. Check the spelling after the dot.",
+}
+def _is_mpl(v):
+    if isinstance(v, (list, tuple)) and v:
+        return all(_is_mpl(x) for x in v)
+    return type(v).__module__.startswith("matplotlib")
+def _run(key, code, data_json):
+    if key not in _DATA:
+        _DATA[key] = pd.DataFrame(json.loads(data_json))
+    ns = {"__name__": "__main__", "pd": pd, "np": np, "plt": plt, "df": _DATA[key].copy()}
+    out, err, imgs = io.StringIO(), "", []
+    plt.close("all")
+    try:
+        tree = ast.parse(code, "<your code>")
+        last = None
+        if tree.body and isinstance(tree.body[-1], ast.Expr):
+            last = ast.Expression(tree.body.pop().value)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            exec(compile(tree, "<your code>", "exec"), ns)
+            if last is not None:
+                v = eval(compile(last, "<your code>", "eval"), ns)
+                if v is not None and not _is_mpl(v):
+                    print(repr(v))
+    except SyntaxError as e:
+        name = type(e).__name__
+        err = f"Python could not read your code (line {e.lineno}): {e.msg}\\n{_HINTS.get(name, '')}"
+    except Exception as e:
+        name = type(e).__name__
+        lines = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == "<your code>"]
+        where = f" at line {lines[-1]}" if lines else ""
+        err = f"Python stopped{where}. {name}: {e}\\n{_HINTS.get(name, '')}"
+    for num in plt.get_fignums():
+        try:
+            fig = plt.figure(num)
+            buf = io.BytesIO()
+            fig.savefig(buf, format="png", dpi=100, bbox_inches="tight", facecolor="white")
+            imgs.append(base64.b64encode(buf.getvalue()).decode())
+        except Exception as e:
+            err += f"\\nThe figure could not be drawn: {type(e).__name__}: {e}"
+    plt.close("all")
+    text = out.getvalue()
+    if len(text) > 20000:
+        text = text[:20000] + "\\n... (output cut short)"
+    return json.dumps({"text": text, "error": err.strip(), "imgs": imgs})
+`;
+
+function setPy(state, msg) {
+  PY.state = state;
+  const box = document.getElementById('pystatus');
+  if (box) { box.dataset.state = state; document.getElementById('pystatusText').textContent = msg; }
+  const small = state === 'ready' ? 'Python is ready.' : state === 'failed' ? 'Python could not load, so Run is switched off. Everything else on this page still works.' : msg;
+  document.querySelectorAll('.console .pystat').forEach(s => { s.textContent = small; });
+  document.querySelectorAll('.console .run').forEach(b => { b.disabled = state !== 'ready'; });
+}
+
+function buildConsoles() {
+  document.querySelectorAll('.console').forEach(box => {
+    const n = box.dataset.n, code = CODE[n] || '';
+    box.innerHTML = `<h3>Try it in Python (optional)</h3>
+      <p class="note" style="margin:0 0 8px">Edit the code and press Run (or Ctrl + Enter). <code>df</code> is the table of section ${n}. Each run starts again from the original table. Try for example <code>df.describe()</code> or <code>df.head()</code>.</p>
+      <label class="note" for="ta-${n}" style="display:block">Code for plot ${n}</label>
+      <textarea id="ta-${n}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" rows="${Math.min(26, code.split('\n').length + 1)}"></textarea>
+      <div class="btns"><button type="button" class="run" disabled>Run</button><button type="button" class="ghost reset">Reset code</button><span class="pystat" aria-live="polite"></span></div>
+      <div class="pyout" aria-live="polite"></div>`;
+    const ta = box.querySelector('textarea'), out = box.querySelector('.pyout');
+    ta.value = code;
+    box.querySelector('.run').addEventListener('click', () => runCode(n, box));
+    box.querySelector('.reset').addEventListener('click', () => { ta.value = CODE[n]; out.innerHTML = ''; });
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (PY.state === 'ready') runCode(n, box); }
+      else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); }
+    });
+  });
+}
+
+function dataJson(n) {
+  if (!PY.json[n]) { const { src, cols } = SECT[n], o = {}; cols.forEach(c => { o[c] = src[c]; }); PY.json[n] = JSON.stringify(o); }
+  return PY.json[n];
+}
+
+async function runCode(n, box) {
+  const ta = box.querySelector('textarea'), out = box.querySelector('.pyout'), btn = box.querySelector('.run');
+  if (PY.state !== 'ready' || !PY.py) return;
+  btn.disabled = true; out.innerHTML = '<p class="note">Running…</p>';
+  await new Promise(r => setTimeout(r, 30));   // let the page show "Running…" first
+  let res;
+  try {
+    const f = PY.py.globals.get('_run');
+    try { res = JSON.parse(f(String(n), ta.value, dataJson(n))); } finally { f.destroy(); }
+  } catch (e) {
+    res = { text: '', error: 'Something went wrong while running Python: ' + (e && e.message ? e.message.split('\n').slice(-3).join('\n') : e), imgs: [] };
+  }
+  let h = '';
+  if (res.error) h += `<div class="err">${esc(res.error)}</div>`;
+  if (res.text) h += `<pre>${esc(res.text)}</pre>`;
+  res.imgs.forEach((b, k) => { h += `<img alt="Figure ${k + 1} made by your code" src="data:image/png;base64,${b}">`; });
+  if (!h) h = '<p class="note">Your code ran. It printed nothing and drew no figure.</p>';
+  out.innerHTML = h;
+  btn.disabled = PY.state !== 'ready';
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script'); s.src = src; s.async = true;
+    s.onload = resolve; s.onerror = () => reject(new Error('could not download ' + src));
+    document.head.appendChild(s);
+  });
+}
+
+async function loadPython() {
+  const slow = setTimeout(() => { if (PY.state === 'loading') setPy('loading', document.getElementById('pystatusText').textContent.replace(/…$/, '') + '… (still loading: a slow network can take a few minutes)'); }, 90000);
+  try {
+    setPy('loading', 'Python: loading (about 30 MB, first time only)…');
+    await loadScript(PYODIDE_URL + 'pyodide.js');
+    if (typeof loadPyodide !== 'function') throw new Error('Pyodide did not start');
+    setPy('loading', 'Python: starting…');
+    const py = await loadPyodide({ indexURL: PYODIDE_URL, stdout: () => {}, stderr: () => {} });
+    setPy('loading', 'Python: loading numpy, pandas and matplotlib…');
+    await py.loadPackage(['numpy', 'pandas', 'matplotlib'], { messageCallback: () => {}, errorCallback: m => console.warn(m) });
+    setPy('loading', 'Python: almost ready…');
+    await new Promise(r => setTimeout(r, 30));
+    py.runPython(PY_SETUP);
+    PY.py = py;
+    setPy('ready', 'Python: ready. You can run the code in every section.');
+  } catch (e) {
+    console.warn('Python could not load:', e);
+    setPy('failed', 'Python could not load. Everything else on this page still works.');
+  } finally { clearTimeout(slow); }
+}
+
+safely('consoles', buildConsoles);
+setPy('loading', 'Python: loading (about 30 MB, first time only)…');
+setTimeout(() => { loadPython().catch(e => { console.warn(e); setPy('failed', 'Python could not load. Everything else on this page still works.'); }); }, 50);
+</script>

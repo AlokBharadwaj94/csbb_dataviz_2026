@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which treatment is better?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* Shared style for the CSBB dataviz activity sheets.
+   Matches the plaque exercise: white and ink, prussian blue for actions, carmine for warnings, Literata. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e7e9ed);--mut:light-dark(#555b66,#9ba2ae);
+  --line:light-dark(#dadde2,#2b303a);--soft:light-dark(#f3f5f8,#171b22);
+  --acc:light-dark(#0b4f8a,#86b6e8);--acc2:light-dark(#0b4f8a,#1f5f9c);--car:light-dark(#c1121f,#ff6b74);--ok:light-dark(#1a7f4b,#4cc38a);
+  --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00a383,#00b894);--s4:light-dark(#d28e05,#f2a600);--s5:light-dark(#6a4ce2,#9b87f0);--s6:light-dark(#d4467e,#ee7fac);
+  --grid:light-dark(#eceef1,#232832)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;font-variant-numeric:tabular-nums}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}.wrap{max-width:1080px;margin:0 auto}
+.kicker{font-size:14px;color:var(--mut);letter-spacing:.02em;margin:0 0 6px}
+h1{font-size:clamp(30px,4.2vw,44px);line-height:1.08;margin:0 0 12px;font-weight:600;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 10px;font-weight:600}
+h3{font-size:19px;margin:18px 0 6px;font-weight:600}
+p{margin:0 0 12px}.lede{max-width:70ch;font-size:18px}
+a{color:var(--acc)}
+.goal{border:1.5px solid var(--acc);border-radius:8px;padding:14px 18px;margin:18px 0 0;max-width:78ch}
+.goal b{color:var(--acc)}
+.step{border-top:1px solid var(--line);padding:26px 0 10px}
+.step h2 .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc2);color:#fff;font-size:18px;margin-right:10px;vertical-align:2px}
+.task{background:var(--soft);border-radius:8px;padding:12px 16px;margin:10px 0 14px;max-width:80ch}
+.task b:first-child{color:var(--acc)}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.chart{width:100%;height:auto;display:block;color:var(--ink)}
+.chart text{fill:currentColor;font:13px Literata,Georgia,serif}
+.chart .lab{font-size:14px}.chart .mut{fill:var(--mut)}
+.chart .grid{stroke:var(--grid);stroke-width:1}.chart .axis{stroke:var(--mut);stroke-width:1}.chart .tick{stroke:var(--mut)}
+button{font:600 15px Literata,Georgia,serif;min-height:40px;padding:0 16px;border-radius:6px;border:1.5px solid var(--acc2);background:var(--acc2);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--car);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.seg button{background:transparent;color:var(--acc);min-height:36px;padding:0 12px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--acc2);color:#fff}
+.ctl{margin:8px 0 12px}.ctl label{display:block;font-size:14px;color:var(--mut);margin-bottom:2px}
+.ctl output{font-weight:600;color:var(--ink)}
+input[type=range]{width:100%;accent-color:#0b4f8a;height:32px}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.choices button{background:transparent;color:var(--ink);border-color:var(--line);font-weight:400}
+.choices button[aria-pressed=true]{border-color:var(--acc);background:var(--acc2);color:#fff}
+.note{font-size:14px;color:var(--mut)}
+.readout{font-size:15px;border-collapse:collapse;width:100%;margin:6px 0 12px}
+.readout th,.readout td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}
+.readout th:first-child,.readout td:first-child{text-align:left}
+.readout th{font-weight:600;color:var(--mut);font-size:13px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut);margin:4px 0}
+.flag{font-weight:600}.flag.good{color:var(--ok)}.flag.bad{color:var(--car)}
+.big{font-size:clamp(34px,4vw,46px);font-weight:600;line-height:1;color:var(--acc)}
+.big.r{color:var(--car)}
+.duo{display:flex;flex-wrap:wrap;gap:28px;margin:8px 0 14px}.duo span{display:block;font-size:14px;color:var(--mut);max-width:20ch}
+.discuss{border-left:none;padding:0;margin:0 0 10px}
+.discuss li{margin-bottom:6px}
+.lesson{background:var(--soft);border:1.5px solid var(--ok);border-radius:8px;padding:16px 20px;margin:12px 0}
+.lesson h2{color:var(--ok)}
+.lesson ul{margin:0;padding-left:20px}.lesson li{margin-bottom:8px}
+table.keep{border-collapse:collapse;font-size:15px;margin:10px 0;width:100%}
+table.keep th,table.keep td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.keep th{color:var(--mut);font-size:13px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.canvasbox{position:relative;width:100%;max-width:520px;background:#000;border-radius:6px;overflow:hidden}
+.canvasbox canvas{display:block;width:100%;height:auto;cursor:crosshair}
+.canvasbox svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sim{font-size:12px;letter-spacing:.06em;color:var(--mut)}
+
+</style>
+<script>
+/* dv.js: tiny plotting + UI helpers shared by the CSBB dataviz activity sheets.
+   No external libraries, so every sheet works offline. */
+const DV = (() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const COL = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
+
+  /* ---------- statistics ---------- */
+  const sum = a => a.reduce((s, v) => s + v, 0);
+  const mean = a => sum(a) / a.length;
+  const sd = a => { const m = mean(a); return Math.sqrt(sum(a.map(v => (v - m) ** 2)) / (a.length - 1)); };
+  const sem = a => sd(a) / Math.sqrt(a.length);
+  const sorted = a => [...a].sort((x, y) => x - y);
+  const quantile = (a, p) => { const s = sorted(a), i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+  const pearson = (x, y) => { const mx = mean(x), my = mean(y); let a = 0, b = 0, c = 0;
+    for (let i = 0; i < x.length; i++) { a += (x[i] - mx) * (y[i] - my); b += (x[i] - mx) ** 2; c += (y[i] - my) ** 2; }
+    return a / Math.sqrt(b * c); };
+  const linreg = (x, y) => { const mx = mean(x), my = mean(y); let a = 0, b = 0;
+    for (let i = 0; i < x.length; i++) { a += (x[i] - mx) * (y[i] - my); b += (x[i] - mx) ** 2; }
+    const slope = a / b; return { slope, icpt: my - slope * mx }; };
+  const scottBw = a => 1.06 * sd(a) * a.length ** -0.2;
+  const kde = (a, grid, bw) => { bw = bw || scottBw(a); const k = 1 / (a.length * bw * Math.sqrt(2 * Math.PI));
+    return grid.map(g => { let s = 0; for (const v of a) s += Math.exp(-0.5 * ((g - v) / bw) ** 2); return s * k; }); };
+  const range = (lo, hi, n) => Array.from({ length: n }, (_, i) => lo + (hi - lo) * i / (n - 1));
+  // seeded random numbers so every student sees the same jitter
+  const rng = seed => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  const sample = (a, n, seed) => { const r = rng(seed), b = [...a];
+    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+    return b.slice(0, n); };
+  const fmt = (v, d) => { if (d === undefined) { const a = Math.abs(v); d = a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 3; }
+    return v.toFixed(d).replace('-', '−'); };
+
+  /* ---------- axes ---------- */
+  const niceTicks = (lo, hi, n = 5) => {
+    const step0 = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(step0)), e = step0 / mag;
+    const step = (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1) * mag, t = [];
+    for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-9; v += step) t.push(+v.toFixed(10));
+    return t; };
+  const tickFmt = t => { const s = String(t); return s.length > 7 ? (+t).toPrecision(3) : s.replace('-', '−'); };
+  let clipId = 0;
+  const txt = (p, x, y, s, anchor = 'start', cls = '') => { const t = el('text', { x, y, 'text-anchor': anchor, class: cls }, p); t.textContent = s; return t; };
+
+  /* frame(svg, opts) draws empty axes and returns scales.
+     opts: w,h, x:[lo,hi] or cats:[...], y:[lo,hi], xlab, ylab, yn, xn, ml */
+  function frame(svg, o) {
+    svg.innerHTML = '';
+    const W = o.w || 560, H = o.h || 360;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const m = { l: o.ml || 66, r: 14, t: 12, b: o.xlab ? 54 : 34 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const root = el('g', { transform: `translate(${m.l},${m.t})` }, svg);
+    const y = v => ph - (v - o.y[0]) / (o.y[1] - o.y[0]) * ph;
+    let x, band = 0;
+    if (o.cats) { band = pw / o.cats.length; x = i => band * (i + 0.5); }
+    else x = v => (v - o.x[0]) / (o.x[1] - o.x[0]) * pw;
+    const ax = el('g', {}, root);
+    for (const t of niceTicks(o.y[0], o.y[1], o.yn || 5)) {
+      el('line', { x1: 0, x2: pw, y1: y(t), y2: y(t), class: 'grid' }, ax);
+      txt(ax, -8, y(t) + 4, tickFmt(t), 'end', 'mut'); }
+    if (o.cats) o.cats.forEach((c, i) => txt(ax, x(i), ph + 20, c, 'middle', 'lab'));
+    else for (const t of niceTicks(o.x[0], o.x[1], o.xn || 6)) {
+      el('line', { x1: x(t), x2: x(t), y1: ph, y2: ph + 5, class: 'tick' }, ax);
+      txt(ax, x(t), ph + 19, tickFmt(t), 'middle', 'mut'); }
+    el('line', { x1: 0, x2: pw, y1: ph, y2: ph, class: 'axis' }, ax);
+    el('line', { x1: 0, x2: 0, y1: 0, y2: ph, class: 'axis' }, ax);
+    if (o.xlab) txt(ax, pw / 2, ph + 44, o.xlab, 'middle', 'lab');
+    if (o.ylab) { const t = txt(ax, 0, 0, o.ylab, 'middle', 'lab'); t.setAttribute('transform', `translate(${-m.l + 16},${ph / 2}) rotate(-90)`); }
+    const id = 'clip' + (++clipId);
+    const cp = el('clipPath', { id }, el('defs', {}, svg)); el('rect', { x: 0, y: -2, width: pw, height: ph + 2 }, cp);
+    const g = el('g', { 'clip-path': `url(#${id})` }, root);
+    const top = el('g', {}, root); // unclipped layer for labels
+    return { svg, g, top, x, y, pw, ph, band, o };
+  }
+
+  /* ---------- marks ---------- */
+  const style = (fill, stroke, extra = '') => `fill:${fill};stroke:${stroke};${extra}`;
+  const tip = (e, s) => { if (s) el('title', {}, e).textContent = s; return e; };
+  function bars(c, vals, { cols = COL, w = 0.55, tips = [] } = {}) {
+    const base = c.y(Math.max(c.o.y[0], Math.min(0, c.o.y[1])));
+    vals.forEach((v, i) => { const x0 = c.x(i) - c.band * w / 2, yv = c.y(v);
+      tip(el('rect', { x: x0, y: Math.min(yv, base), width: c.band * w, height: Math.abs(base - yv), rx: 3, style: style(cols[i % cols.length], 'none') }, c.g), tips[i]); }); }
+  function errbars(c, centers, lo, hi, { cap = 9, xs } = {}) {
+    centers.forEach((_, i) => { const x = xs ? xs[i] : c.x(i), a = c.y(lo[i]), b = c.y(hi[i]);
+      const s = 'stroke:var(--ink);stroke-width:1.6';
+      el('line', { x1: x, x2: x, y1: a, y2: b, style: s }, c.g);
+      el('line', { x1: x - cap, x2: x + cap, y1: a, y2: a, style: s }, c.g);
+      el('line', { x1: x - cap, x2: x + cap, y1: b, y2: b, style: s }, c.g); }); }
+  function strip(c, groups, { cols = COL, r = 2.6, jitter = 0.32, seed = 3, alpha = 0.85, fmtTip } = {}) {
+    groups.forEach((g, i) => { const rand = rng(seed + i);
+      for (const v of g) { const x = c.x(i) + (rand() - 0.5) * c.band * jitter;
+        tip(el('circle', { cx: x, cy: c.y(v), r, style: style(cols[i % cols.length], 'none', `opacity:${alpha}`) }, c.g), fmtTip ? fmtTip(v) : null); } }); }
+  function box(c, groups, { cols = COL, w = 0.4 } = {}) {
+    groups.forEach((g, i) => {
+      const q1 = quantile(g, .25), q2 = quantile(g, .5), q3 = quantile(g, .75), iqr = q3 - q1;
+      const lo = Math.min(...g.filter(v => v >= q1 - 1.5 * iqr)), hi = Math.max(...g.filter(v => v <= q3 + 1.5 * iqr));
+      const x = c.x(i), hw = c.band * w / 2, col = cols[i % cols.length], s = 'stroke:var(--ink);stroke-width:1.4';
+      el('line', { x1: x, x2: x, y1: c.y(lo), y2: c.y(q1), style: s }, c.g);
+      el('line', { x1: x, x2: x, y1: c.y(q3), y2: c.y(hi), style: s }, c.g);
+      el('line', { x1: x - hw / 2, x2: x + hw / 2, y1: c.y(lo), y2: c.y(lo), style: s }, c.g);
+      el('line', { x1: x - hw / 2, x2: x + hw / 2, y1: c.y(hi), y2: c.y(hi), style: s }, c.g);
+      tip(el('rect', { x: x - hw, y: c.y(q3), width: 2 * hw, height: c.y(q1) - c.y(q3), style: style(col, 'var(--ink)', 'stroke-width:1.4;fill-opacity:.55') }, c.g),
+        `median ${fmt(q2)}, middle 50%: ${fmt(q1)} to ${fmt(q3)}`);
+      el('line', { x1: x - hw, x2: x + hw, y1: c.y(q2), y2: c.y(q2), style: 'stroke:var(--ink);stroke-width:2.4' }, c.g);
+      for (const v of g) if (v < lo || v > hi) el('circle', { cx: x, cy: c.y(v), r: 3, style: style('none', 'var(--ink)', 'stroke-width:1.2') }, c.g); }); }
+  function violin(c, groups, { cols = COL, w = 0.8, bw, alpha = 0.35 } = {}) {
+    groups.forEach((g, i) => { const lo = Math.min(...g), hi = Math.max(...g), grid = range(lo, hi, 120), d = kde(g, grid, bw || scottBw(g));
+      const mx = Math.max(...d), x = c.x(i), hw = c.band * w / 2;
+      let p = grid.map((v, k) => `${k ? 'L' : 'M'}${x + d[k] / mx * hw},${c.y(v)}`).join('');
+      p += grid.slice().reverse().map((v, k) => `L${x - d[grid.length - 1 - k] / mx * hw},${c.y(v)}`).join('') + 'Z';
+      el('path', { d: p, style: style(cols[i % cols.length], 'var(--mut)', `fill-opacity:${alpha};stroke-width:1`) }, c.g); }); }
+  function line(c, xs, ys, { col = COL[0], w = 2, dash = '', alpha = 1 } = {}) {
+    const d = xs.map((v, i) => `${i ? 'L' : 'M'}${c.x(v)},${c.y(ys[i])}`).join('');
+    return el('path', { d, style: `fill:none;stroke:${col};stroke-width:${w};stroke-dasharray:${dash};opacity:${alpha}` }, c.g); }
+  function scatter(c, xs, ys, { col = COL[0], r = 3, alpha = 0.8, tips } = {}) {
+    xs.forEach((v, i) => tip(el('circle', { cx: c.x(v), cy: c.y(ys[i]), r, style: style(Array.isArray(col) ? col[i] : col, 'none', `opacity:${alpha}`) }, c.g), tips ? tips[i] : null)); }
+  function hist(c, vals, edges, { col = COL[0], alpha = 0.75, stackOn } = {}) {
+    const counts = edges.slice(0, -1).map(() => 0);
+    for (const v of vals) { let k = edges.findIndex((e, j) => j < edges.length - 1 && v >= e && (v < edges[j + 1] || (j === edges.length - 2 && v <= edges[j + 1]))); if (k >= 0) counts[k]++; }
+    counts.forEach((n, k) => { const b = stackOn ? stackOn[k] : 0; if (!n) return;
+      tip(el('rect', { x: c.x(edges[k]) + 0.5, y: c.y(b + n), width: Math.max(0, c.x(edges[k + 1]) - c.x(edges[k]) - 1), height: c.y(b) - c.y(b + n),
+        style: style(col, 'none', `opacity:${alpha}`) }, c.g), `${fmt(edges[k])} to ${fmt(edges[k + 1])}: ${n}`); });
+    return counts; }
+
+  /* ---------- UI ---------- */
+  // segmented control; returns {get, set}
+  function seg(container, options, initial, onChange) {
+    const box = typeof container === 'string' ? document.getElementById(container) : container;
+    box.classList.add('seg'); box.setAttribute('role', 'group');
+    let cur = initial; const btns = {};
+    options.forEach(([val, label]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.addEventListener('click', () => { set(val); onChange(val); }); box.appendChild(b); btns[val] = b; });
+    function set(v) { cur = v; for (const k in btns) btns[k].setAttribute('aria-pressed', String(k === String(v))); }
+    set(initial); return { get: () => cur, set, btns }; }
+  // one-pick question; calls onPick(value)
+  function choice(container, options, onPick) {
+    const box = typeof container === 'string' ? document.getElementById(container) : container;
+    box.classList.add('choices'); let picked = null;
+    options.forEach(([val, label]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => { picked = val; box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); onPick && onPick(val); });
+      box.appendChild(b); });
+    return { get: () => picked }; }
+  // buttons with data-reveal="id" un-hide that element
+  function wireReveals() {
+    document.querySelectorAll('[data-reveal]').forEach(b => b.addEventListener('click', () => {
+      const t = document.getElementById(b.dataset.reveal); t.hidden = false; b.hidden = true;
+      t.dispatchEvent(new Event('revealed')); })); }
+  document.addEventListener('DOMContentLoaded', wireReveals);
+
+  return { el, COL, mean, sd, sem, quantile, pearson, linreg, kde, scottBw, range, rng, sample, fmt, sorted,
+    frame, bars, errbars, strip, box, violin, line, scatter, hist, txt, seg, choice };
+})();
+
+</script>
+<script>const DATA = {"A":{"small":[81,87],"large":[192,263]},"B":{"small":[234,270],"large":[55,80]}};</script>
+</head><body>
+<nav class="band" style="padding-top:12px;padding-bottom:0"><div class="wrap note"><a href="index.html">← all activities</a></div></nav>
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity · about 15 min · no code needed · real clinical data</p>
+ <h1>Which treatment is better?</h1>
+ <p class="lede">A hospital compared two ways of removing kidney stones in 700 patients: <b>A</b>, open surgery, and <b>B</b>, a less invasive keyhole method (percutaneous nephrolithotomy). Success means the stone was gone after the operation.</p>
+ <div class="goal"><b>Your goal:</b> see how adding up groups can reverse a conclusion, and learn to show <i>who</i> ended up in each group (the composition), not only the result.</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section class="step">
+ <h2><span class="n">1</span>Choose a treatment</h2>
+ <div class="cols">
+  <svg class="chart" id="c1" role="img" aria-label="Overall success rate of treatments A and B"></svg>
+  <div><div class="task"><b>Question.</b> You are the doctor. Your next patient has a kidney stone. Which treatment do you choose?</div><div id="q1"></div></div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">2</span>Split by stone size</h2>
+ <button type="button" data-reveal="s2">Split the patients by stone size</button>
+ <div id="s2" hidden>
+  <div class="cols">
+   <svg class="chart" id="c2" role="img" aria-label="Success rate by treatment and stone size"></svg>
+   <div><div class="task"><b>Question.</b> Look again. Which treatment would you choose now, for a small stone? For a large stone?</div><div id="q2"></div>
+    <table class="readout"><thead><tr><th></th><th>A: success / patients</th><th>B: success / patients</th></tr></thead><tbody id="rt"></tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">3</span>Who got which treatment?</h2>
+ <div class="task"><b>Task.</b> This plot shows the <i>composition</i> of each treatment group. Use it to explain, in one sentence, why B wins overall although A wins in both stone sizes.</div>
+ <div class="cols">
+  <svg class="chart" id="c3" role="img" aria-label="Share of small and large stones in each treatment group"></svg>
+  <div><div class="legend"><span><span class="sw" style="background:var(--s3)"></span>small stones</span><span><span class="sw" style="background:var(--s4)"></span>large stones</span></div>
+  <p class="note">Large stones are harder to remove: both treatments succeed less often with them.</p></div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">4</span>Experiment: change the mix</h2>
+ <div class="task"><b>Task.</b> Keep the success rates per stone size fixed, and change only which patients each treatment gets. Find a mix where A wins overall. What mix makes the comparison fair?</div>
+ <div class="cols">
+  <svg class="chart" id="c4" role="img" aria-label="Overall success rate for the chosen patient mix"></svg>
+  <div>
+   <div class="ctl"><label>Treatment A: patients with large stones <output id="aOut"></output>%</label><input type="range" id="fa" min="0" max="100" value="75"></div>
+   <div class="ctl"><label>Treatment B: patients with large stones <output id="bOut"></output>%</label><input type="range" id="fb" min="0" max="100" value="23"></div>
+   <button class="ghost" type="button" id="real">Back to the real mix</button> <button class="ghost" type="button" id="same">Same mix for both</button>
+   <p id="verdict" class="flag" style="margin-top:12px"></p>
+  </div>
+ </div>
+ <h3>Discuss in your group</h3>
+ <ul class="discuss">
+  <li>Why might doctors have given the harder cases to open surgery?</li>
+  <li>In your project, could the groups you compare differ in some other way (age, batch, cell density, day of the experiment)?</li>
+  <li>Which plot from this sheet would you put in a paper? Which one in a 1-minute talk?</li>
+ </ul>
+ <button type="button" data-reveal="lesson">Show the lesson</button>
+ <div class="lesson" id="lesson" hidden>
+  <h2>Lesson learnt</h2>
+  <ul>
+   <li><b>An overall rate is an average weighted by who is in the group.</b> If the groups have a different mix (here: stone size), totals can point the opposite way from every subgroup. This is Simpson's paradox again.</li>
+   <li><b>The split plot keeps the information the total threw away</b>: stone size. The composition plot shows <i>why</i> the totals mislead.</li>
+   <li><b>Compare like with like.</b> When groups differ in something that affects the outcome, show the outcome per subgroup, or show the composition next to the result.</li>
+   <li><b>This is why trials randomise</b>: random assignment gives both groups the same mix on average.</li>
+  </ul>
+ </div>
+</section>
+</div></main>
+<footer class="band"><div class="wrap">Data: Charig, Webb, Payne &amp; Wickham (1986). Comparison of treatment of renal calculi by open surgery, percutaneous nephrolithotomy, and extracorporeal shockwave lithotripsy. BMJ 292: 879–882. Small stones: &lt; 2 cm.</div></footer>
+
+<script>
+const K = DATA; // {A:{small:[s,n],large:[s,n]}, B:{...}}
+const rate = (t, s) => K[t][s][0] / K[t][s][1];
+const tot = t => (K[t].small[0] + K[t].large[0]) / (K[t].small[1] + K[t].large[1]);
+const pct = v => Math.round(v * 100) + '%';
+const label = (c, i, v) => DV.txt(c.top, c.x(i), c.y(v * 100) - 8, pct(v), 'middle');
+(() => { const c = DV.frame(document.getElementById('c1'), { cats: ['A: open surgery', 'B: keyhole'], y: [0, 100], ylab: 'success (%)', h: 320 });
+  DV.bars(c, [tot('A') * 100, tot('B') * 100], { w: 0.45 }); label(c, 0, tot('A')); label(c, 1, tot('B')); })();
+DV.choice('q1', [['A', 'A'], ['B', 'B'], ['same', 'No real difference']]);
+
+document.getElementById('s2').addEventListener('revealed', () => {
+  const c = DV.frame(document.getElementById('c2'), { cats: ['small stones', 'large stones'], y: [0, 100], ylab: 'success (%)', h: 320 });
+  const w = c.band * 0.36;
+  ['small', 'large'].forEach((s, i) => ['A', 'B'].forEach((t, j) => { const v = rate(t, s) * 100, x = c.x(i) + (j - 0.5) * w * 1.05;
+    DV.el('rect', { x: x - w / 2, y: c.y(v), width: w, height: c.y(0) - c.y(v), rx: 3, style: `fill:${DV.COL[j]}` }, c.g);
+    DV.txt(c.top, x, c.y(v) - 8, pct(v / 100), 'middle'); DV.txt(c.top, x, c.y(0) - 8, t, 'middle').style.fill = '#fff'; }));
+  document.getElementById('rt').innerHTML = ['small', 'large'].map(s => `<tr><td>${s}</td><td>${K.A[s][0]} / ${K.A[s][1]}</td><td>${K.B[s][0]} / ${K.B[s][1]}</td></tr>`).join('') +
+    `<tr><td><b>total</b></td><td><b>${K.A.small[0] + K.A.large[0]} / ${K.A.small[1] + K.A.large[1]}</b></td><td><b>${K.B.small[0] + K.B.large[0]} / ${K.B.small[1] + K.B.large[1]}</b></td></tr>`;
+});
+DV.choice('q2', [['A', 'A for both'], ['B', 'B for both'], ['mix', 'It depends on the size']]);
+
+(() => { const c = DV.frame(document.getElementById('c3'), { cats: ['A: open surgery', 'B: keyhole'], y: [0, 100], ylab: 'share of patients (%)', h: 320 });
+  ['A', 'B'].forEach((t, i) => { const n = K[t].small[1] + K[t].large[1], fs = K[t].small[1] / n * 100, w = c.band * 0.45, x = c.x(i) - w / 2;
+    DV.el('rect', { x, y: c.y(fs), width: w, height: c.y(0) - c.y(fs), style: 'fill:var(--s3)' }, c.g);
+    DV.el('rect', { x, y: c.y(100), width: w, height: c.y(fs) - c.y(100) - 2, style: 'fill:var(--s4)' }, c.g);
+    DV.txt(c.top, c.x(i), c.y(fs / 2) + 5, `${K[t].small[1]} small`, 'middle');
+    DV.txt(c.top, c.x(i), c.y(fs + (100 - fs) / 2) + 5, `${K[t].large[1]} large`, 'middle'); }); })();
+
+const fa = document.getElementById('fa'), fb = document.getElementById('fb');
+const REAL_A = Math.round(K.A.large[1] / (K.A.small[1] + K.A.large[1]) * 100), REAL_B = Math.round(K.B.large[1] / (K.B.small[1] + K.B.large[1]) * 100);
+function draw4() {
+  const a = +fa.value / 100, b = +fb.value / 100; document.getElementById('aOut').textContent = fa.value; document.getElementById('bOut').textContent = fb.value;
+  const ra = rate('A', 'small') * (1 - a) + rate('A', 'large') * a, rb = rate('B', 'small') * (1 - b) + rate('B', 'large') * b;
+  const c = DV.frame(document.getElementById('c4'), { cats: ['A: open surgery', 'B: keyhole'], y: [0, 100], ylab: 'overall success (%)', h: 320 });
+  DV.bars(c, [ra * 100, rb * 100], { w: 0.45 });
+  DV.txt(c.top, c.x(0), c.y(ra * 100) - 8, (ra * 100).toFixed(1) + '%', 'middle'); DV.txt(c.top, c.x(1), c.y(rb * 100) - 8, (rb * 100).toFixed(1) + '%', 'middle');
+  const v = document.getElementById('verdict');
+  v.textContent = Math.abs(ra - rb) < 0.005 ? 'A tie overall.' : ra > rb ? 'A wins overall.' : 'B wins overall.';
+  v.className = 'flag';
+}
+fa.oninput = draw4; fb.oninput = draw4;
+document.getElementById('real').onclick = () => { fa.value = REAL_A; fb.value = REAL_B; draw4(); };
+document.getElementById('same').onclick = () => { fb.value = fa.value; draw4(); };
+fa.value = REAL_A; fb.value = REAL_B; draw4();
+</script>
+
+</body></html>

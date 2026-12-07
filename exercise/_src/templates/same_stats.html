@@ -1,0 +1,110 @@
+<!--title: Same numbers, different data-->
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity · about 15 min · no code needed · classic data</p>
+ <h1>Same numbers, different data</h1>
+ <p class="lede">Four small datasets, each with 11 pairs of measurements (x, y). Someone gives you only the summary statistics. Is that enough to know what the data look like?</p>
+ <div class="goal"><b>Your goal:</b> see how summary statistics (mean, standard deviation, correlation) squeeze a whole dataset into a few numbers, and prove to yourself that very different data can share the same numbers.</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section class="step">
+ <h2><span class="n">1</span>Read the table</h2>
+ <div class="cols">
+  <table class="readout" id="st" style="font-size:17px"></table>
+  <div>
+   <div class="task"><b>Question.</b> Based on this table, how similar are the four datasets?</div>
+   <div id="q1"></div>
+   <p class="note">Sketch on paper what you think dataset I looks like before you go on.</p>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">2</span>Reveal the data</h2>
+ <div class="task"><b>Task.</b> Open the datasets one at a time. For each one, say in one sentence what the relationship between x and y really is. Would the straight line and r = 0.82 describe it well?</div>
+ <div class="ctl"><div id="pick"></div></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px" id="grid4"></div>
+</section>
+
+<section class="step">
+ <h2><span class="n">3</span>Your turn: build a fake</h2>
+ <div class="task"><b>Challenge.</b> Make a dataset with a correlation <b>r between 0.80 and 0.84</b> that is clearly <i>not</i> a straight-line relationship. Click on empty space to add a point, drag a point to move it, and switch to "Delete" to remove points.</div>
+ <div class="cols">
+  <svg class="chart" id="ed" role="img" aria-label="Point editor" style="touch-action:none;cursor:crosshair"></svg>
+  <div>
+   <div class="ctl"><label>Mode</label><div id="mode"></div></div>
+   <div class="ctl"><label>Start from</label><div id="start"></div></div>
+   <table class="readout"><tbody id="live"></tbody></table>
+   <p id="target" class="flag"></p>
+  </div>
+ </div>
+ <h3>Discuss in your group</h3>
+ <ul class="discuss">
+  <li>Compare your fake datasets. How different can they look while sharing r ≈ 0.82?</li>
+  <li>Which of your summary statistics would change most if you moved one point far away?</li>
+  <li>When you read "r = 0.82, p &lt; 0.01" in a paper without a plot, what do you actually know?</li>
+ </ul>
+ <button type="button" data-reveal="lesson">Show the lesson</button>
+ <div class="lesson" id="lesson" hidden>
+  <h2>Lesson learnt</h2>
+  <ul>
+   <li><b>Summary statistics are a heavy compression.</b> A whole dataset becomes four or five numbers, and many very different datasets share them.</li>
+   <li><b>A correlation only measures a straight-line pattern.</b> A curve (II), one outlier (III) or one extreme point (IV) can give the same r as a real linear trend (I).</li>
+   <li><b>Plot the raw data first, then summarise.</b> And when you show a summary, let the reader see the data behind it when possible.</li>
+   <li>Want more? The <a href="https://en.wikipedia.org/wiki/Datasaurus_dozen">Datasaurus Dozen</a> takes this idea to a dinosaur.</li>
+  </ul>
+ </div>
+</section>
+</div></main>
+<footer class="band"><div class="wrap">Data: Anscombe, F. J. (1973). Graphs in statistical analysis. The American Statistician 27(1): 17–21.</div></footer>
+
+<script>
+const A = DATA.sets; const KEYS = Object.keys(A);
+const stats = p => { const x = p.map(q => q[0]), y = p.map(q => q[1]), f = DV.linreg(x, y);
+  return { n: p.length, mx: DV.mean(x), my: DV.mean(y), sx: DV.sd(x), sy: DV.sd(y), r: DV.pearson(x, y), slope: f.slope, icpt: f.icpt }; };
+// step 1 table
+document.getElementById('st').innerHTML = '<thead><tr><th>dataset</th><th>mean x</th><th>mean y</th><th>SD x</th><th>SD y</th><th>r</th><th>fit line</th></tr></thead><tbody>' +
+  KEYS.map(k => { const s = stats(A[k]); return `<tr><td>${k}</td><td>${DV.fmt(s.mx, 2)}</td><td>${DV.fmt(s.my, 2)}</td><td>${DV.fmt(s.sx, 2)}</td><td>${DV.fmt(s.sy, 2)}</td><td>${DV.fmt(s.r, 2)}</td><td>y = ${DV.fmt(s.icpt, 2)} + ${DV.fmt(s.slope, 2)}x</td></tr>`; }).join('') + '</tbody>';
+DV.choice('q1', [['same', 'They are probably the same'], ['similar', 'Similar'], ['tell', 'Cannot tell from this']]);
+// step 2 small multiples
+const shown = new Set();
+const g4 = document.getElementById('grid4');
+KEYS.forEach(k => { const d = document.createElement('div'); d.innerHTML = `<svg class="chart" id="s_${k}" role="img" aria-label="dataset ${k}"></svg>`; g4.appendChild(d); });
+function drawSmall(k) { const svg = document.getElementById('s_' + k), c = DV.frame(svg, { x: [2, 20], y: [2, 14], w: 300, h: 260, ml: 40, xlab: `dataset ${k}` });
+  if (!shown.has(k)) { DV.txt(c.top, c.pw / 2, c.ph / 2, 'hidden', 'middle', 'mut'); return; }
+  const p = A[k], s = stats(p);
+  DV.line(c, [2, 20], [s.icpt + 2 * s.slope, s.icpt + 20 * s.slope], { col: 'var(--mut)', w: 1.5, dash: '5 4' });
+  DV.scatter(c, p.map(q => q[0]), p.map(q => q[1]), { r: 5, alpha: 0.9, tips: p.map(q => `x ${q[0]}, y ${q[1]}`) }); }
+const pick = DV.seg('pick', KEYS.map(k => [k, 'Show ' + k]).concat([['all', 'Show all']]), null, v => { (v === 'all' ? KEYS : [v]).forEach(k => shown.add(k)); KEYS.forEach(drawSmall); });
+KEYS.forEach(drawSmall);
+
+// step 3 editor
+const ed = document.getElementById('ed'); let pts = [], mode = 'add', drag = -1, cx;
+DV.seg('mode', [['add', 'Add / move'], ['del', 'Delete']], 'add', v => mode = v);
+DV.seg('start', [['I', 'Dataset I'], ['blank', 'Blank'], ['line', 'Perfect line']], 'I', v => {
+  pts = v === 'I' ? A.I.map(q => [...q]) : v === 'line' ? DV.range(4, 18, 11).map(x => [x, 3 + 0.5 * x]) : []; drawEd(); });
+function drawEd() {
+  cx = DV.frame(ed, { x: [0, 22], y: [0, 16], xlab: 'x', ylab: 'y', h: 380 });
+  DV.el('rect', { x: 0, y: 0, width: cx.pw, height: cx.ph, style: 'fill:transparent' }, cx.g);
+  const live = document.getElementById('live'), tg = document.getElementById('target');
+  if (pts.length >= 3) { const s = stats(pts);
+    DV.line(cx, [0, 22], [s.icpt, s.icpt + 22 * s.slope], { col: 'var(--mut)', w: 1.5, dash: '5 4' });
+    live.innerHTML = `<tr><td>points</td><td>${s.n}</td></tr><tr><td>mean x / mean y</td><td>${DV.fmt(s.mx, 2)} / ${DV.fmt(s.my, 2)}</td></tr><tr><td>SD x / SD y</td><td>${DV.fmt(s.sx, 2)} / ${DV.fmt(s.sy, 2)}</td></tr><tr><td><b>r</b></td><td><b>${DV.fmt(s.r, 3)}</b></td></tr>`;
+    const ok = s.r >= 0.80 && s.r <= 0.84; tg.textContent = ok ? '✓ r is in the target range. Does your data look like a straight line?' : `r = ${DV.fmt(s.r, 2)}: not yet between 0.80 and 0.84`;
+    tg.className = 'flag ' + (ok ? 'good' : '');
+  } else { live.innerHTML = '<tr><td>add at least 3 points</td><td></td></tr>'; tg.textContent = ''; }
+  pts.forEach(([x, y]) => DV.el('circle', { cx: cx.x(x), cy: cx.y(y), r: 7, style: 'fill:var(--s1);opacity:.9;stroke:var(--bg);stroke-width:1.5' }, cx.g));
+}
+function toData(ev) { const r = ed.getBoundingClientRect(), vb = ed.viewBox.baseVal, sx = vb.width / r.width;
+  const px = (ev.clientX - r.left) * sx - 66, py = (ev.clientY - r.top) * sx - 12;
+  return [px / cx.pw * 22, (1 - py / cx.ph) * 16, px, py]; }
+function nearest(px, py) { let best = -1, bd = 14 ** 2; pts.forEach(([x, y], i) => { const d = (cx.x(x) - px) ** 2 + (cx.y(y) - py) ** 2; if (d < bd) { bd = d; best = i; } }); return best; }
+ed.addEventListener('pointerdown', ev => { const [x, y, px, py] = toData(ev); if (px < 0 || py < 0 || px > cx.pw || py > cx.ph) return;
+  const i = nearest(px, py);
+  if (mode === 'del') { if (i >= 0) pts.splice(i, 1); drawEd(); return; }
+  if (i >= 0) { drag = i; ed.setPointerCapture(ev.pointerId); } else { pts.push([+x.toFixed(2), +y.toFixed(2)]); drawEd(); } });
+ed.addEventListener('pointermove', ev => { if (drag < 0) return; const [x, y] = toData(ev);
+  pts[drag] = [Math.max(0, Math.min(22, +x.toFixed(2))), Math.max(0, Math.min(16, +y.toFixed(2)))]; drawEd(); });
+ed.addEventListener('pointerup', () => drag = -1);
+pts = A.I.map(q => [...q]); drawEd();
+</script>

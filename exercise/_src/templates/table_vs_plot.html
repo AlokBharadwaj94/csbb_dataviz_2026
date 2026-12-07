@@ -1,0 +1,122 @@
+<!--title: Table or plot?-->
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity · about 15 min · no code needed · real data · everyone does both rounds</p>
+ <h1>Table or plot?</h1>
+ <p class="lede">How much six rich countries spend on health care per person, and how long their people live, every year from 1970 to 2020. You will answer three questions from a <b>table</b>, then three similar questions from a <b>plot</b>. The page times you.</p>
+ <div class="goal"><b>Your goal:</b> measure on yourself what a table is good at and what a plot is good at, and think about whether your measurement is a fair test.</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+
+<section class="step">
+ <h2><span class="n">1</span>Round 1: the table</h2>
+ <div class="task"><b>How it works.</b> Press start. The table and three questions appear, and the clock runs until you have answered all three. Answer as quickly as you can, but try to be right.</div>
+ <button type="button" id="go1">Start round 1</button>
+ <div id="r1" hidden>
+  <p class="note">Life expectancy at birth (years) and health spending per person (US dollars). Empty cells: no data for that year.</p>
+  <div class="cols" style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)">
+   <div style="max-height:620px;overflow:auto;border:1px solid var(--line);border-radius:6px"><table class="readout" id="tbl" style="margin:0;font-size:13px"></table></div>
+   <div id="qs1"></div>
+  </div>
+ </div>
+ <p id="done1" class="flag" hidden></p>
+</section>
+
+<section class="step">
+ <h2><span class="n">2</span>Round 2: the plot</h2>
+ <div class="task"><b>Same kind of questions, same data, now as a plot.</b> Press start when you are ready.</div>
+ <button type="button" id="go2" disabled>Start round 2 (finish round 1 first)</button>
+ <div id="r2" hidden>
+  <div class="cols">
+   <div><svg class="chart" id="pLE" role="img" aria-label="Life expectancy by year and country"></svg>
+    <svg class="chart" id="pSP" role="img" aria-label="Health spending per person by year and country"></svg>
+    <div class="legend" id="lg"></div></div>
+   <div id="qs2"></div>
+  </div>
+ </div>
+ <p id="done2" class="flag" hidden></p>
+</section>
+
+<section class="step">
+ <h2><span class="n">3</span>Your result</h2>
+ <div id="res" class="note">Finish both rounds to see your result.</div>
+ <div id="resBox" hidden>
+  <table class="readout" style="max-width:640px"><thead><tr><th></th><th>time</th><th>correct</th></tr></thead><tbody id="rt"></tbody></table>
+  <div class="task"><b>Share it.</b> Write your two times and scores on the board, or call them out. Look at the whole room: is the difference the same for everyone?</div>
+  <h3>Is this a fair test?</h3>
+  <p>Before you trust your numbers, think like a scientist. Discuss in your group:</p>
+  <ul class="discuss">
+   <li>You did the table first. By round 2 you already knew the countries and the years. Does that favour the table or the plot?</li>
+   <li>The two rounds asked about different things (life expectancy, then spending). Were the questions equally hard?</li>
+   <li>How would you design a fair test, still with everyone doing both? (Hint: some people could do the rounds in the other order, or each round could mix both kinds of question.)</li>
+   <li>Was there a question that the table answered better than the plot?</li>
+  </ul>
+  <button type="button" data-reveal="s4">Show one more plot</button>
+ </div>
+ <div id="s4" hidden>
+  <h3>The same data, as one picture</h3>
+  <div class="cols">
+   <svg class="chart" id="pXY" role="img" aria-label="Life expectancy against health spending, one line per country over time"></svg>
+   <div><p>Each line is one country moving through time, from 1970 (left) to 2020 (right). In one sentence: what story does this plot tell that neither the table nor the two line plots told you directly?</p>
+   <div class="legend" id="lg2"></div></div>
+  </div>
+  <button type="button" data-reveal="lesson">Show the lesson</button>
+ </div>
+ <div class="lesson" id="lesson" hidden>
+  <h2>Lesson learnt</h2>
+  <ul>
+   <li><b>A table keeps every exact number but hides the shape.</b> It is the best format when the reader needs to look up a precise value.</li>
+   <li><b>A plot gives up exact numbers to show the shape:</b> who is highest, what changes, where lines cross. Questions about patterns and comparisons become fast and reliable.</li>
+   <li><b>"Which is better?" depends on the question</b> the reader brings, so decide that question before you choose the format.</li>
+   <li><b>Testing your own claims is part of the job.</b> Your test had an order effect and unequal questions. Spotting that is the same skill you need for reading other people's figures.</li>
+  </ul>
+ </div>
+</section>
+</div></main>
+<footer class="band"><div class="wrap">Data: OECD health statistics as packaged in the seaborn <code>healthexp</code> dataset (life expectancy at birth; health spending per person in US dollars).</div></footer>
+
+<script>
+const R = DATA.rows, C = DATA.countries, Q = DATA.questions;
+const COLS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)'];
+const col = c => COLS[C.indexOf(c)];
+const years = [...new Set(R.map(r => r[0]))].sort((a, b) => a - b);
+const get = (y, c, k) => { const r = R.find(r => r[0] === y && r[1] === c); return r ? r[k] : null; };
+const result = {};
+// table
+(() => { const short = { 'Great Britain': 'GB', 'Germany': 'Ger.', 'France': 'Fra.', 'Canada': 'Can.', 'Japan': 'Japan', 'USA': 'USA' };
+  let h = `<thead><tr><th rowspan="2">year</th><th colspan="6" style="text-align:center">life expectancy (years)</th><th colspan="6" style="text-align:center">spending per person (USD)</th></tr><tr>${C.map(c => `<th>${short[c]}</th>`).join('')}${C.map(c => `<th>${short[c]}</th>`).join('')}</tr></thead><tbody>`;
+  h += years.map(y => `<tr><td>${y}</td>${C.map(c => { const v = get(y, c, 3); return `<td>${v == null ? '' : v.toFixed(1)}</td>`; }).join('')}${C.map(c => { const v = get(y, c, 2); return `<td>${v == null ? '' : Math.round(v)}</td>`; }).join('')}</tr>`).join('');
+  document.getElementById('tbl').innerHTML = h + '</tbody>'; })();
+// plots
+function linePlot(id, k, lab, yr, h) { const c = DV.frame(document.getElementById(id), { x: [1970, 2026], y: yr, xlab: 'year', ylab: lab, h, yn: 5 });
+  C.forEach(cn => { const pts = years.map(y => [y, get(y, cn, k)]).filter(p => p[1] != null); DV.line(c, pts.map(p => p[0]), pts.map(p => p[1]), { col: col(cn), w: 2.4 });
+    const last = pts[pts.length - 1]; DV.scatter(c, [last[0]], [last[1]], { col: col(cn), r: 3.5, alpha: 1, tips: [`${cn}, ${last[0]}: ${k === 3 ? last[1].toFixed(1) + ' years' : Math.round(last[1]) + ' USD'}`] }); });
+  return c; }
+function legend(id) { document.getElementById(id).innerHTML = C.map(cn => `<span><span class="sw" style="background:${col(cn)}"></span>${cn}</span>`).join(''); }
+// question rounds
+function round(n, list, box) {
+  const t0 = performance.now(), ans = {}; const el = document.getElementById(box);
+  el.innerHTML = list.map((q, i) => `<div class="task"><b>Q${i + 1}.</b> ${q.q}</div><div id="${box}_${i}"></div>`).join('');
+  list.forEach((q, i) => DV.choice(`${box}_${i}`, C.map(c => [c, c]), v => { ans[i] = v; if (Object.keys(ans).length === list.length) finish(); }));
+  function finish() { const t = (performance.now() - t0) / 1000, ok = list.filter((q, i) => ans[i] === q.a).length;
+    if (result[n]) return; result[n] = { t, ok };
+    const d = document.getElementById('done' + n); d.hidden = false; d.textContent = `Round ${n} done: ${t.toFixed(0)} seconds. (You can still change answers, but the clock has stopped.)`;
+    if (n === 1) { const b = document.getElementById('go2'); b.disabled = false; b.textContent = 'Start round 2'; }
+    if (result[1] && result[2]) showResult(); }
+}
+function showResult() { document.getElementById('res').hidden = true; document.getElementById('resBox').hidden = false;
+  document.getElementById('rt').innerHTML = [[1, 'Round 1: table'], [2, 'Round 2: plot']].map(([n, l]) => `<tr><td>${l}</td><td><b>${result[n].t.toFixed(0)} s</b></td><td>${result[n].ok} of 3</td></tr>`).join('') +
+    `<tr><td>the plot was</td><td colspan="2">${(result[1].t / result[2].t).toFixed(1)} × as fast as the table for you</td></tr>`;
+  const correct = document.createElement('p'); correct.className = 'note';
+  correct.textContent = 'Correct answers: round 1: ' + Q.table.map(q => q.a).join(', ') + '; round 2: ' + Q.plot.map(q => q.a).join(', ') + '.';
+  document.getElementById('resBox').insertBefore(correct, document.getElementById('resBox').children[1]); }
+document.getElementById('go1').onclick = e => { e.target.hidden = true; document.getElementById('r1').hidden = false; round(1, Q.table, 'qs1'); };
+document.getElementById('go2').onclick = e => { e.target.hidden = true; document.getElementById('r2').hidden = false;
+  linePlot('pLE', 3, 'life expectancy (years)', [68, 86], 300); linePlot('pSP', 2, 'spending per person (USD)', [0, 12500], 300); legend('lg'); round(2, Q.plot, 'qs2'); };
+document.getElementById('s4').addEventListener('revealed', () => {
+  const c = DV.frame(document.getElementById('pXY'), { x: [0, 12500], y: [68, 86], xlab: 'health spending per person (USD)', ylab: 'life expectancy (years)', h: 380 });
+  C.forEach(cn => { const pts = years.map(y => [get(y, cn, 2), get(y, cn, 3), y]).filter(p => p[0] != null);
+    DV.line(c, pts.map(p => p[0]), pts.map(p => p[1]), { col: col(cn), w: 2.2 });
+    DV.scatter(c, pts.map(p => p[0]), pts.map(p => p[1]), { col: col(cn), r: 2.2, alpha: 0.9, tips: pts.map(p => `${cn} ${p[2]}: ${Math.round(p[0])} USD, ${p[1].toFixed(1)} years`) }); });
+  legend('lg2'); });
+</script>

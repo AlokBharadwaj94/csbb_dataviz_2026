@@ -1,0 +1,152 @@
+<!--title: How sure is that error bar?-->
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity · about 15 min · no code needed · real data</p>
+ <h1>How sure is that error bar?</h1>
+ <p class="lede">A study measured 569 breast tumours from biopsy images. One measurement is <b>texture</b>: how much the grey level varies inside the cell nuclei. Below is how a result like this is often shown in a paper.</p>
+ <div class="goal"><b>Your goal:</b> find out what an error bar tells you, and what it does not. By the end you should be able to say which plot answers <i>"is the average different?"</i> and which answers <i>"can I tell one patient's tumour from another?"</i></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+
+<section class="step">
+ <h2><span class="n">1</span>Look and predict</h2>
+ <div class="cols">
+  <svg class="chart" id="c1" role="img" aria-label="Bar chart of mean texture with error bars"></svg>
+  <div>
+   <div class="task"><b>Question.</b> A new patient's tumour has a texture of <b>20</b>. Using only this plot, is it benign or malignant?</div>
+   <div id="q1"></div>
+   <div class="task"><b>Guess.</b> What percentage of the <i>malignant</i> tumours have a texture that is also common among benign tumours (inside the middle 90% of benign values)?</div>
+   <div class="ctl"><label>My guess: <output id="gOut">50</output>%</label><input type="range" id="guess" min="0" max="100" value="50"></div>
+   <p class="note">Write your answers down. You will check them in step 4.</p>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">2</span>Change the plot</h2>
+ <div class="task"><b>Task.</b> Try every error bar and every plot type. For each one, ask: could I still answer the question about the tumour with texture 20?</div>
+ <div class="cols">
+  <svg class="chart" id="c2" role="img" aria-label="Texture by diagnosis, plot type chosen below"></svg>
+  <div>
+   <div class="ctl"><label>Plot type</label><div id="pt"></div></div>
+   <div class="ctl" id="ebBox"><label>Error bar</label><div id="eb"></div></div>
+   <div class="ctl" id="zBox"><label>y-axis</label><div id="yz"></div></div>
+   <table class="readout"><thead><tr><th></th><th>n</th><th>mean</th><th>SD</th><th>SEM</th></tr></thead><tbody id="rt"></tbody></table>
+   <p class="note">SD = standard deviation (spread of the tumours). SEM = SD / √n (how precisely we know the mean). 95% CI ≈ mean ± 1.96 × SEM.</p>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">3</span>Experiment: what happens when you measure more tumours?</h2>
+ <div class="task"><b>Task.</b> Move the slider to use more or fewer tumours (picked at random). Watch the two kinds of error bar. Before you move it: which one do you think will shrink?</div>
+ <div class="cols">
+  <svg class="chart" id="c3" role="img" aria-label="SD and SEM against number of tumours"></svg>
+  <div>
+   <div class="ctl"><label>Tumours per group: <output id="nOut"></output></label><input type="range" id="n" min="0" max="7" step="1" value="2"></div>
+   <button class="ghost" id="resample" type="button">Pick a new random sample</button>
+   <table class="readout" style="margin-top:12px"><thead><tr><th>malignant group</th><th>SD</th><th>SEM</th></tr></thead><tbody id="rt3"></tbody></table>
+   <p class="note">The lines show SD and SEM for every sample size; the dots mark the size you picked.</p>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">4</span>Check your answers</h2>
+ <button type="button" data-reveal="ans">Show the answers</button>
+ <div id="ans" hidden>
+  <div class="duo">
+   <div><div class="big" id="realOv"></div><span>of malignant tumours lie inside the middle 90% of benign values</span></div>
+   <div><div class="big r" id="yourOv"></div><span>your guess</span></div>
+   <div><div class="big" id="near20"></div><span>tumours with texture between 19.5 and 20.5</span></div>
+  </div>
+  <p>Remember the bar chart in step 1: the error bars did not even touch. Yet a tumour with texture 20 could easily be either kind.</p>
+  <h3>Discuss in your group</h3>
+  <ul class="discuss">
+   <li>Which plot answers "is the average texture different?" Which answers "can I classify one tumour?"</li>
+   <li>The p-value here (Mann–Whitney test) is about 10<sup>−28</sup>. Does that mean texture is a good test for cancer?</li>
+   <li>In your own project, which question does your figure need to answer?</li>
+  </ul>
+  <button type="button" data-reveal="lesson">Show the lesson</button>
+ </div>
+ <div class="lesson" id="lesson" hidden>
+  <h2>Lesson learnt</h2>
+  <ul>
+   <li><b>SEM tells you how precisely you know the mean, not how spread out the data are.</b> It shrinks as you measure more (by √n). SD does not shrink, because the tumours do not become more alike.</li>
+   <li><b>Tiny error bars can sit next to huge overlap.</b> With hundreds of samples, almost any difference gets small SEM bars and a tiny p-value.</li>
+   <li><b>A bar chart keeps one number per group</b> and throws away the rest. Box, violin and point plots keep the spread.</li>
+   <li><b>A y-axis that does not start at zero</b> makes bar heights lie about ratios. Bars should start at zero; points and boxes need not.</li>
+   <li><b>Always say which error bar you show</b> (SD, SEM or 95% CI) and how many samples (n) are behind it.</li>
+  </ul>
+ </div>
+</section>
+</div></main>
+<footer class="band"><div class="wrap">Data: Breast Cancer Wisconsin (Diagnostic) dataset, Wolberg, Street &amp; Mangasarian, UCI Machine Learning Repository (via scikit-learn). Feature: mean texture.</div></footer>
+
+<script>
+const B = DATA.benign, M = DATA.malignant, CATS = ['benign', 'malignant'];
+const yLo = 16, yHi = 22.5;
+// ---- step 1
+(() => { const c = DV.frame(document.getElementById('c1'), { cats: CATS, y: [yLo, yHi], ylab: 'mean texture', h: 340 });
+  DV.bars(c, [DV.mean(B), DV.mean(M)]);
+  DV.errbars(c, [0, 1], [DV.mean(B) - DV.sem(B), DV.mean(M) - DV.sem(M)], [DV.mean(B) + DV.sem(B), DV.mean(M) + DV.sem(M)]);
+  DV.txt(c.top, c.pw - 4, 14, 'error bars: ± SEM', 'end', 'mut'); })();
+DV.choice('q1', [['m', 'Malignant, quite sure'], ['pm', 'Probably malignant'], ['ct', 'Cannot tell']]);
+const guess = document.getElementById('guess'), gOut = document.getElementById('gOut');
+guess.oninput = () => gOut.textContent = guess.value;
+
+// ---- step 2
+let plot = 'bar', eb = 'sem', zero = false;
+const pt = DV.seg('pt', [['bar', 'Bar'], ['box', 'Box plot'], ['violin', 'Violin'], ['points', 'All points'], ['vp', 'Violin + points']], 'bar', v => { plot = v; draw2(); });
+DV.seg('eb', [['sem', '± SEM'], ['sd', '± SD'], ['ci', '95% CI'], ['none', 'None']], 'sem', v => { eb = v; draw2(); });
+DV.seg('yz', [['no', 'Start near the data'], ['yes', 'Start at zero']], 'no', v => { zero = v === 'yes'; draw2(); });
+document.getElementById('rt').innerHTML = [['benign', B], ['malignant', M]].map(([k, a]) =>
+  `<tr><td><span class="sw" style="background:${k === 'benign' ? 'var(--s1)' : 'var(--s2)'}"></span>${k}</td><td>${a.length}</td><td>${DV.fmt(DV.mean(a), 2)}</td><td>${DV.fmt(DV.sd(a), 2)}</td><td>${DV.fmt(DV.sem(a), 2)}</td></tr>`).join('');
+function draw2() {
+  const isBar = plot === 'bar';
+  document.getElementById('ebBox').hidden = !isBar; document.getElementById('zBox').hidden = !isBar;
+  const y = isBar ? (zero ? [0, 24] : [yLo, yHi]) : [9, 40];
+  const c = DV.frame(document.getElementById('c2'), { cats: CATS, y, ylab: 'mean texture', h: 360 });
+  const tipf = v => `texture ${DV.fmt(v, 2)}`;
+  if (isBar) {
+    DV.bars(c, [DV.mean(B), DV.mean(M)]);
+    if (eb !== 'none') { const w = a => eb === 'sem' ? DV.sem(a) : eb === 'sd' ? DV.sd(a) : 1.96 * DV.sem(a);
+      DV.errbars(c, [0, 1], [B, M].map(a => DV.mean(a) - w(a)), [B, M].map(a => DV.mean(a) + w(a))); }
+  }
+  if (plot === 'box') DV.box(c, [B, M]);
+  if (plot === 'violin' || plot === 'vp') DV.violin(c, [B, M], { alpha: plot === 'vp' ? 0.25 : 0.5 });
+  if (plot === 'points' || plot === 'vp') DV.strip(c, [B, M], { r: 2.4, fmtTip: tipf });
+  // mark texture 20
+  if (y[0] < 20 && y[1] > 20) { DV.el('line', { x1: 0, x2: c.pw, y1: c.y(20), y2: c.y(20), style: 'stroke:var(--car);stroke-width:1.4;stroke-dasharray:5 4' }, c.top);
+    DV.txt(c.top, c.pw - 4, c.y(20) - 6, 'texture 20', 'end').style.fill = 'var(--car)'; }
+}
+draw2();
+
+// ---- step 3
+const NS = [5, 10, 20, 40, 80, 120, 160, 212]; let seed = 11;
+const nIn = document.getElementById('n'), nOut = document.getElementById('nOut');
+function curve(s) { return NS.map(n => { const a = DV.sample(M, n, s); return { n, sd: DV.sd(a), sem: DV.sem(a) }; }); }
+function draw3() {
+  const k = +nIn.value, n = NS[k]; nOut.textContent = n === 212 ? '212 (all)' : n;
+  const cv = curve(seed), c = DV.frame(document.getElementById('c3'), { x: [0, 220], y: [0, 6.5], xlab: 'tumours per group (n)', ylab: 'texture units', h: 320 });
+  DV.line(c, cv.map(d => d.n), cv.map(d => d.sd), { col: 'var(--s2)', w: 2.4 });
+  DV.line(c, cv.map(d => d.n), cv.map(d => d.sem), { col: 'var(--s1)', w: 2.4 });
+  const p = cv[k];
+  DV.scatter(c, [p.n, p.n], [p.sd, p.sem], { col: ['var(--s2)', 'var(--s1)'], r: 6, alpha: 1 });
+  DV.txt(c.top, c.x(212) - 4, c.y(cv[7].sd) - 10, 'SD', 'end').style.fill = 'var(--s2)';
+  DV.txt(c.top, c.x(212) - 4, c.y(cv[7].sem) - 10, 'SEM', 'end').style.fill = 'var(--s1)';
+  document.getElementById('rt3').innerHTML = `<tr><td>n = ${n}</td><td>${DV.fmt(p.sd, 2)}</td><td>${DV.fmt(p.sem, 2)}</td></tr>`;
+}
+nIn.oninput = draw3; document.getElementById('resample').onclick = () => { seed += 7; draw3(); }; draw3();
+
+// ---- step 4
+document.getElementById('ans').addEventListener('revealed', () => {
+  const lo = DV.quantile(B, 0.05), hi = DV.quantile(B, 0.95);
+  const ov = M.filter(v => v >= lo && v <= hi).length / M.length;
+  document.getElementById('realOv').textContent = Math.round(ov * 100) + '%';
+  document.getElementById('yourOv').textContent = guess.value + '%';
+  const nb = B.filter(v => v >= 19.5 && v <= 20.5).length, nm = M.filter(v => v >= 19.5 && v <= 20.5).length;
+  document.getElementById('near20').textContent = `${nb} benign · ${nm} malignant`;
+  document.getElementById('near20').style.fontSize = '26px';
+});
+</script>

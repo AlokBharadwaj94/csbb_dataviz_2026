@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Don't cut your data in two</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* Shared style for the CSBB dataviz activity sheets.
+   Matches the plaque exercise: white and ink, prussian blue for actions, carmine for warnings, Literata. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e7e9ed);--mut:light-dark(#555b66,#9ba2ae);
+  --line:light-dark(#dadde2,#2b303a);--soft:light-dark(#f3f5f8,#171b22);
+  --acc:light-dark(#0b4f8a,#86b6e8);--acc2:light-dark(#0b4f8a,#1f5f9c);--car:light-dark(#c1121f,#ff6b74);--ok:light-dark(#1a7f4b,#4cc38a);
+  --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00a383,#00b894);--s4:light-dark(#d28e05,#f2a600);--s5:light-dark(#6a4ce2,#9b87f0);--s6:light-dark(#d4467e,#ee7fac);
+  --grid:light-dark(#eceef1,#232832)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;font-variant-numeric:tabular-nums}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}.wrap{max-width:1080px;margin:0 auto}
+.kicker{font-size:14px;color:var(--mut);letter-spacing:.02em;margin:0 0 6px}
+h1{font-size:clamp(30px,4.2vw,44px);line-height:1.08;margin:0 0 12px;font-weight:600;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 10px;font-weight:600}
+h3{font-size:19px;margin:18px 0 6px;font-weight:600}
+p{margin:0 0 12px}.lede{max-width:70ch;font-size:18px}
+a{color:var(--acc)}
+.goal{border:1.5px solid var(--acc);border-radius:8px;padding:14px 18px;margin:18px 0 0;max-width:78ch}
+.goal b{color:var(--acc)}
+.step{border-top:1px solid var(--line);padding:26px 0 10px}
+.step h2 .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc2);color:#fff;font-size:18px;margin-right:10px;vertical-align:2px}
+.task{background:var(--soft);border-radius:8px;padding:12px 16px;margin:10px 0 14px;max-width:80ch}
+.task b:first-child{color:var(--acc)}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.chart{width:100%;height:auto;display:block;color:var(--ink)}
+.chart text{fill:currentColor;font:13px Literata,Georgia,serif}
+.chart .lab{font-size:14px}.chart .mut{fill:var(--mut)}
+.chart .grid{stroke:var(--grid);stroke-width:1}.chart .axis{stroke:var(--mut);stroke-width:1}.chart .tick{stroke:var(--mut)}
+button{font:600 15px Literata,Georgia,serif;min-height:40px;padding:0 16px;border-radius:6px;border:1.5px solid var(--acc2);background:var(--acc2);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--car);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.seg button{background:transparent;color:var(--acc);min-height:36px;padding:0 12px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--acc2);color:#fff}
+.ctl{margin:8px 0 12px}.ctl label{display:block;font-size:14px;color:var(--mut);margin-bottom:2px}
+.ctl output{font-weight:600;color:var(--ink)}
+input[type=range]{width:100%;accent-color:#0b4f8a;height:32px}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.choices button{background:transparent;color:var(--ink);border-color:var(--line);font-weight:400}
+.choices button[aria-pressed=true]{border-color:var(--acc);background:var(--acc2);color:#fff}
+.note{font-size:14px;color:var(--mut)}
+.readout{font-size:15px;border-collapse:collapse;width:100%;margin:6px 0 12px}
+.readout th,.readout td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}
+.readout th:first-child,.readout td:first-child{text-align:left}
+.readout th{font-weight:600;color:var(--mut);font-size:13px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut);margin:4px 0}
+.flag{font-weight:600}.flag.good{color:var(--ok)}.flag.bad{color:var(--car)}
+.big{font-size:clamp(34px,4vw,46px);font-weight:600;line-height:1;color:var(--acc)}
+.big.r{color:var(--car)}
+.duo{display:flex;flex-wrap:wrap;gap:28px;margin:8px 0 14px}.duo span{display:block;font-size:14px;color:var(--mut);max-width:20ch}
+.discuss{border-left:none;padding:0;margin:0 0 10px}
+.discuss li{margin-bottom:6px}
+.lesson{background:var(--soft);border:1.5px solid var(--ok);border-radius:8px;padding:16px 20px;margin:12px 0}
+.lesson h2{color:var(--ok)}
+.lesson ul{margin:0;padding-left:20px}.lesson li{margin-bottom:8px}
+table.keep{border-collapse:collapse;font-size:15px;margin:10px 0;width:100%}
+table.keep th,table.keep td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.keep th{color:var(--mut);font-size:13px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.canvasbox{position:relative;width:100%;max-width:520px;background:#000;border-radius:6px;overflow:hidden}
+.canvasbox canvas{display:block;width:100%;height:auto;cursor:crosshair}
+.canvasbox svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sim{font-size:12px;letter-spacing:.06em;color:var(--mut)}
+
+</style>
+<script>
+/* dv.js: tiny plotting + UI helpers shared by the CSBB dataviz activity sheets.
+   No external libraries, so every sheet works offline. */
+const DV = (() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const COL = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
+
+  /* ---------- statistics ---------- */
+  const sum = a => a.reduce((s, v) => s + v, 0);
+  const mean = a => sum(a) / a.length;
+  const sd = a => { const m = mean(a); return Math.sqrt(sum(a.map(v => (v - m) ** 2)) / (a.length - 1)); };
+  const sem = a => sd(a) / Math.sqrt(a.length);
+  const sorted = a => [...a].sort((x, y) => x - y);
+  const quantile = (a, p) => { const s = sorted(a), i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+  const pearson = (x, y) => { const mx = mean(x), my = mean(y); let a = 0, b = 0, c = 0;
+    for (let i = 0; i < x.length; i++) { a += (x[i] - mx) * (y[i] - my); b += (x[i] - mx) ** 2; c += (y[i] - my) ** 2; }
+    return a / Math.sqrt(b * c); };
+  const linreg = (x, y) => { const mx = mean(x), my = mean(y); let a = 0, b = 0;
+    for (let i = 0; i < x.length; i++) { a += (x[i] - mx) * (y[i] - my); b += (x[i] - mx) ** 2; }
+    const slope = a / b; return { slope, icpt: my - slope * mx }; };
+  const scottBw = a => 1.06 * sd(a) * a.length ** -0.2;
+  const kde = (a, grid, bw) => { bw = bw || scottBw(a); const k = 1 / (a.length * bw * Math.sqrt(2 * Math.PI));
+    return grid.map(g => { let s = 0; for (const v of a) s += Math.exp(-0.5 * ((g - v) / bw) ** 2); return s * k; }); };
+  const range = (lo, hi, n) => Array.from({ length: n }, (_, i) => lo + (hi - lo) * i / (n - 1));
+  // seeded random numbers so every student sees the same jitter
+  const rng = seed => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  const sample = (a, n, seed) => { const r = rng(seed), b = [...a];
+    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+    return b.slice(0, n); };
+  const fmt = (v, d) => { if (d === undefined) { const a = Math.abs(v); d = a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 3; }
+    return v.toFixed(d).replace('-', '−'); };
+
+  /* ---------- axes ---------- */
+  const niceTicks = (lo, hi, n = 5) => {
+    const step0 = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(step0)), e = step0 / mag;
+    const step = (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1) * mag, t = [];
+    for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-9; v += step) t.push(+v.toFixed(10));
+    return t; };
+  const tickFmt = t => { const s = String(t); return s.length > 7 ? (+t).toPrecision(3) : s.replace('-', '−'); };
+  let clipId = 0;
+  const txt = (p, x, y, s, anchor = 'start', cls = '') => { const t = el('text', { x, y, 'text-anchor': anchor, class: cls }, p); t.textContent = s; return t; };
+
+  /* frame(svg, opts) draws empty axes and returns scales.
+     opts: w,h, x:[lo,hi] or cats:[...], y:[lo,hi], xlab, ylab, yn, xn, ml */
+  function frame(svg, o) {
+    svg.innerHTML = '';
+    const W = o.w || 560, H = o.h || 360;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const m = { l: o.ml || 66, r: 14, t: 12, b: o.xlab ? 54 : 34 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const root = el('g', { transform: `translate(${m.l},${m.t})` }, svg);
+    const y = v => ph - (v - o.y[0]) / (o.y[1] - o.y[0]) * ph;
+    let x, band = 0;
+    if (o.cats) { band = pw / o.cats.length; x = i => band * (i + 0.5); }
+    else x = v => (v - o.x[0]) / (o.x[1] - o.x[0]) * pw;
+    const ax = el('g', {}, root);
+    for (const t of niceTicks(o.y[0], o.y[1], o.yn || 5)) {
+      el('line', { x1: 0, x2: pw, y1: y(t), y2: y(t), class: 'grid' }, ax);
+      txt(ax, -8, y(t) + 4, tickFmt(t), 'end', 'mut'); }
+    if (o.cats) o.cats.forEach((c, i) => txt(ax, x(i), ph + 20, c, 'middle', 'lab'));
+    else for (const t of niceTicks(o.x[0], o.x[1], o.xn || 6)) {
+      el('line', { x1: x(t), x2: x(t), y1: ph, y2: ph + 5, class: 'tick' }, ax);
+      txt(ax, x(t), ph + 19, tickFmt(t), 'middle', 'mut'); }
+    el('line', { x1: 0, x2: pw, y1: ph, y2: ph, class: 'axis' }, ax);
+    el('line', { x1: 0, x2: 0, y1: 0, y2: ph, class: 'axis' }, ax);
+    if (o.xlab) txt(ax, pw / 2, ph + 44, o.xlab, 'middle', 'lab');
+    if (o.ylab) { const t = txt(ax, 0, 0, o.ylab, 'middle', 'lab'); t.setAttribute('transform', `translate(${-m.l + 16},${ph / 2}) rotate(-90)`); }
+    const id = 'clip' + (++clipId);
+    const cp = el('clipPath', { id }, el('defs', {}, svg)); el('rect', { x: 0, y: -2, width: pw, height: ph + 2 }, cp);
+    const g = el('g', { 'clip-path': `url(#${id})` }, root);
+    const top = el('g', {}, root); // unclipped layer for labels
+    return { svg, g, top, x, y, pw, ph, band, o };
+  }
+
+  /* ---------- marks ---------- */
+  const style = (fill, stroke, extra = '') => `fill:${fill};stroke:${stroke};${extra}`;
+  const tip = (e, s) => { if (s) el('title', {}, e).textContent = s; return e; };
+  function bars(c, vals, { cols = COL, w = 0.55, tips = [] } = {}) {
+    const base = c.y(Math.max(c.o.y[0], Math.min(0, c.o.y[1])));
+    vals.forEach((v, i) => { const x0 = c.x(i) - c.band * w / 2, yv = c.y(v);
+      tip(el('rect', { x: x0, y: Math.min(yv, base), width: c.band * w, height: Math.abs(base - yv), rx: 3, style: style(cols[i % cols.length], 'none') }, c.g), tips[i]); }); }
+  function errbars(c, centers, lo, hi, { cap = 9, xs } = {}) {
+    centers.forEach((_, i) => { const x = xs ? xs[i] : c.x(i), a = c.y(lo[i]), b = c.y(hi[i]);
+      const s = 'stroke:var(--ink);stroke-width:1.6';
+      el('line', { x1: x, x2: x, y1: a, y2: b, style: s }, c.g);
+      el('line', { x1: x - cap, x2: x + cap, y1: a, y2: a, style: s }, c.g);
+      el('line', { x1: x - cap, x2: x + cap, y1: b, y2: b, style: s }, c.g); }); }
+  function strip(c, groups, { cols = COL, r = 2.6, jitter = 0.32, seed = 3, alpha = 0.85, fmtTip } = {}) {
+    groups.forEach((g, i) => { const rand = rng(seed + i);
+      for (const v of g) { const x = c.x(i) + (rand() - 0.5) * c.band * jitter;
+        tip(el('circle', { cx: x, cy: c.y(v), r, style: style(cols[i % cols.length], 'none', `opacity:${alpha}`) }, c.g), fmtTip ? fmtTip(v) : null); } }); }
+  function box(c, groups, { cols = COL, w = 0.4 } = {}) {
+    groups.forEach((g, i) => {
+      const q1 = quantile(g, .25), q2 = quantile(g, .5), q3 = quantile(g, .75), iqr = q3 - q1;
+      const lo = Math.min(...g.filter(v => v >= q1 - 1.5 * iqr)), hi = Math.max(...g.filter(v => v <= q3 + 1.5 * iqr));
+      const x = c.x(i), hw = c.band * w / 2, col = cols[i % cols.length], s = 'stroke:var(--ink);stroke-width:1.4';
+      el('line', { x1: x, x2: x, y1: c.y(lo), y2: c.y(q1), style: s }, c.g);
+      el('line', { x1: x, x2: x, y1: c.y(q3), y2: c.y(hi), style: s }, c.g);
+      el('line', { x1: x - hw / 2, x2: x + hw / 2, y1: c.y(lo), y2: c.y(lo), style: s }, c.g);
+      el('line', { x1: x - hw / 2, x2: x + hw / 2, y1: c.y(hi), y2: c.y(hi), style: s }, c.g);
+      tip(el('rect', { x: x - hw, y: c.y(q3), width: 2 * hw, height: c.y(q1) - c.y(q3), style: style(col, 'var(--ink)', 'stroke-width:1.4;fill-opacity:.55') }, c.g),
+        `median ${fmt(q2)}, middle 50%: ${fmt(q1)} to ${fmt(q3)}`);
+      el('line', { x1: x - hw, x2: x + hw, y1: c.y(q2), y2: c.y(q2), style: 'stroke:var(--ink);stroke-width:2.4' }, c.g);
+      for (const v of g) if (v < lo || v > hi) el('circle', { cx: x, cy: c.y(v), r: 3, style: style('none', 'var(--ink)', 'stroke-width:1.2') }, c.g); }); }
+  function violin(c, groups, { cols = COL, w = 0.8, bw, alpha = 0.35 } = {}) {
+    groups.forEach((g, i) => { const lo = Math.min(...g), hi = Math.max(...g), grid = range(lo, hi, 120), d = kde(g, grid, bw || scottBw(g));
+      const mx = Math.max(...d), x = c.x(i), hw = c.band * w / 2;
+      let p = grid.map((v, k) => `${k ? 'L' : 'M'}${x + d[k] / mx * hw},${c.y(v)}`).join('');
+      p += grid.slice().reverse().map((v, k) => `L${x - d[grid.length - 1 - k] / mx * hw},${c.y(v)}`).join('') + 'Z';
+      el('path', { d: p, style: style(cols[i % cols.length], 'var(--mut)', `fill-opacity:${alpha};stroke-width:1`) }, c.g); }); }
+  function line(c, xs, ys, { col = COL[0], w = 2, dash = '', alpha = 1 } = {}) {
+    const d = xs.map((v, i) => `${i ? 'L' : 'M'}${c.x(v)},${c.y(ys[i])}`).join('');
+    return el('path', { d, style: `fill:none;stroke:${col};stroke-width:${w};stroke-dasharray:${dash};opacity:${alpha}` }, c.g); }
+  function scatter(c, xs, ys, { col = COL[0], r = 3, alpha = 0.8, tips } = {}) {
+    xs.forEach((v, i) => tip(el('circle', { cx: c.x(v), cy: c.y(ys[i]), r, style: style(Array.isArray(col) ? col[i] : col, 'none', `opacity:${alpha}`) }, c.g), tips ? tips[i] : null)); }
+  function hist(c, vals, edges, { col = COL[0], alpha = 0.75, stackOn } = {}) {
+    const counts = edges.slice(0, -1).map(() => 0);
+    for (const v of vals) { let k = edges.findIndex((e, j) => j < edges.length - 1 && v >= e && (v < edges[j + 1] || (j === edges.length - 2 && v <= edges[j + 1]))); if (k >= 0) counts[k]++; }
+    counts.forEach((n, k) => { const b = stackOn ? stackOn[k] : 0; if (!n) return;
+      tip(el('rect', { x: c.x(edges[k]) + 0.5, y: c.y(b + n), width: Math.max(0, c.x(edges[k + 1]) - c.x(edges[k]) - 1), height: c.y(b) - c.y(b + n),
+        style: style(col, 'none', `opacity:${alpha}`) }, c.g), `${fmt(edges[k])} to ${fmt(edges[k + 1])}: ${n}`); });
+    return counts; }
+
+  /* ---------- UI ---------- */
+  // segmented control; returns {get, set}
+  function seg(container, options, initial, onChange) {
+    const box = typeof container === 'string' ? document.getElementById(container) : container;
+    box.classList.add('seg'); box.setAttribute('role', 'group');
+    let cur = initial; const btns = {};
+    options.forEach(([val, label]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.addEventListener('click', () => { set(val); onChange(val); }); box.appendChild(b); btns[val] = b; });
+    function set(v) { cur = v; for (const k in btns) btns[k].setAttribute('aria-pressed', String(k === String(v))); }
+    set(initial); return { get: () => cur, set, btns }; }
+  // one-pick question; calls onPick(value)
+  function choice(container, options, onPick) {
+    const box = typeof container === 'string' ? document.getElementById(container) : container;
+    box.classList.add('choices'); let picked = null;
+    options.forEach(([val, label]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => { picked = val; box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); onPick && onPick(val); });
+      box.appendChild(b); });
+    return { get: () => picked }; }
+  // buttons with data-reveal="id" un-hide that element
+  function wireReveals() {
+    document.querySelectorAll('[data-reveal]').forEach(b => b.addEventListener('click', () => {
+      const t = document.getElementById(b.dataset.reveal); t.hidden = false; b.hidden = true;
+      t.dispatchEvent(new Event('revealed')); })); }
+  document.addEventListener('DOMContentLoaded', wireReveals);
+
+  return { el, COL, mean, sd, sem, quantile, pearson, linreg, kde, scottBw, range, rng, sample, fmt, sorted,
+    frame, bars, errbars, strip, box, violin, line, scatter, hist, txt, seg, choice };
+})();
+
+</script>
+<script>const DATA = {"bp":[101,87,93,84,101,89,90,114,83,85,97,85,92,97,91,118,109,111,84,83,82,95,92,104,88,83,87,83,73,113,89,71,103,94,78,80,110,78,123,73,101,63,90,74,97,104,85,78,98,93,99,103,93,115,97,84,87,80,105,98,83,79,83,77,83,112,85,90,83,93,91,131,91,94,111,87,115,73,88,87,107,86,87,81,65,95,83,98,75,89,83,79,123,65,91,71,109,87,91,98,88,113,90,98,94,83,82,79,103,95,88,87,87,113,113,93,115,120,102,94,98,101,101,94,97,94,87,91,87,96,125,75,92,83,85,84,78,123,117,110,107,81,106,92,90,113,95,89,89,81,102,93,115,113,93,109,95,89,74,120,73,115,73,117,101,81,84,106,94,109,84,66,97,93,82,87,106,87,87,91,105,79,111,113,88,97,89,87,109,95,103,82,97,76,104,99,85,115,87,105,92,90,105,110,103,99,92,103,117,114,99,101,105,88,88,123,109,124,83,89,93,87,107,76,62,109,87,111,77,86,78,101,91,80,108,112,105,75,112,91,114,96,88,98,89,86,77,83,112,110,116,120,78,97,117,93,81,102,82,107,78,125,123,81,85,90,98,70,115,87,119,107,78,108,105,98,113,95,70,96,106,78,93,85,103,90,72,90,101,83,102,113,85,98,93,83,83,76,81,90,83,110,104,122,110,83,101,96,85,94,105,78,93,110,91,79,95,111,102,108,93,118,113,109,98,75,85,103,77,94,107,84,117,103,88,91,84,115,85,80,133,111,111,121,83,85,104,73,93,82,126,85,81,84,101,99,90,100,87,104,101,103,115,95,89,91,90,99,99,83,78,109,90,93,75,126,93,100,93,101,112,73,88,92,96,109,90,73,111,70,112,76,94,82,111,86,88,86,85,109,121,78,88,93,115,119,70,79,126,111,97,82,113,87,93,80,123,73,87,79,95,101,110,103,89,71,107,93,120,88,80,101,93,86,97,83,80,112,75,100,95,71],"y":[151,75,141,206,135,97,138,63,110,310,101,69,179,185,118,171,166,144,97,168,68,49,68,245,184,202,137,85,131,283,129,59,341,87,65,102,265,276,252,90,100,55,61,92,259,53,190,142,75,142,155,225,59,104,182,128,52,37,170,170,61,144,52,128,71,163,150,97,160,178,48,270,202,111,85,42,170,200,252,113,143,51,52,210,65,141,55,134,42,111,98,164,48,96,90,162,150,279,92,83,128,102,302,198,95,53,134,144,232,81,104,59,246,297,258,229,275,281,179,200,200,173,180,84,121,161,99,109,115,268,274,158,107,83,103,272,85,280,336,281,118,317,235,60,174,259,178,128,96,126,288,88,292,71,197,186,25,84,96,195,53,217,172,131,214,59,70,220,268,152,47,74,295,101,151,127,237,225,81,151,107,64,138,185,265,101,137,143,141,79,292,178,91,116,86,122,72,129,142,90,158,39,196,222,277,99,196,202,155,77,191,70,73,49,65,263,248,296,214,185,78,93,252,150,77,208,77,108,160,53,220,154,259,90,246,124,67,72,257,262,275,177,71,47,187,125,78,51,258,215,303,243,91,150,310,153,346,63,89,50,39,103,308,116,145,74,45,115,264,87,202,127,182,241,66,94,283,64,102,200,265,94,230,181,156,233,60,219,80,68,332,248,84,200,55,85,89,31,129,83,275,65,198,236,253,124,44,172,114,142,109,180,144,163,147,97,220,190,109,191,122,230,242,248,249,192,131,237,78,135,244,199,270,164,72,96,306,91,214,95,216,263,178,113,200,139,139,88,148,88,243,71,77,109,272,60,54,221,90,311,281,182,321,58,262,206,233,242,123,167,63,197,71,168,140,217,121,235,245,40,52,104,132,88,69,219,72,201,110,51,277,63,118,69,273,258,43,198,242,232,175,93,168,275,293,281,72,140,189,181,209,136,261,113,131,174,257,55,84,42,146,212,233,91,111,152,120,67,310,94,183,66,173,72,49,64,48,178,104,132,220,57]};</script>
+</head><body>
+<nav class="band" style="padding-top:12px;padding-bottom:0"><div class="wrap note"><a href="index.html">← all activities</a></div></nav>
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity · about 15 min · no code needed · real clinical data</p>
+ <h1>Don't cut your data in two</h1>
+ <p class="lede">442 patients with diabetes had their <b>average blood pressure</b> measured. One year later, doctors scored how much their disease had <b>progressed</b> (higher = worse). A common way to show this: split the patients into "low" and "high" blood pressure at the median.</p>
+ <div class="goal"><b>Your goal:</b> see what is lost when a continuous measurement is turned into groups, and how the choice of cut-off can change the story.</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section class="step">
+ <h2><span class="n">1</span>Look and judge</h2>
+ <div class="cols">
+  <svg class="chart" id="c1" role="img" aria-label="Mean disease progression for low and high blood pressure"></svg>
+  <div>
+   <div class="task"><b>Question.</b> From this plot, how well does blood pressure predict how one patient's disease will develop?</div>
+   <div id="q1"></div>
+   <div class="task"><b>Question.</b> Patient X has blood pressure <span class="m1"></span> mm Hg, patient Y has <span class="m2"></span> mm Hg. Patient Z has <span class="lo"></span> mm Hg. In this plot, who is grouped with whom?</div>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">2</span>How many groups?</h2>
+ <div class="task"><b>Task.</b> Change the number of groups, from 2 up to "no groups" (every patient as a dot). Watch how much of the pattern each version keeps. The number to watch is the <b>variance explained</b>: how much of the differences between patients the plot can account for.</div>
+ <div class="cols">
+  <svg class="chart" id="c2" role="img" aria-label="Progression against blood pressure with group means"></svg>
+  <div>
+   <div class="ctl"><label>Groups (equal numbers of patients)</label><div id="ng"></div></div>
+   <div class="ctl"><label>Patients</label><div id="sp"></div></div>
+   <table class="readout"><tbody id="rt2"></tbody></table>
+   <p class="note">Bars show each group's mean ± SEM across its range of blood pressure. The straight line is the best fit to all patients.</p>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">3</span>Experiment: move the cut-off</h2>
+ <div class="task"><b>Task.</b> Two groups again, but now you choose where to cut. Find the cut-off that makes the difference between the two bars as big as possible. Look at how many patients end up in each group. Would you report that cut-off?</div>
+ <div class="cols">
+  <svg class="chart" id="c3" role="img" aria-label="Two-group bar chart with adjustable cut-off"></svg>
+  <div>
+   <div class="ctl"><label>Cut-off: <output id="cOut"></output> mm Hg</label><input type="range" id="cut" min="66" max="122" step="1"></div>
+   <table class="readout"><tbody id="rt3"></tbody></table>
+   <p class="note">Largest difference you have found so far: <b id="best">–</b></p>
+  </div>
+ </div>
+ <h3>Discuss in your group</h3>
+ <ul class="discuss">
+  <li>Which picture would you trust more: two bars, or all 442 dots? Which is easier to read?</li>
+  <li>If you were allowed to try cut-offs until the result looked best, what would happen to the p-value's meaning?</li>
+  <li>Are there cases where groups make sense? (a clinical threshold decided <i>before</i> the study, a treatment decision that really is yes/no)</li>
+ </ul>
+ <button type="button" data-reveal="lesson">Show the lesson</button>
+ <div class="lesson" id="lesson" hidden>
+  <h2>Lesson learnt</h2>
+  <ul>
+   <li><b>Splitting a continuous measurement throws information away.</b> Two groups keep only "above or below the cut", so neighbours just either side become different, and very different patients become the same.</li>
+   <li><b>Group bars with tiny SEM look decisive</b>, but the scatter shows how much patients vary. Blood pressure explains only about <span class="r2"></span> of the differences in progression.</li>
+   <li><b>The cut-off is a choice, and it can be tuned</b> to make the difference look large. If you must group, fix the cut-off before you look at the data and say why.</li>
+   <li><b>Show a continuous variable as continuous</b>: a scatter plot with a trend line (or binned means <i>on top of</i> the points).</li>
+  </ul>
+ </div>
+</section>
+</div></main>
+<footer class="band"><div class="wrap">Data: Efron, Hastie, Johnstone &amp; Tibshirani (2004). Least angle regression. Annals of Statistics 32(2): 407–499; diabetes dataset via scikit-learn (unscaled). "Blood pressure" is the dataset's average blood pressure; "progression" is a quantitative score one year after baseline.</div></footer>
+
+<script>
+const BP = DATA.bp, Y = DATA.y, N = BP.length;
+const med = DV.quantile(BP, 0.5), XL = [60, 135], YL = [0, 360];
+const lo = BP.map((b, i) => b <= med ? Y[i] : null).filter(v => v !== null), hi = BP.map((b, i) => b > med ? Y[i] : null).filter(v => v !== null);
+const r = DV.pearson(BP, Y);
+document.querySelectorAll('.m1').forEach(e => e.textContent = med - 1); document.querySelectorAll('.m2').forEach(e => e.textContent = med + 1);
+document.querySelectorAll('.lo').forEach(e => e.textContent = Math.min(...BP));
+document.querySelectorAll('.r2').forEach(e => e.textContent = Math.round(r * r * 100) + '%');
+// step 1
+(() => { const c = DV.frame(document.getElementById('c1'), { cats: [`low (≤ ${med})`, `high (> ${med})`], y: [0, 220], ylab: 'disease progression', xlab: 'blood pressure (mm Hg)', h: 330 });
+  DV.bars(c, [DV.mean(lo), DV.mean(hi)], { w: 0.5 }); DV.errbars(c, [0, 1], [lo, hi].map(a => DV.mean(a) - DV.sem(a)), [lo, hi].map(a => DV.mean(a) + DV.sem(a)));
+  DV.txt(c.top, c.pw - 4, 14, 'mean ± SEM', 'end', 'mut'); })();
+DV.choice('q1', [['vw', 'Very well'], ['sw', 'Somewhat'], ['wk', 'Weakly']]);
+
+// helpers
+const SST = (() => { const m = DV.mean(Y); return Y.reduce((s, v) => s + (v - m) ** 2, 0); })();
+function groupsBy(edges) { const gs = edges.slice(0, -1).map(() => []);
+  BP.forEach((b, i) => { let k = edges.findIndex((e, j) => j < edges.length - 1 && b <= edges[j + 1]); if (k < 0) k = gs.length - 1; gs[k].push(i); }); return gs; }
+function explained(gs) { const m = DV.mean(Y); return gs.reduce((s, g) => g.length ? s + g.length * (DV.mean(g.map(i => Y[i])) - m) ** 2 : s, 0) / SST; }
+
+// step 2
+let ng = 2, showPts = true;
+DV.seg('ng', [[2, '2'], [3, '3'], [4, '4'], [6, '6'], [10, '10'], [0, 'no groups']], 2, v => { ng = +v; draw2(); });
+DV.seg('sp', [['on', 'Show'], ['off', 'Hide']], 'on', v => { showPts = v === 'on'; draw2(); });
+function draw2() {
+  const c = DV.frame(document.getElementById('c2'), { x: XL, y: YL, xlab: 'blood pressure (mm Hg)', ylab: 'disease progression', h: 380 });
+  if (showPts || ng === 0) DV.scatter(c, BP, Y, { col: 'var(--mut)', r: 2.6, alpha: ng === 0 ? 0.75 : 0.35, tips: BP.map((b, i) => `blood pressure ${b}, progression ${Y[i]}`) });
+  let ex;
+  if (ng > 0) {
+    const edges = [Math.min(...BP) - 0.01, ...DV.range(0, 1, ng + 1).slice(1, -1).map(p => DV.quantile(BP, p)), Math.max(...BP)];
+    const gs = groupsBy(edges); ex = explained(gs);
+    gs.forEach((g, k) => { if (!g.length) return; const v = g.map(i => Y[i]), m = DV.mean(v), s = DV.sem(v);
+      const x0 = c.x(Math.max(XL[0], edges[k])), x1 = c.x(edges[k + 1]);
+      DV.el('rect', { x: x0 + 1, y: c.y(m + s), width: x1 - x0 - 2, height: c.y(m - s) - c.y(m + s), style: 'fill:var(--s1);opacity:.35' }, c.g);
+      DV.el('line', { x1: x0 + 1, x2: x1 - 1, y1: c.y(m), y2: c.y(m), style: 'stroke:var(--s1);stroke-width:3' }, c.g); });
+  } else {
+    const f = DV.linreg(BP, Y); DV.line(c, XL, XL.map(x => f.icpt + f.slope * x), { col: 'var(--s2)', w: 2.4 }); ex = r * r;
+  }
+  document.getElementById('rt2').innerHTML = `<tr><td>variance explained</td><td><b>${(ex * 100).toFixed(1)}%</b></td></tr><tr><td>using every patient's own value (straight line)</td><td>${(r * r * 100).toFixed(1)}%</td></tr><tr><td>correlation r</td><td>${DV.fmt(r, 2)}</td></tr>`;
+}
+draw2();
+
+// step 3
+const cut = document.getElementById('cut'); cut.value = med; let best = 0;
+function draw3() {
+  const cv = +cut.value; document.getElementById('cOut').textContent = cv;
+  const a = Y.filter((_, i) => BP[i] <= cv), b = Y.filter((_, i) => BP[i] > cv);
+  const c = DV.frame(document.getElementById('c3'), { cats: [`≤ ${cv}`, `> ${cv}`], y: [0, 280], ylab: 'disease progression', xlab: 'blood pressure (mm Hg)', h: 330 });
+  if (a.length < 2 || b.length < 2) { DV.txt(c.top, c.pw / 2, c.ph / 2, 'one group is (almost) empty', 'middle', 'mut'); }
+  else { DV.bars(c, [DV.mean(a), DV.mean(b)], { w: 0.5 });
+    DV.errbars(c, [0, 1], [a, b].map(v => DV.mean(v) - DV.sem(v)), [a, b].map(v => DV.mean(v) + DV.sem(v)));
+    const d = DV.mean(b) - DV.mean(a); if (d > best) { best = d; document.getElementById('best').textContent = `${DV.fmt(d, 0)} points (cut at ${cv})`; }
+    document.getElementById('rt3').innerHTML = `<tr><td>patients in low / high group</td><td>${a.length} / ${b.length}</td></tr><tr><td>difference between means</td><td><b>${DV.fmt(d, 0)}</b></td></tr>`; }
+}
+cut.oninput = draw3; draw3();
+</script>
+
+</body></html>

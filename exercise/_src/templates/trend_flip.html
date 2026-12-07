@@ -1,0 +1,90 @@
+<!--title: The trend that flips-->
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity · about 10 min · no code needed · real data</p>
+ <h1>The trend that flips</h1>
+ <p class="lede">The same 342 Antarctic penguins, now with two measurements each: the <b>length</b> and the <b>depth</b> (height) of the bill. Is a longer bill also a deeper bill?</p>
+ <div class="goal"><b>Your goal:</b> see how a trend in all the data together can reverse inside groups, and why choosing what to colour by is a scientific decision, not a cosmetic one.</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section class="step">
+ <h2><span class="n">1</span>Look and decide</h2>
+ <div class="cols">
+  <svg class="chart" id="c1" role="img" aria-label="Scatter plot of bill depth against bill length"></svg>
+  <div>
+   <div class="task"><b>Question.</b> From this plot: do penguins with longer bills have deeper or shallower bills?</div>
+   <div id="q1"></div>
+   <p class="note">The line is the best straight-line fit. r is the correlation: −1 is a perfect falling line, +1 a perfect rising line, 0 no straight-line relation.</p>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">2</span>Colour by something</h2>
+ <div class="task"><b>Task.</b> Try each way of splitting the penguins. Fill in the table in your head: does the trend inside each group go up or down? Which split flips the trend, and which does not?</div>
+ <div class="cols">
+  <svg class="chart" id="c2" role="img" aria-label="Scatter plot coloured by the chosen grouping"></svg>
+  <div>
+   <div class="ctl"><label>Colour by</label><div id="by"></div></div>
+   <div class="ctl"><label>Fit lines</label><div id="fl"></div></div>
+   <div class="legend" id="lg"></div>
+   <table class="readout"><thead><tr><th>group</th><th>n</th><th>r</th><th>trend</th></tr></thead><tbody id="rt"></tbody></table>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">3</span>Bring it to biology</h2>
+ <div class="task"><b>Think.</b> The same thing happens in biomedical data. For each example, what could the hidden grouping be?</div>
+ <ul class="discuss">
+  <li>Across all cells in a tissue, cells with more of protein X have <i>less</i> of protein Y. (Hint: the tissue has several cell types.)</li>
+  <li>Across hospitals, patients who got a higher drug dose recovered <i>worse</i>. (Hint: who gets a higher dose?)</li>
+  <li>Pooling experiments from two microscopes, brighter cells look smaller.</li>
+ </ul>
+ <button type="button" data-reveal="lesson">Show the lesson</button>
+ <div class="lesson" id="lesson" hidden>
+  <h2>Lesson learnt</h2>
+  <ul>
+   <li><b>A trend in pooled data can reverse inside every group.</b> This is called Simpson's paradox. Here, species differ in both bill length and bill depth, and that difference creates the falling trend.</li>
+   <li><b>Not every split changes the story.</b> Splitting by sex keeps the falling trend, because each sex still mixes all three species. Splitting by island partly flips it, because islands partly match species.</li>
+   <li><b>Colour is not decoration.</b> What you colour by decides which story the reader sees. Choose it from what you know about the biology, and say why.</li>
+   <li><b>Before you report a correlation</b>, ask what groups are mixed in your data (cell type, batch, patient, day, instrument) and plot them separately.</li>
+  </ul>
+ </div>
+</section>
+</div></main>
+<footer class="band"><div class="wrap">Data: Palmer Penguins, Gorman, Williams &amp; Fraser (2014), PLoS ONE 9(3): e90081; via the palmerpenguins / seaborn datasets. Penguins with missing sex are left out when colouring by sex.</div></footer>
+
+<script>
+const P = DATA.rows; // [length, depth, species, island, sex]
+const XL = [31, 61], YL = [12.5, 22];
+const KEY = { species: 2, island: 3, sex: 4 };
+const COLS = ['var(--s1)', 'var(--s2)', 'var(--s3)'];
+function fit(c, xs, ys, col, w = 2) { const { slope, icpt } = DV.linreg(xs, ys), a = Math.min(...xs), b = Math.max(...xs); DV.line(c, [a, b], [icpt + slope * a, icpt + slope * b], { col, w }); }
+const xs = P.map(p => p[0]), ys = P.map(p => p[1]), rAll = DV.pearson(xs, ys);
+const tipsAll = P.map(p => `${p[2]}, ${p[3]}, ${p[4] || 'sex unknown'}: ${p[0]} × ${p[1]} mm`);
+(() => { const c = DV.frame(document.getElementById('c1'), { x: XL, y: YL, xlab: 'bill length (mm)', ylab: 'bill depth (mm)', h: 360 });
+  DV.scatter(c, xs, ys, { col: 'var(--mut)', r: 3, alpha: 0.7, tips: tipsAll }); fit(c, xs, ys, 'var(--ink)', 2.4);
+  DV.txt(c.top, c.pw - 4, 16, `all penguins: r = ${DV.fmt(rAll, 2)}`, 'end'); })();
+DV.choice('q1', [['deeper', 'Deeper'], ['shallower', 'Shallower'], ['none', 'No relation']]);
+
+let by = 'none', lines = 'group';
+DV.seg('by', [['none', 'Nothing'], ['sex', 'Sex'], ['island', 'Island'], ['species', 'Species']], 'none', v => { by = v; draw(); });
+DV.seg('fl', [['group', 'One per group'], ['all', 'One for all'], ['both', 'Both']], 'group', v => { lines = v; draw(); });
+function draw() {
+  const c = DV.frame(document.getElementById('c2'), { x: XL, y: YL, xlab: 'bill length (mm)', ylab: 'bill depth (mm)', h: 380 });
+  const rows = by === 'none' ? P : P.filter(p => p[KEY[by]]);
+  const groups = by === 'none' ? ['all'] : [...new Set(rows.map(p => p[KEY[by]]))].sort();
+  const col = g => by === 'none' ? 'var(--mut)' : COLS[groups.indexOf(g)];
+  DV.scatter(c, rows.map(p => p[0]), rows.map(p => p[1]), { col: rows.map(p => col(by === 'none' ? 'all' : p[KEY[by]])), r: 3, alpha: 0.75,
+    tips: rows.map(p => `${p[2]}, ${p[3]}, ${p[4] || 'sex unknown'}: ${p[0]} × ${p[1]} mm`) });
+  const tr = [];
+  groups.forEach(g => { const sub = by === 'none' ? rows : rows.filter(p => p[KEY[by]] === g), gx = sub.map(p => p[0]), gy = sub.map(p => p[1]), r = DV.pearson(gx, gy);
+    if (lines !== 'all' && by !== 'none') fit(c, gx, gy, col(g), 2.4);
+    tr.push(`<tr><td><span class="sw" style="background:${col(g)}"></span>${g}</td><td>${sub.length}</td><td>${DV.fmt(r, 2)}</td><td class="flag">${r > 0.1 ? '↗ up' : r < -0.1 ? '↘ down' : '→ flat'}</td></tr>`); });
+  if (lines !== 'group' || by === 'none') fit(c, rows.map(p => p[0]), rows.map(p => p[1]), 'var(--ink)', 2);
+  document.getElementById('lg').innerHTML = by === 'none' ? '' : groups.map(g => `<span><span class="sw" style="background:${col(g)}"></span>${g}</span>`).join('');
+  document.getElementById('rt').innerHTML = tr.join('');
+}
+draw();
+</script>

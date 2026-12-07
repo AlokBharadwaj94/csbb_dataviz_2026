@@ -1,0 +1,156 @@
+<!--title: How many humps?-->
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity · about 15 min · no code needed · real data</p>
+ <h1>How many humps?</h1>
+ <p class="lede">Scientists at Palmer Station, Antarctica measured the <b>flipper length</b> of 342 penguins. Their summary: <b>mean <span id="mu"></span> mm, standard deviation <span id="sg"></span> mm.</b> What do the penguins actually look like?</p>
+ <div class="goal"><b>Your goal:</b> see how each distribution plot (bar, box, histogram, density, violin, strip) squeezes the same 342 numbers into a picture, what each one keeps, and how its settings can hide or invent a pattern. Learn the names of these plots along the way.</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section class="step">
+ <h2><span class="n">1</span>Predict the shape</h2>
+ <div class="cols">
+  <svg class="chart" id="c1" role="img" aria-label="Bar of mean flipper length with SD"></svg>
+  <div>
+   <div class="task"><b>Question.</b> If you could see all 342 penguins, what shape would their flipper lengths make?</div>
+   <div id="q1"></div>
+   <svg viewBox="0 0 400 82" style="width:100%;color:var(--mut)" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="2">
+     <path d="M5 60 C30 60 40 10 50 10 S70 60 95 60"/><path d="M105 60 C112 20 120 10 130 15 S180 58 195 60"/>
+     <path d="M205 60 C215 15 225 15 235 45 S255 15 265 15 S285 60 295 60"/><path d="M305 60 L310 25 L390 25 L395 60"/></g>
+    <g fill="currentColor" font-size="12" text-anchor="middle"><text x="50" y="72">A</text><text x="150" y="72">B</text><text x="250" y="72">C</text><text x="350" y="72">D</text></g></svg>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">2</span>Climb the plot ladder</h2>
+ <div class="task"><b>Task.</b> Go through the plots from left to right. For each one, record how many groups (humps) of penguins you can see. Do not change the settings yet.</div>
+ <div class="cols">
+  <svg class="chart" id="c2" role="img" aria-label="Flipper length shown as the selected plot type"></svg>
+  <div>
+   <div class="ctl"><label>Plot</label><div id="pt"></div></div>
+   <p id="pname" class="note"></p>
+   <div class="ctl"><label>How many humps do you see in this plot?</label><div id="hq"></div></div>
+   <table class="readout"><thead><tr><th>plot</th><th>humps you saw</th></tr></thead><tbody id="tally"></tbody></table>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">3</span>Turn the knobs</h2>
+ <div class="task"><b>Task.</b> Histograms and density plots have a setting that you choose. Find the number of bins where the humps disappear. Then find how much smoothing makes the humps merge. Which settings would you trust?</div>
+ <div class="cols">
+  <svg class="chart" id="c3" role="img" aria-label="Histogram and density with adjustable settings"></svg>
+  <div>
+   <div class="ctl"><label>Histogram bins: <output id="bOut"></output></label><input type="range" id="bins" min="2" max="80" value="20"></div>
+   <div class="ctl"><label>Density smoothing (bandwidth): <output id="kOut"></output> mm</label><input type="range" id="bw" min="0.5" max="15" step="0.5" value="4"></div>
+   <div class="ctl"><label>Show</label><div id="show3"></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">4</span>Who are the humps?</h2>
+ <button type="button" data-reveal="s4">Colour by species</button>
+ <div id="s4" hidden>
+  <div class="cols">
+   <svg class="chart" id="c4" role="img" aria-label="Flipper length histogram coloured by species"></svg>
+   <div><div class="legend" id="lg4"></div><table class="readout"><thead><tr><th>species</th><th>n</th><th>mean</th><th>SD</th></tr></thead><tbody id="rt4"></tbody></table>
+   <p>The overall mean (<span id="mu2"></span> mm) sits in the gap between the humps. Very few penguins are actually "average".</p></div>
+  </div>
+  <h3>Discuss in your group</h3>
+  <ul class="discuss">
+   <li>Which plots in step 2 could never show two humps, whatever the data? Why?</li>
+   <li>Who chooses the number of bins in your plotting software? Did you know it was a choice?</li>
+   <li>In biology, where could hidden groups come from? (cell types, sex, batches, cell-cycle stage, …)</li>
+  </ul>
+  <button type="button" data-reveal="lesson">Show the lesson</button>
+ </div>
+ <div class="lesson" id="lesson" hidden>
+  <h2>Lesson learnt</h2>
+  <ul>
+   <li><b>Every plot is a summary, and every summary throws something away.</b> Know what your plot throws away.</li>
+   <li><b>Mean ± SD and box plots assume one hump.</b> They cannot show two groups, so a hidden group stays hidden.</li>
+   <li><b>Histograms and density plots can show humps, but their settings are your choice.</b> Too few bins or too much smoothing erase real structure; too many bins create noise that looks like structure.</li>
+   <li><b>When you can, show the points.</b> A strip plot hides nothing, but it gets crowded for large n; then use a violin or histogram, and check a few settings.</li>
+  </ul>
+  <table class="keep"><thead><tr><th>Plot</th><th>Keeps</th><th>Throws away</th></tr></thead><tbody>
+   <tr><td>Bar (mean ± SD)</td><td>centre, one spread number</td><td>shape, humps, outliers, n</td></tr>
+   <tr><td>Box plot</td><td>median, quartiles, outliers</td><td>humps, n</td></tr>
+   <tr><td>Histogram</td><td>shape, counts</td><td>exact values; depends on bins</td></tr>
+   <tr><td>Density (KDE)</td><td>smooth shape</td><td>counts; depends on bandwidth; can extend past real data</td></tr>
+   <tr><td>Violin</td><td>density shape per group</td><td>n, exact values</td></tr>
+   <tr><td>Strip / swarm</td><td>every value</td><td>nothing, but crowds for large n</td></tr>
+  </tbody></table>
+ </div>
+</section>
+</div></main>
+<footer class="band"><div class="wrap">Data: Palmer Penguins, Gorman, Williams &amp; Fraser (2014), PLoS ONE 9(3): e90081; via the palmerpenguins / seaborn datasets.</div></footer>
+
+<script>
+const F = DATA.all, SP = DATA.species, X0 = 168, X1 = 236;
+const mu = DV.mean(F), sg = DV.sd(F);
+document.getElementById('mu').textContent = DV.fmt(mu, 1); document.getElementById('sg').textContent = DV.fmt(sg, 1);
+document.getElementById('mu2').textContent = DV.fmt(mu, 1);
+const grid = DV.range(X0, X1, 200);
+const edges = n => DV.range(X0, X1, n + 1);
+const histMax = (vals, e) => { const c = e.slice(0, -1).map(() => 0); vals.forEach(v => { const k = Math.min(e.length - 2, Math.floor((v - e[0]) / (e[1] - e[0]))); if (k >= 0) c[k]++; }); return Math.max(...c); };
+
+// step 1
+(() => { const c = DV.frame(document.getElementById('c1'), { cats: ['all penguins'], y: [0, 240], ylab: 'flipper length (mm)', h: 300 });
+  DV.bars(c, [mu], { w: 0.4 }); DV.errbars(c, [0], [mu - sg], [mu + sg]);
+  DV.txt(c.top, c.pw - 4, 14, 'mean ± SD', 'end', 'mut'); })();
+DV.choice('q1', [['A', 'A: one bell'], ['B', 'B: lopsided'], ['C', 'C: two humps'], ['D', 'D: flat']]);
+
+// step 2: the ladder
+const LADDER = [['bar', 'Mean ± SD'], ['box', 'Box plot'], ['hist', 'Histogram'], ['kde', 'Density (KDE)'], ['violin', 'Violin'], ['strip', 'Strip (all points)']];
+const NAMES = { bar: 'Bar with error bar: one number for the centre, one for the spread.', box: 'Box plot: median (line), middle 50% (box), whiskers to 1.5 × box height, outliers as circles.',
+  hist: 'Histogram: counts in equal-width bins (here 20 bins).', kde: 'Kernel density estimate (KDE): a smoothed histogram; each point is replaced by a small bell curve and the bells are added.',
+  violin: 'Violin: the density plot mirrored, so groups can sit side by side like boxes.', strip: 'Strip plot: every penguin is one dot, jittered sideways so dots do not hide each other.' };
+const seen = {}; let cur = 'bar';
+const hq = DV.seg('hq', [['1', '1'], ['2', '2'], ['3', '3'], ['?', 'can\'t tell']], null, v => { seen[cur] = v; tally(); });
+function tally() { document.getElementById('tally').innerHTML = LADDER.map(([k, l]) => `<tr><td>${l}</td><td>${seen[k] || '–'}</td></tr>`).join(''); }
+function draw2() {
+  const svg = document.getElementById('c2'); document.getElementById('pname').textContent = NAMES[cur];
+  if (cur === 'hist' || cur === 'kde') {
+    const e = edges(20), ymax = cur === 'hist' ? histMax(F, e) * 1.15 : Math.max(...DV.kde(F, grid, 4)) * 1.15;
+    const c = DV.frame(svg, { x: [X0, X1], y: [0, ymax], xlab: 'flipper length (mm)', ylab: cur === 'hist' ? 'number of penguins' : 'density', h: 340 });
+    if (cur === 'hist') DV.hist(c, F, e); else DV.line(c, grid, DV.kde(F, grid, 4), { w: 2.6 });
+  } else {
+    const c = DV.frame(svg, { cats: ['all penguins'], y: cur === 'bar' ? [0, 240] : [X0, X1], ylab: 'flipper length (mm)', h: 340 });
+    if (cur === 'bar') { DV.bars(c, [mu], { w: 0.4 }); DV.errbars(c, [0], [mu - sg], [mu + sg]); }
+    if (cur === 'box') DV.box(c, [F], { w: 0.3 });
+    if (cur === 'violin') DV.violin(c, [F], { w: 0.7, alpha: 0.5 });
+    if (cur === 'strip') DV.strip(c, [F], { jitter: 0.5, r: 2.6, fmtTip: v => v + ' mm' });
+  }
+  hq.set(seen[cur] || null);
+}
+DV.seg('pt', LADDER, 'bar', v => { cur = v; draw2(); }); tally(); draw2();
+
+// step 3
+let show3 = 'both';
+const bIn = document.getElementById('bins'), kIn = document.getElementById('bw');
+DV.seg('show3', [['both', 'Histogram + density'], ['hist', 'Histogram only'], ['kde', 'Density only']], 'both', v => { show3 = v; draw3(); });
+function draw3() {
+  const nb = +bIn.value, bw = +kIn.value; document.getElementById('bOut').textContent = nb; document.getElementById('kOut').textContent = bw;
+  const e = edges(nb), binw = e[1] - e[0], scale = F.length * binw; // density → counts per bin
+  const dens = DV.kde(F, grid, bw).map(v => v * scale);
+  const ymax = Math.max(show3 !== 'kde' ? histMax(F, e) : 0, show3 !== 'hist' ? Math.max(...dens) : 0) * 1.12;
+  const c = DV.frame(document.getElementById('c3'), { x: [X0, X1], y: [0, ymax], xlab: 'flipper length (mm)', ylab: 'number of penguins per bin', h: 340 });
+  if (show3 !== 'kde') DV.hist(c, F, e, { alpha: 0.55 });
+  if (show3 !== 'hist') DV.line(c, grid, dens, { col: 'var(--ink)', w: 2.4 });
+}
+bIn.oninput = draw3; kIn.oninput = draw3; draw3();
+
+// step 4
+document.getElementById('s4').addEventListener('revealed', () => {
+  const names = Object.keys(SP), e = edges(30), cols = ['var(--s1)', 'var(--s2)', 'var(--s3)'];
+  let stack = e.slice(0, -1).map(() => 0);
+  const tot = histMax(F, e);
+  const c = DV.frame(document.getElementById('c4'), { x: [X0, X1], y: [0, tot * 1.15], xlab: 'flipper length (mm)', ylab: 'number of penguins', h: 340 });
+  names.forEach((s, i) => { const cnt = DV.hist(c, SP[s], e, { col: cols[i], alpha: 0.9, stackOn: stack }); stack = stack.map((v, k) => v + cnt[k]); });
+  document.getElementById('lg4').innerHTML = names.map((s, i) => `<span><span class="sw" style="background:${cols[i]}"></span>${s}</span>`).join('');
+  document.getElementById('rt4').innerHTML = names.map(s => `<tr><td>${s}</td><td>${SP[s].length}</td><td>${DV.fmt(DV.mean(SP[s]), 1)}</td><td>${DV.fmt(DV.sd(SP[s]), 1)}</td></tr>`).join('');
+});
+</script>

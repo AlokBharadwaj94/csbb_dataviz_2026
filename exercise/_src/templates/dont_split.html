@@ -1,0 +1,122 @@
+<!--title: Don't cut your data in two-->
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity · about 15 min · no code needed · real clinical data</p>
+ <h1>Don't cut your data in two</h1>
+ <p class="lede">442 patients with diabetes had their <b>average blood pressure</b> measured. One year later, doctors scored how much their disease had <b>progressed</b> (higher = worse). A common way to show this: split the patients into "low" and "high" blood pressure at the median.</p>
+ <div class="goal"><b>Your goal:</b> see what is lost when a continuous measurement is turned into groups, and how the choice of cut-off can change the story.</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section class="step">
+ <h2><span class="n">1</span>Look and judge</h2>
+ <div class="cols">
+  <svg class="chart" id="c1" role="img" aria-label="Mean disease progression for low and high blood pressure"></svg>
+  <div>
+   <div class="task"><b>Question.</b> From this plot, how well does blood pressure predict how one patient's disease will develop?</div>
+   <div id="q1"></div>
+   <div class="task"><b>Question.</b> Patient X has blood pressure <span class="m1"></span> mm Hg, patient Y has <span class="m2"></span> mm Hg. Patient Z has <span class="lo"></span> mm Hg. In this plot, who is grouped with whom?</div>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">2</span>How many groups?</h2>
+ <div class="task"><b>Task.</b> Change the number of groups, from 2 up to "no groups" (every patient as a dot). Watch how much of the pattern each version keeps. The number to watch is the <b>variance explained</b>: how much of the differences between patients the plot can account for.</div>
+ <div class="cols">
+  <svg class="chart" id="c2" role="img" aria-label="Progression against blood pressure with group means"></svg>
+  <div>
+   <div class="ctl"><label>Groups (equal numbers of patients)</label><div id="ng"></div></div>
+   <div class="ctl"><label>Patients</label><div id="sp"></div></div>
+   <table class="readout"><tbody id="rt2"></tbody></table>
+   <p class="note">Bars show each group's mean ± SEM across its range of blood pressure. The straight line is the best fit to all patients.</p>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">3</span>Experiment: move the cut-off</h2>
+ <div class="task"><b>Task.</b> Two groups again, but now you choose where to cut. Find the cut-off that makes the difference between the two bars as big as possible. Look at how many patients end up in each group. Would you report that cut-off?</div>
+ <div class="cols">
+  <svg class="chart" id="c3" role="img" aria-label="Two-group bar chart with adjustable cut-off"></svg>
+  <div>
+   <div class="ctl"><label>Cut-off: <output id="cOut"></output> mm Hg</label><input type="range" id="cut" min="66" max="122" step="1"></div>
+   <table class="readout"><tbody id="rt3"></tbody></table>
+   <p class="note">Largest difference you have found so far: <b id="best">–</b></p>
+  </div>
+ </div>
+ <h3>Discuss in your group</h3>
+ <ul class="discuss">
+  <li>Which picture would you trust more: two bars, or all 442 dots? Which is easier to read?</li>
+  <li>If you were allowed to try cut-offs until the result looked best, what would happen to the p-value's meaning?</li>
+  <li>Are there cases where groups make sense? (a clinical threshold decided <i>before</i> the study, a treatment decision that really is yes/no)</li>
+ </ul>
+ <button type="button" data-reveal="lesson">Show the lesson</button>
+ <div class="lesson" id="lesson" hidden>
+  <h2>Lesson learnt</h2>
+  <ul>
+   <li><b>Splitting a continuous measurement throws information away.</b> Two groups keep only "above or below the cut", so neighbours just either side become different, and very different patients become the same.</li>
+   <li><b>Group bars with tiny SEM look decisive</b>, but the scatter shows how much patients vary. Blood pressure explains only about <span class="r2"></span> of the differences in progression.</li>
+   <li><b>The cut-off is a choice, and it can be tuned</b> to make the difference look large. If you must group, fix the cut-off before you look at the data and say why.</li>
+   <li><b>Show a continuous variable as continuous</b>: a scatter plot with a trend line (or binned means <i>on top of</i> the points).</li>
+  </ul>
+ </div>
+</section>
+</div></main>
+<footer class="band"><div class="wrap">Data: Efron, Hastie, Johnstone &amp; Tibshirani (2004). Least angle regression. Annals of Statistics 32(2): 407–499; diabetes dataset via scikit-learn (unscaled). "Blood pressure" is the dataset's average blood pressure; "progression" is a quantitative score one year after baseline.</div></footer>
+
+<script>
+const BP = DATA.bp, Y = DATA.y, N = BP.length;
+const med = DV.quantile(BP, 0.5), XL = [60, 135], YL = [0, 360];
+const lo = BP.map((b, i) => b <= med ? Y[i] : null).filter(v => v !== null), hi = BP.map((b, i) => b > med ? Y[i] : null).filter(v => v !== null);
+const r = DV.pearson(BP, Y);
+document.querySelectorAll('.m1').forEach(e => e.textContent = med - 1); document.querySelectorAll('.m2').forEach(e => e.textContent = med + 1);
+document.querySelectorAll('.lo').forEach(e => e.textContent = Math.min(...BP));
+document.querySelectorAll('.r2').forEach(e => e.textContent = Math.round(r * r * 100) + '%');
+// step 1
+(() => { const c = DV.frame(document.getElementById('c1'), { cats: [`low (≤ ${med})`, `high (> ${med})`], y: [0, 220], ylab: 'disease progression', xlab: 'blood pressure (mm Hg)', h: 330 });
+  DV.bars(c, [DV.mean(lo), DV.mean(hi)], { w: 0.5 }); DV.errbars(c, [0, 1], [lo, hi].map(a => DV.mean(a) - DV.sem(a)), [lo, hi].map(a => DV.mean(a) + DV.sem(a)));
+  DV.txt(c.top, c.pw - 4, 14, 'mean ± SEM', 'end', 'mut'); })();
+DV.choice('q1', [['vw', 'Very well'], ['sw', 'Somewhat'], ['wk', 'Weakly']]);
+
+// helpers
+const SST = (() => { const m = DV.mean(Y); return Y.reduce((s, v) => s + (v - m) ** 2, 0); })();
+function groupsBy(edges) { const gs = edges.slice(0, -1).map(() => []);
+  BP.forEach((b, i) => { let k = edges.findIndex((e, j) => j < edges.length - 1 && b <= edges[j + 1]); if (k < 0) k = gs.length - 1; gs[k].push(i); }); return gs; }
+function explained(gs) { const m = DV.mean(Y); return gs.reduce((s, g) => g.length ? s + g.length * (DV.mean(g.map(i => Y[i])) - m) ** 2 : s, 0) / SST; }
+
+// step 2
+let ng = 2, showPts = true;
+DV.seg('ng', [[2, '2'], [3, '3'], [4, '4'], [6, '6'], [10, '10'], [0, 'no groups']], 2, v => { ng = +v; draw2(); });
+DV.seg('sp', [['on', 'Show'], ['off', 'Hide']], 'on', v => { showPts = v === 'on'; draw2(); });
+function draw2() {
+  const c = DV.frame(document.getElementById('c2'), { x: XL, y: YL, xlab: 'blood pressure (mm Hg)', ylab: 'disease progression', h: 380 });
+  if (showPts || ng === 0) DV.scatter(c, BP, Y, { col: 'var(--mut)', r: 2.6, alpha: ng === 0 ? 0.75 : 0.35, tips: BP.map((b, i) => `blood pressure ${b}, progression ${Y[i]}`) });
+  let ex;
+  if (ng > 0) {
+    const edges = [Math.min(...BP) - 0.01, ...DV.range(0, 1, ng + 1).slice(1, -1).map(p => DV.quantile(BP, p)), Math.max(...BP)];
+    const gs = groupsBy(edges); ex = explained(gs);
+    gs.forEach((g, k) => { if (!g.length) return; const v = g.map(i => Y[i]), m = DV.mean(v), s = DV.sem(v);
+      const x0 = c.x(Math.max(XL[0], edges[k])), x1 = c.x(edges[k + 1]);
+      DV.el('rect', { x: x0 + 1, y: c.y(m + s), width: x1 - x0 - 2, height: c.y(m - s) - c.y(m + s), style: 'fill:var(--s1);opacity:.35' }, c.g);
+      DV.el('line', { x1: x0 + 1, x2: x1 - 1, y1: c.y(m), y2: c.y(m), style: 'stroke:var(--s1);stroke-width:3' }, c.g); });
+  } else {
+    const f = DV.linreg(BP, Y); DV.line(c, XL, XL.map(x => f.icpt + f.slope * x), { col: 'var(--s2)', w: 2.4 }); ex = r * r;
+  }
+  document.getElementById('rt2').innerHTML = `<tr><td>variance explained</td><td><b>${(ex * 100).toFixed(1)}%</b></td></tr><tr><td>using every patient's own value (straight line)</td><td>${(r * r * 100).toFixed(1)}%</td></tr><tr><td>correlation r</td><td>${DV.fmt(r, 2)}</td></tr>`;
+}
+draw2();
+
+// step 3
+const cut = document.getElementById('cut'); cut.value = med; let best = 0;
+function draw3() {
+  const cv = +cut.value; document.getElementById('cOut').textContent = cv;
+  const a = Y.filter((_, i) => BP[i] <= cv), b = Y.filter((_, i) => BP[i] > cv);
+  const c = DV.frame(document.getElementById('c3'), { cats: [`≤ ${cv}`, `> ${cv}`], y: [0, 280], ylab: 'disease progression', xlab: 'blood pressure (mm Hg)', h: 330 });
+  if (a.length < 2 || b.length < 2) { DV.txt(c.top, c.pw / 2, c.ph / 2, 'one group is (almost) empty', 'middle', 'mut'); }
+  else { DV.bars(c, [DV.mean(a), DV.mean(b)], { w: 0.5 });
+    DV.errbars(c, [0, 1], [a, b].map(v => DV.mean(v) - DV.sem(v)), [a, b].map(v => DV.mean(v) + DV.sem(v)));
+    const d = DV.mean(b) - DV.mean(a); if (d > best) { best = d; document.getElementById('best').textContent = `${DV.fmt(d, 0)} points (cut at ${cv})`; }
+    document.getElementById('rt3').innerHTML = `<tr><td>patients in low / high group</td><td>${a.length} / ${b.length}</td></tr><tr><td>difference between means</td><td><b>${DV.fmt(d, 0)}</b></td></tr>`; }
+}
+cut.oninput = draw3; draw3();
+</script>

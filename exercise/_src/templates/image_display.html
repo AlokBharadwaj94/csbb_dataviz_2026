@@ -1,0 +1,112 @@
+<!--title: Same pixels, different picture-->
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity · about 15 min · no code needed · real microscopy image</p>
+ <h1>Same pixels, different picture</h1>
+ <p class="lede">This is a microscope image of a single cell floating in salt water. It is a <b>quantitative phase image</b>: each pixel is a number (here 0 to 255) that tells how much the cell slows down light at that spot. Your screen has to turn those numbers into colours. <b>That step is a choice you make.</b></p>
+ <div class="goal"><b>Your goal:</b> see how the display range (contrast) and the colour map decide what a reader can see in an image, what gets hidden, and what gets invented.</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section class="step">
+ <h2><span class="n">1</span>Look</h2>
+ <div class="cols">
+  <div class="canvasbox"><canvas id="v1" aria-label="Cell image, grey, full range"></canvas></div>
+  <div><div class="task"><b>Question.</b> Apart from the round cell, is there anything else in this image?</div><div id="q1"></div>
+  <p class="note">Shown in grey, from black (0) to white (255).</p></div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">2</span>Change the contrast</h2>
+ <div class="task"><b>Task.</b> Move the sliders to change which pixel values go from black to white. Find settings that show the faint pattern in the background. Then read how many pixels are now <i>clipped</i> (shown as pure black or pure white, so differences between them are lost).</div>
+ <div class="cols">
+  <div><div class="canvasbox"><canvas id="v2" aria-label="Cell image with adjustable display"></canvas><svg id="ov2"></svg></div><canvas id="cb2" style="width:100%;max-width:520px;height:16px;display:block;margin-top:6px"></canvas></div>
+  <div>
+   <div class="ctl"><label>Colour map</label><div id="cm"></div></div>
+   <div class="ctl"><label>Black at value: <output id="loOut"></output></label><input type="range" id="lo" min="0" max="254"></div>
+   <div class="ctl"><label>White at value: <output id="hiOut"></output></label><input type="range" id="hi" min="1" max="255"></div>
+   <div class="seg"><button class="ghost" type="button" id="full">Full range (0–255)</button><button class="ghost" type="button" id="auto">Data range</button></div>
+   <svg class="chart" id="h2" role="img" aria-label="Histogram of pixel values with display range"></svg>
+   <table class="readout"><tbody id="clip"></tbody></table>
+  </div>
+ </div>
+</section>
+
+<section class="step">
+ <h2><span class="n">3</span>Experiment: are the rings real?</h2>
+ <div class="task"><b>Task.</b> Set the colour map to <b>Jet (rainbow)</b> and the range back to full. Do you see rings or sharp edges around the cell? Now click twice on the image in step 2 to draw a line across the cell. The plot below shows the real pixel values along your line, with the colours the map gives them. Are there sudden jumps in the numbers where you see edges in the colours? Repeat with <b>Grey</b> and <b>Viridis</b>.</div>
+ <svg class="chart" id="pf" role="img" aria-label="Pixel values along the drawn line"></svg>
+ <p class="note" id="pfNote">Click two points on the image above to draw a line.</p>
+ <h3>Discuss in your group</h3>
+ <ul class="discuss">
+  <li>Which display would you use to show the cell's shape in a talk? Which to show the background pattern? Could one image do both?</li>
+  <li>If you compare a treated and an untreated cell, what must be the same in both images?</li>
+  <li>Where in your figure legend would you write the display range and colour map?</li>
+ </ul>
+ <button type="button" data-reveal="lesson">Show the lesson</button>
+ <div class="lesson" id="lesson" hidden>
+  <h2>Lesson learnt</h2>
+  <ul>
+   <li><b>Displaying an image is a compression step.</b> Many pixel values must share the few brightness levels your eye can tell apart. The display range decides which differences survive.</li>
+   <li><b>Pushing the contrast reveals faint signal but clips the rest.</b> Every clipped pixel looks the same, whatever its real value.</li>
+   <li><b>Rainbow maps (jet, hsv) invent edges.</b> Their brightness jumps up and down, so smooth data look banded. Grey, viridis and magma change brightness evenly (they are "perceptually uniform").</li>
+   <li><b>Report the display range and colour map</b>, add a colour bar, and use the same settings for images you want readers to compare.</li>
+   <li>Related: the <a href="LINK:why_dataviz/plaque_identification_exercise.html">plaque exercise</a> shows how a rainbow map changes diagnoses.</li>
+  </ul>
+ </div>
+</section>
+</div></main>
+<footer class="band"><div class="wrap">Image: <code>skimage.data.cell()</code>, a quantitative phase image of a cell (Paul Müller, scikit-image example data). Colour maps from matplotlib.</div></footer>
+
+<script>
+const LUT = DATA.luts, W = DATA.w, H = DATA.h;
+let PIX = null, cmap = 'gray', lo = 0, hi = 255, line = [];
+const img = new Image();
+img.onload = () => { const t = document.createElement('canvas'); t.width = W; t.height = H; const g = t.getContext('2d'); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, W, H).data; PIX = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) PIX[i] = d[4 * i];
+  render('v1', 'gray', 0, 255); setup(); };
+img.src = DATA.png;
+function render(id, cm, a, b) { const cv = document.getElementById(id); cv.width = W; cv.height = H; const g = cv.getContext('2d'), out = g.createImageData(W, H), L = LUT[cm];
+  for (let i = 0; i < W * H; i++) { let k = Math.round((PIX[i] - a) / (b - a) * 255); k = k < 0 ? 0 : k > 255 ? 255 : k; out.data[4 * i] = L[k][0]; out.data[4 * i + 1] = L[k][1]; out.data[4 * i + 2] = L[k][2]; out.data[4 * i + 3] = 255; }
+  g.putImageData(out, 0, 0); }
+function colorbar() { const cv = document.getElementById('cb2'); cv.width = 256; cv.height = 1; const g = cv.getContext('2d'), o = g.createImageData(256, 1);
+  for (let k = 0; k < 256; k++) { const c = LUT[cmap][k]; o.data.set([c[0], c[1], c[2], 255], 4 * k); } g.putImageData(o, 0, 0); cv.style.imageRendering = 'pixelated'; }
+DV.choice('q1', [['yes', 'Yes'], ['no', 'No'], ['unsure', 'Not sure']]);
+let HIST;
+function setup() {
+  HIST = new Array(256).fill(0); for (const v of PIX) HIST[v]++;
+  DV.seg('cm', [['gray', 'Grey'], ['viridis', 'Viridis'], ['magma', 'Magma'], ['jet', 'Jet (rainbow)'], ['hsv', 'HSV']], 'gray', v => { cmap = v; update(); });
+  const L = document.getElementById('lo'), Hh = document.getElementById('hi');
+  L.value = 0; Hh.value = 255;
+  L.oninput = () => { lo = Math.min(+L.value, hi - 1); L.value = lo; update(); };
+  Hh.oninput = () => { hi = Math.max(+Hh.value, lo + 1); Hh.value = hi; update(); };
+  document.getElementById('full').onclick = () => { lo = 0; hi = 255; L.value = 0; Hh.value = 255; update(); };
+  document.getElementById('auto').onclick = () => { let a = 0, b = 255; while (!HIST[a]) a++; while (!HIST[b]) b--; lo = a; hi = b; L.value = a; Hh.value = b; update(); };
+  const cv = document.getElementById('v2');
+  cv.addEventListener('click', ev => { const r = cv.getBoundingClientRect(); const p = [Math.round((ev.clientX - r.left) / r.width * W), Math.round((ev.clientY - r.top) / r.height * H)];
+    line = line.length >= 2 ? [p] : [...line, p]; drawLine(); profile(); });
+  update();
+}
+function update() {
+  document.getElementById('loOut').textContent = lo; document.getElementById('hiOut').textContent = hi;
+  render('v2', cmap, lo, hi); colorbar();
+  const c = DV.frame(document.getElementById('h2'), { x: [0, 255], y: [0, Math.log10(Math.max(...HIST)) * 1.05], xlab: 'pixel value', ylab: 'pixels (log10)', h: 220, w: 420, ml: 54, yn: 4 });
+  HIST.forEach((n, v) => { if (n) DV.el('rect', { x: c.x(v), y: c.y(Math.log10(n + 1)), width: Math.max(1, c.x(1) - c.x(0)), height: c.y(0) - c.y(Math.log10(n + 1)), style: `fill:${v < lo || v > hi ? 'var(--car)' : 'var(--s1)'}` }, c.g); });
+  [lo, hi].forEach(v => DV.el('line', { x1: c.x(v), x2: c.x(v), y1: 0, y2: c.ph, style: 'stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3' }, c.top));
+  const below = HIST.slice(0, lo + 1).reduce((s, v) => s + v, 0), above = HIST.slice(hi).reduce((s, v) => s + v, 0), n = W * H;
+  document.getElementById('clip').innerHTML = `<tr><td>pixels shown as pure ${cmap === 'gray' ? 'black' : 'lowest colour'}</td><td>${(below / n * 100).toFixed(1)}%</td></tr><tr><td>pixels shown as pure ${cmap === 'gray' ? 'white' : 'highest colour'}</td><td>${(above / n * 100).toFixed(1)}%</td></tr><tr><td><b>clipped in total</b></td><td><b>${((below + above) / n * 100).toFixed(1)}%</b></td></tr>`;
+  profile();
+}
+function drawLine() { const s = document.getElementById('ov2'); s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.innerHTML = '';
+  line.forEach(p => DV.el('circle', { cx: p[0], cy: p[1], r: 6, style: 'fill:#fff;stroke:#000;stroke-width:2' }, s));
+  if (line.length === 2) DV.el('line', { x1: line[0][0], y1: line[0][1], x2: line[1][0], y2: line[1][1], style: 'stroke:#fff;stroke-width:3;stroke-dasharray:8 5' }, s); }
+function profile() {
+  if (line.length < 2 || !PIX) return; document.getElementById('pfNote').textContent = `Line from (${line[0]}) to (${line[1]}). Colour strip = what the current colour map shows; black line = the real numbers.`;
+  const [a, b] = line, n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1])));
+  const vals = DV.range(0, 1, n).map(t => PIX[Math.round(a[1] + (b[1] - a[1]) * t) * W + Math.round(a[0] + (b[0] - a[0]) * t)]);
+  const c = DV.frame(document.getElementById('pf'), { x: [0, n - 1], y: [-40, 260], xlab: 'distance along your line (pixels)', ylab: 'pixel value', h: 300, w: 900 });
+  const L = LUT[cmap]; vals.forEach((v, i) => { let k = Math.round((v - lo) / (hi - lo) * 255); k = Math.max(0, Math.min(255, k)); const col = L[k];
+    DV.el('rect', { x: c.x(i), y: c.y(-8), width: Math.max(1, c.x(1) - c.x(0)) + 0.6, height: c.y(-36) - c.y(-8), style: `fill:rgb(${col})` }, c.g); });
+  DV.line(c, vals.map((_, i) => i), vals, { col: 'var(--ink)', w: 2 });
+}
+</script>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Table or plot?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* Shared style for the CSBB dataviz activity sheets.
+   Matches the plaque exercise: white and ink, prussian blue for actions, carmine for warnings, Literata. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e7e9ed);--mut:light-dark(#555b66,#9ba2ae);
+  --line:light-dark(#dadde2,#2b303a);--soft:light-dark(#f3f5f8,#171b22);
+  --acc:light-dark(#0b4f8a,#86b6e8);--acc2:light-dark(#0b4f8a,#1f5f9c);--car:light-dark(#c1121f,#ff6b74);--ok:light-dark(#1a7f4b,#4cc38a);
+  --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00a383,#00b894);--s4:light-dark(#d28e05,#f2a600);--s5:light-dark(#6a4ce2,#9b87f0);--s6:light-dark(#d4467e,#ee7fac);
+  --grid:light-dark(#eceef1,#232832)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;font-variant-numeric:tabular-nums}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}.wrap{max-width:1080px;margin:0 auto}
+.kicker{font-size:14px;color:var(--mut);letter-spacing:.02em;margin:0 0 6px}
+h1{font-size:clamp(30px,4.2vw,44px);line-height:1.08;margin:0 0 12px;font-weight:600;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 10px;font-weight:600}
+h3{font-size:19px;margin:18px 0 6px;font-weight:600}
+p{margin:0 0 12px}.lede{max-width:70ch;font-size:18px}
+a{color:var(--acc)}
+.goal{border:1.5px solid var(--acc);border-radius:8px;padding:14px 18px;margin:18px 0 0;max-width:78ch}
+.goal b{color:var(--acc)}
+.step{border-top:1px solid var(--line);padding:26px 0 10px}
+.step h2 .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc2);color:#fff;font-size:18px;margin-right:10px;vertical-align:2px}
+.task{background:var(--soft);border-radius:8px;padding:12px 16px;margin:10px 0 14px;max-width:80ch}
+.task b:first-child{color:var(--acc)}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.chart{width:100%;height:auto;display:block;color:var(--ink)}
+.chart text{fill:currentColor;font:13px Literata,Georgia,serif}
+.chart .lab{font-size:14px}.chart .mut{fill:var(--mut)}
+.chart .grid{stroke:var(--grid);stroke-width:1}.chart .axis{stroke:var(--mut);stroke-width:1}.chart .tick{stroke:var(--mut)}
+button{font:600 15px Literata,Georgia,serif;min-height:40px;padding:0 16px;border-radius:6px;border:1.5px solid var(--acc2);background:var(--acc2);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--car);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.seg button{background:transparent;color:var(--acc);min-height:36px;padding:0 12px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--acc2);color:#fff}
+.ctl{margin:8px 0 12px}.ctl label{display:block;font-size:14px;color:var(--mut);margin-bottom:2px}
+.ctl output{font-weight:600;color:var(--ink)}
+input[type=range]{width:100%;accent-color:#0b4f8a;height:32px}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.choices button{background:transparent;color:var(--ink);border-color:var(--line);font-weight:400}
+.choices button[aria-pressed=true]{border-color:var(--acc);background:var(--acc2);color:#fff}
+.note{font-size:14px;color:var(--mut)}
+.readout{font-size:15px;border-collapse:collapse;width:100%;margin:6px 0 12px}
+.readout th,.readout td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}
+.readout th:first-child,.readout td:first-child{text-align:left}
+.readout th{font-weight:600;color:var(--mut);font-size:13px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut);margin:4px 0}
+.flag{font-weight:600}.flag.good{color:var(--ok)}.flag.bad{color:var(--car)}
+.big{font-size:clamp(34px,4vw,46px);font-weight:600;line-height:1;color:var(--acc)}
+.big.r{color:var(--car)}
+.duo{display:flex;flex-wrap:wrap;gap:28px;margin:8px 0 14px}.duo span{display:block;font-size:14px;color:var(--mut);max-width:20ch}
+.discuss{border-left:none;padding:0;margin:0 0 10px}
+.discuss li{margin-bottom:6px}
+.lesson{background:var(--soft);border:1.5px solid var(--ok);border-radius:8px;padding:16px 20px;margin:12px 0}
+.lesson h2{color:var(--ok)}
+.lesson ul{margin:0;padding-left:20px}.lesson li{margin-bottom:8px}
+table.keep{border-collapse:collapse;font-size:15px;margin:10px 0;width:100%}
+table.keep th,table.keep td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.keep th{color:var(--mut);font-size:13px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.canvasbox{position:relative;width:100%;max-width:520px;background:#000;border-radius:6px;overflow:hidden}
+.canvasbox canvas{display:block;width:100%;height:auto;cursor:crosshair}
+.canvasbox svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sim{font-size:12px;letter-spacing:.06em;color:var(--mut)}
+
+</style>
+<script>
+/* dv.js: tiny plotting + UI helpers shared by the CSBB dataviz activity sheets.
+   No external libraries, so every sheet works offline. */
+const DV = (() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const COL = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
+
+  /* ---------- statistics ---------- */
+  const sum = a => a.reduce((s, v) => s + v, 0);
+  const mean = a => sum(a) / a.length;
+  const sd = a => { const m = mean(a); return Math.sqrt(sum(a.map(v => (v - m) ** 2)) / (a.length - 1)); };
+  const sem = a => sd(a) / Math.sqrt(a.length);
+  const sorted = a => [...a].sort((x, y) => x - y);
+  const quantile = (a, p) => { const s = sorted(a), i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+  const pearson = (x, y) => { const mx = mean(x), my = mean(y); let a = 0, b = 0, c = 0;
+    for (let i = 0; i < x.length; i++) { a += (x[i] - mx) * (y[i] - my); b += (x[i] - mx) ** 2; c += (y[i] - my) ** 2; }
+    return a / Math.sqrt(b * c); };
+  const linreg = (x, y) => { const mx = mean(x), my = mean(y); let a = 0, b = 0;
+    for (let i = 0; i < x.length; i++) { a += (x[i] - mx) * (y[i] - my); b += (x[i] - mx) ** 2; }
+    const slope = a / b; return { slope, icpt: my - slope * mx }; };
+  const scottBw = a => 1.06 * sd(a) * a.length ** -0.2;
+  const kde = (a, grid, bw) => { bw = bw || scottBw(a); const k = 1 / (a.length * bw * Math.sqrt(2 * Math.PI));
+    return grid.map(g => { let s = 0; for (const v of a) s += Math.exp(-0.5 * ((g - v) / bw) ** 2); return s * k; }); };
+  const range = (lo, hi, n) => Array.from({ length: n }, (_, i) => lo + (hi - lo) * i / (n - 1));
+  // seeded random numbers so every student sees the same jitter
+  const rng = seed => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  const sample = (a, n, seed) => { const r = rng(seed), b = [...a];
+    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+    return b.slice(0, n); };
+  const fmt = (v, d) => { if (d === undefined) { const a = Math.abs(v); d = a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 3; }
+    return v.toFixed(d).replace('-', '−'); };
+
+  /* ---------- axes ---------- */
+  const niceTicks = (lo, hi, n = 5) => {
+    const step0 = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(step0)), e = step0 / mag;
+    const step = (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1) * mag, t = [];
+    for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-9; v += step) t.push(+v.toFixed(10));
+    return t; };
+  const tickFmt = t => { const s = String(t); return s.length > 7 ? (+t).toPrecision(3) : s.replace('-', '−'); };
+  let clipId = 0;
+  const txt = (p, x, y, s, anchor = 'start', cls = '') => { const t = el('text', { x, y, 'text-anchor': anchor, class: cls }, p); t.textContent = s; return t; };
+
+  /* frame(svg, opts) draws empty axes and returns scales.
+     opts: w,h, x:[lo,hi] or cats:[...], y:[lo,hi], xlab, ylab, yn, xn, ml */
+  function frame(svg, o) {
+    svg.innerHTML = '';
+    const W = o.w || 560, H = o.h || 360;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const m = { l: o.ml || 66, r: 14, t: 12, b: o.xlab ? 54 : 34 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const root = el('g', { transform: `translate(${m.l},${m.t})` }, svg);
+    const y = v => ph - (v - o.y[0]) / (o.y[1] - o.y[0]) * ph;
+    let x, band = 0;
+    if (o.cats) { band = pw / o.cats.length; x = i => band * (i + 0.5); }
+    else x = v => (v - o.x[0]) / (o.x[1] - o.x[0]) * pw;
+    const ax = el('g', {}, root);
+    for (const t of niceTicks(o.y[0], o.y[1], o.yn || 5)) {
+      el('line', { x1: 0, x2: pw, y1: y(t), y2: y(t), class: 'grid' }, ax);
+      txt(ax, -8, y(t) + 4, tickFmt(t), 'end', 'mut'); }
+    if (o.cats) o.cats.forEach((c, i) => txt(ax, x(i), ph + 20, c, 'middle', 'lab'));
+    else for (const t of niceTicks(o.x[0], o.x[1], o.xn || 6)) {
+      el('line', { x1: x(t), x2: x(t), y1: ph, y2: ph + 5, class: 'tick' }, ax);
+      txt(ax, x(t), ph + 19, tickFmt(t), 'middle', 'mut'); }
+    el('line', { x1: 0, x2: pw, y1: ph, y2: ph, class: 'axis' }, ax);
+    el('line', { x1: 0, x2: 0, y1: 0, y2: ph, class: 'axis' }, ax);
+    if (o.xlab) txt(ax, pw / 2, ph + 44, o.xlab, 'middle', 'lab');
+    if (o.ylab) { const t = txt(ax, 0, 0, o.ylab, 'middle', 'lab'); t.setAttribute('transform', `translate(${-m.l + 16},${ph / 2}) rotate(-90)`); }
+    const id = 'clip' + (++clipId);
+    const cp = el('clipPath', { id }, el('defs', {}, svg)); el('rect', { x: 0, y: -2, width: pw, height: ph + 2 }, cp);
+    const g = el('g', { 'clip-path': `url(#${id})` }, root);
+    const top = el('g', {}, root); // unclipped layer for labels
+    return { svg, g, top, x, y, pw, ph, band, o };
+  }
+
+  /* ---------- marks ---------- */
+  const style = (fill, stroke, extra = '') => `fill:${fill};stroke:${stroke};${extra}`;
+  const tip = (e, s) => { if (s) el('title', {}, e).textContent = s; return e; };
+  function bars(c, vals, { cols = COL, w = 0.55, tips = [] } = {}) {
+    const base = c.y(Math.max(c.o.y[0], Math.min(0, c.o.y[1])));
+    vals.forEach((v, i) => { const x0 = c.x(i) - c.band * w / 2, yv = c.y(v);
+      tip(el('rect', { x: x0, y: Math.min(yv, base), width: c.band * w, height: Math.abs(base - yv), rx: 3, style: style(cols[i % cols.length], 'none') }, c.g), tips[i]); }); }
+  function errbars(c, centers, lo, hi, { cap = 9, xs } = {}) {
+    centers.forEach((_, i) => { const x = xs ? xs[i] : c.x(i), a = c.y(lo[i]), b = c.y(hi[i]);
+      const s = 'stroke:var(--ink);stroke-width:1.6';
+      el('line', { x1: x, x2: x, y1: a, y2: b, style: s }, c.g);
+      el('line', { x1: x - cap, x2: x + cap, y1: a, y2: a, style: s }, c.g);
+      el('line', { x1: x - cap, x2: x + cap, y1: b, y2: b, style: s }, c.g); }); }
+  function strip(c, groups, { cols = COL, r = 2.6, jitter = 0.32, seed = 3, alpha = 0.85, fmtTip } = {}) {
+    groups.forEach((g, i) => { const rand = rng(seed + i);
+      for (const v of g) { const x = c.x(i) + (rand() - 0.5) * c.band * jitter;
+        tip(el('circle', { cx: x, cy: c.y(v), r, style: style(cols[i % cols.length], 'none', `opacity:${alpha}`) }, c.g), fmtTip ? fmtTip(v) : null); } }); }
+  function box(c, groups, { cols = COL, w = 0.4 } = {}) {
+    groups.forEach((g, i) => {
+      const q1 = quantile(g, .25), q2 = quantile(g, .5), q3 = quantile(g, .75), iqr = q3 - q1;
+      const lo = Math.min(...g.filter(v => v >= q1 - 1.5 * iqr)), hi = Math.max(...g.filter(v => v <= q3 + 1.5 * iqr));
+      const x = c.x(i), hw = c.band * w / 2, col = cols[i % cols.length], s = 'stroke:var(--ink);stroke-width:1.4';
+      el('line', { x1: x, x2: x, y1: c.y(lo), y2: c.y(q1), style: s }, c.g);
+      el('line', { x1: x, x2: x, y1: c.y(q3), y2: c.y(hi), style: s }, c.g);
+      el('line', { x1: x - hw / 2, x2: x + hw / 2, y1: c.y(lo), y2: c.y(lo), style: s }, c.g);
+      el('line', { x1: x - hw / 2, x2: x + hw / 2, y1: c.y(hi), y2: c.y(hi), style: s }, c.g);
+      tip(el('rect', { x: x - hw, y: c.y(q3), width: 2 * hw, height: c.y(q1) - c.y(q3), style: style(col, 'var(--ink)', 'stroke-width:1.4;fill-opacity:.55') }, c.g),
+        `median ${fmt(q2)}, middle 50%: ${fmt(q1)} to ${fmt(q3)}`);
+      el('line', { x1: x - hw, x2: x + hw, y1: c.y(q2), y2: c.y(q2), style: 'stroke:var(--ink);stroke-width:2.4' }, c.g);
+      for (const v of g) if (v < lo || v > hi) el('circle', { cx: x, cy: c.y(v), r: 3, style: style('none', 'var(--ink)', 'stroke-width:1.2') }, c.g); }); }
+  function violin(c, groups, { cols = COL, w = 0.8, bw, alpha = 0.35 } = {}) {
+    groups.forEach((g, i) => { const lo = Math.min(...g), hi = Math.max(...g), grid = range(lo, hi, 120), d = kde(g, grid, bw || scottBw(g));
+      const mx = Math.max(...d), x = c.x(i), hw = c.band * w / 2;
+      let p = grid.map((v, k) => `${k ? 'L' : 'M'}${x + d[k] / mx * hw},${c.y(v)}`).join('');
+      p += grid.slice().reverse().map((v, k) => `L${x - d[grid.length - 1 - k] / mx * hw},${c.y(v)}`).join('') + 'Z';
+      el('path', { d: p, style: style(cols[i % cols.length], 'var(--mut)', `fill-opacity:${alpha};stroke-width:1`) }, c.g); }); }
+  function line(c, xs, ys, { col = COL[0], w = 2, dash = '', alpha = 1 } = {}) {
+    const d = xs.map((v, i) => `${i ? 'L' : 'M'}${c.x(v)},${c.y(ys[i])}`).join('');
+    return el('path', { d, style: `fill:none;stroke:${col};stroke-width:${w};stroke-dasharray:${dash};opacity:${alpha}` }, c.g); }
+  function scatter(c, xs, ys, { col = COL[0], r = 3, alpha = 0.8, tips } = {}) {
+    xs.forEach((v, i) => tip(el('circle', { cx: c.x(v), cy: c.y(ys[i]), r, style: style(Array.isArray(col) ? col[i] : col, 'none', `opacity:${alpha}`) }, c.g), tips ? tips[i] : null)); }
+  function hist(c, vals, edges, { col = COL[0], alpha = 0.75, stackOn } = {}) {
+    const counts = edges.slice(0, -1).map(() => 0);
+    for (const v of vals) { let k = edges.findIndex((e, j) => j < edges.length - 1 && v >= e && (v < edges[j + 1] || (j === edges.length - 2 && v <= edges[j + 1]))); if (k >= 0) counts[k]++; }
+    counts.forEach((n, k) => { const b = stackOn ? stackOn[k] : 0; if (!n) return;
+      tip(el('rect', { x: c.x(edges[k]) + 0.5, y: c.y(b + n), width: Math.max(0, c.x(edges[k + 1]) - c.x(edges[k]) - 1), height: c.y(b) - c.y(b + n),
+        style: style(col, 'none', `opacity:${alpha}`) }, c.g), `${fmt(edges[k])} to ${fmt(edges[k + 1])}: ${n}`); });
+    return counts; }
+
+  /* ---------- UI ---------- */
+  // segmented control; returns {get, set}
+  function seg(container, options, initial, onChange) {
+    const box = typeof container === 'string' ? document.getElementById(container) : container;
+    box.classList.add('seg'); box.setAttribute('role', 'group');
+    let cur = initial; const btns = {};
+    options.forEach(([val, label]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.addEventListener('click', () => { set(val); onChange(val); }); box.appendChild(b); btns[val] = b; });
+    function set(v) { cur = v; for (const k in btns) btns[k].setAttribute('aria-pressed', String(k === String(v))); }
+    set(initial); return { get: () => cur, set, btns }; }
+  // one-pick question; calls onPick(value)
+  function choice(container, options, onPick) {
+    const box = typeof container === 'string' ? document.getElementById(container) : container;
+    box.classList.add('choices'); let picked = null;
+    options.forEach(([val, label]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => { picked = val; box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); onPick && onPick(val); });
+      box.appendChild(b); });
+    return { get: () => picked }; }
+  // buttons with data-reveal="id" un-hide that element
+  function wireReveals() {
+    document.querySelectorAll('[data-reveal]').forEach(b => b.addEventListener('click', () => {
+      const t = document.getElementById(b.dataset.reveal); t.hidden = false; b.hidden = true;
+      t.dispatchEvent(new Event('revealed')); })); }
+  document.addEventListener('DOMContentLoaded', wireReveals);
+
+  return { el, COL, mean, sd, sem, quantile, pearson, linreg, kde, scottBw, range, rng, sample, fmt, sorted,
+    frame, bars, errbars, strip, box, violin, line, scatter, hist, txt, seg, choice };
+})();
+
+</script>
+<script>const DATA = {"rows":[[1970,"Germany",252.3,70.6],[1970,"France",192.1,72.2],[1970,"Great Britain",124.0,71.9],[1970,"Japan",150.4,72.0],[1970,"USA",327.0,70.9],[1971,"Canada",313.4,72.8],[1971,"Germany",298.3,70.8],[1971,"Great Britain",134.2,71.9],[1971,"Japan",163.9,72.9],[1971,"USA",358.0,71.2],[1972,"Germany",337.4,71.0],[1972,"Japan",185.4,73.2],[1972,"USA",397.1,71.2],[1973,"Germany",384.5,71.3],[1973,"Japan",205.8,73.4],[1973,"USA",439.3,71.4],[1974,"Germany",452.7,71.5],[1974,"Japan",242.0,73.7],[1974,"USA",495.1,72.0],[1975,"Germany",532.5,71.4],[1975,"France",363.6,73.0],[1975,"Japan",284.3,74.3],[1975,"USA",560.8,72.7],[1976,"Canada",543.3,73.8],[1976,"Germany",591.1,71.8],[1976,"Japan",303.7,74.8],[1976,"USA",638.9,72.9],[1977,"Germany",647.4,72.5],[1977,"Japan",340.6,75.3],[1977,"USA",726.2,73.3],[1978,"Germany",729.5,72.4],[1978,"Japan",392.6,75.7],[1978,"USA",808.9,73.5],[1979,"Canada",692.3,75.1],[1979,"Germany",800.7,72.8],[1979,"Japan",452.9,76.2],[1979,"USA",909.0,73.9],[1980,"Canada",791.8,75.2],[1980,"Germany",908.2,72.9],[1980,"France",659.8,74.3],[1980,"Great Britain",385.1,73.2],[1980,"Japan",535.0,76.1],[1980,"USA",1036.3,73.7],[1981,"Canada",898.8,75.5],[1981,"Germany",1014.7,73.2],[1981,"Great Britain",434.0,73.8],[1981,"Japan",604.0,76.5],[1981,"USA",1191.5,74.1],[1982,"Canada",996.1,75.6],[1982,"Germany",1044.5,73.5],[1982,"Great Britain",448.5,74.1],[1982,"Japan",664.8,76.9],[1982,"USA",1329.7,74.5],[1983,"Canada",1066.7,75.9],[1983,"Germany",1104.6,73.8],[1983,"Great Britain",501.9,74.3],[1983,"Japan",714.9,77.0],[1983,"USA",1451.9,74.6],[1984,"Canada",1135.0,76.2],[1984,"Germany",1196.6,74.3],[1984,"Great Britain",521.5,74.5],[1984,"Japan",746.0,77.4],[1984,"USA",1590.7,74.7],[1985,"Canada",1212.8,76.3],[1985,"Germany",1298.6,75.0],[1985,"France",1001.1,75.4],[1985,"Great Britain",549.6,74.7],[1985,"Japan",818.4,77.6],[1985,"USA",1735.2,74.7],[1986,"Canada",1278.8,76.5],[1986,"Germany",1386.5,75.2],[1986,"Great Britain",578.6,74.8],[1986,"Japan",859.9,78.1],[1986,"USA",1847.8,74.7],[1987,"Canada",1357.5,76.7],[1987,"Germany",1480.1,75.6],[1987,"Great Britain",635.0,75.2],[1987,"Japan",916.7,78.5],[1987,"USA",1976.2,74.9],[1988,"Canada",1461.3,76.8],[1988,"Germany",1616.3,75.9],[1988,"Great Britain",688.0,75.3],[1988,"Japan",969.3,78.4],[1988,"USA",2195.4,74.9],[1989,"Canada",1579.5,77.1],[1989,"Germany",1596.2,76.0],[1989,"Great Britain",739.7,75.4],[1989,"Japan",1021.2,78.8],[1989,"USA",2424.7,75.1],[1990,"Canada",1699.8,77.3],[1990,"Germany",1724.3,77.3],[1990,"France",1459.1,77.0],[1990,"Great Britain",782.6,75.7],[1990,"Japan",1089.0,78.9],[1990,"USA",2685.0,75.3],[1991,"Canada",1805.2,77.6],[1991,"France",1558.0,77.2],[1991,"Great Britain",842.8,75.9],[1991,"Japan",1166.4,79.1],[1991,"USA",2901.6,75.5],[1992,"Canada",1897.5,77.8],[1992,"Germany",2019.3,76.1],[1992,"France",1651.1,77.5],[1992,"Great Britain",930.7,76.3],[1992,"Japan",1253.4,79.2],[1992,"USA",3100.3,75.7],[1993,"Canada",1930.9,77.8],[1993,"Germany",2040.3,76.1],[1993,"France",1753.5,77.5],[1993,"Great Britain",995.7,76.2],[1993,"Japan",1332.2,79.4],[1993,"USA",3286.6,75.5],[1994,"Canada",1962.2,77.9],[1994,"Germany",2188.7,76.5],[1994,"France",1817.0,78.0],[1994,"Great Britain",1058.7,76.8],[1994,"Japan",1420.3,79.8],[1994,"USA",3432.1,75.7],[1995,"Canada",1984.9,78.0],[1995,"Germany",2349.1,76.6],[1995,"France",2100.9,78.1],[1995,"Great Britain",1094.0,76.7],[1995,"Japan",1413.4,79.6],[1995,"USA",3586.7,75.7],[1996,"Canada",1999.8,78.2],[1996,"Germany",2480.2,76.9],[1996,"France",2169.5,78.2],[1996,"Great Britain",1171.6,76.9],[1996,"Japan",1436.4,80.3],[1996,"USA",4158.9,76.1],[1997,"Canada",2092.0,78.3],[1997,"Germany",2496.2,77.3],[1997,"France",2236.6,78.6],[1997,"Great Britain",1507.4,77.2],[1997,"Japan",1529.6,80.5],[1997,"USA",3894.3,76.5],[1998,"Canada",2200.5,78.6],[1998,"Germany",2566.0,77.7],[1998,"France",2321.9,78.8],[1998,"Great Britain",1572.1,77.3],[1998,"Japan",1571.1,80.6],[1998,"USA",4061.5,76.7],[1999,"Canada",2278.3,78.8],[1999,"Germany",2697.9,77.9],[1999,"France",2431.3,78.9],[1999,"Great Britain",1683.9,77.5],[1999,"Japan",1667.9,80.5],[1999,"USA",4262.0,76.7],[2000,"Canada",2450.6,79.1],[2000,"Germany",2895.5,78.2],[2000,"France",2687.5,79.2],[2000,"Great Britain",1897.2,77.9],[2000,"Japan",1847.8,81.2],[2000,"USA",4536.6,76.7],[2001,"Canada",2624.3,79.3],[2001,"Germany",3009.4,78.5],[2001,"France",2875.3,79.3],[2001,"Great Britain",2067.2,78.2],[2001,"Japan",1945.6,81.5],[2001,"USA",4888.5,76.9],[2002,"Canada",2758.1,79.5],[2002,"Germany",3239.8,78.5],[2002,"France",3152.0,79.4],[2002,"Great Britain",2287.5,78.3],[2002,"Japan",2065.1,81.8],[2002,"USA",5316.5,77.0],[2003,"Canada",2914.2,79.6],[2003,"Germany",3329.4,78.6],[2003,"France",3056.3,79.3],[2003,"Great Britain",2469.2,78.4],[2003,"Japan",2194.4,81.8],[2003,"USA",5726.5,77.1],[2004,"Canada",3122.4,79.9],[2004,"Germany",3391.5,79.2],[2004,"France",3170.9,80.3],[2004,"Great Britain",2724.9,79.0],[2004,"Japan",2303.7,82.1],[2004,"USA",6069.5,77.6],[2005,"Canada",3291.9,80.0],[2005,"Germany",3430.0,79.4],[2005,"France",3264.6,80.4],[2005,"Great Britain",2731.4,79.2],[2005,"Japan",2471.2,82.0],[2005,"USA",6430.8,77.6],[2006,"Canada",3486.6,80.4],[2006,"Germany",3567.1,79.8],[2006,"France",3444.9,81.0],[2006,"Great Britain",2952.3,79.5],[2006,"Japan",2561.2,82.4],[2006,"USA",6808.1,77.8],[2007,"Canada",3709.6,80.5],[2007,"Germany",3750.8,80.1],[2007,"France",3588.2,81.2],[2007,"Great Britain",3021.7,79.7],[2007,"Japan",2689.9,82.6],[2007,"USA",7166.5,78.1],[2008,"Canada",3849.5,80.7],[2008,"Germany",3955.1,80.2],[2008,"France",3729.4,81.4],[2008,"Great Britain",3207.9,79.8],[2008,"Japan",2799.2,82.7],[2008,"USA",7385.0,78.1],[2009,"Canada",3945.9,80.9],[2009,"Germany",4158.3,80.3],[2009,"France",3880.8,81.5],[2009,"Great Britain",3334.5,80.4],[2009,"Japan",2971.4,83.0],[2009,"USA",7645.0,78.5],[2010,"Canada",4155.5,81.2],[2010,"Germany",4423.1,80.5],[2010,"France",4045.1,81.8],[2010,"Great Britain",3441.7,80.6],[2010,"Japan",3169.2,82.9],[2010,"USA",7879.3,78.6],[2011,"Canada",4229.0,81.4],[2011,"Germany",4566.7,80.5],[2011,"France",4161.7,82.3],[2011,"Great Britain",3495.7,81.0],[2011,"Japan",3740.8,82.7],[2011,"USA",8079.5,78.7],[2012,"Canada",4336.2,81.6],[2012,"Germany",4745.5,80.6],[2012,"France",4299.4,82.1],[2012,"Great Britain",3614.1,81.0],[2012,"Japan",3970.8,83.2],[2012,"USA",8346.1,78.8],[2013,"Canada",4428.8,81.7],[2013,"Germany",4951.7,80.6],[2013,"France",4545.0,82.3],[2013,"Great Britain",3667.6,81.1],[2013,"Japan",4308.3,83.4],[2013,"USA",8519.6,78.8],[2014,"Canada",4536.8,81.8],[2014,"Germany",5151.7,81.2],[2014,"France",4626.7,82.8],[2014,"Great Britain",3758.9,81.4],[2014,"Japan",4328.4,83.7],[2014,"USA",8925.9,78.9],[2015,"Canada",4635.3,81.9],[2015,"Germany",5296.0,80.7],[2015,"France",4667.2,82.4],[2015,"Great Britain",3805.8,81.0],[2015,"Japan",4515.6,83.9],[2015,"USA",9355.1,78.7],[2016,"Canada",5044.3,82.0],[2016,"Germany",5669.1,81.0],[2016,"France",4928.1,82.7],[2016,"Great Britain",3960.1,81.2],[2016,"Japan",4295.9,84.1],[2016,"USA",9717.6,78.7],[2017,"Canada",5150.5,81.9],[2017,"Germany",5970.2,81.1],[2017,"France",5005.8,82.7],[2017,"Great Britain",4059.1,81.3],[2017,"Japan",4412.9,84.2],[2017,"USA",10046.5,78.6],[2018,"Canada",5308.4,82.0],[2018,"Germany",6281.8,81.0],[2018,"France",5099.3,82.8],[2018,"Great Britain",4189.7,81.3],[2018,"Japan",4554.3,84.3],[2018,"USA",10451.4,78.7],[2019,"Canada",5189.7,82.2],[2019,"Germany",6407.9,81.3],[2019,"France",5167.8,82.9],[2019,"Great Britain",4385.5,81.4],[2019,"Japan",4610.8,84.4],[2019,"USA",10855.5,78.8],[2020,"Canada",5828.3,81.7],[2020,"Germany",6939.0,81.1],[2020,"France",5468.4,82.3],[2020,"Great Britain",5018.7,80.4],[2020,"Japan",4665.6,84.7],[2020,"USA",11859.2,77.0]],"countries":["Canada","France","Germany","Great Britain","Japan","USA"],"questions":{"table":[{"q":"Which country had the second highest life expectancy in 2010?","a":"France"},{"q":"Only one country's life expectancy went up from 2019 to 2020. Which one?","a":"Japan"},{"q":"Before 1990, which country had the lowest life expectancy in most years?","a":"Germany"}],"plot":[{"q":"Which country spent the second most per person in 2020?","a":"Germany"},{"q":"Whose spending grew the most (in dollars) from 2000 to 2010?","a":"USA"},{"q":"From 1990 on, which country had the highest life expectancy every single year?","a":"Japan"}]}};</script>
+</head><body>
+<nav class="band" style="padding-top:12px;padding-bottom:0"><div class="wrap note"><a href="../index.html">← all activities</a></div></nav>
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity · about 15 min · no code needed · real data · everyone does both rounds</p>
+ <h1>Table or plot?</h1>
+ <p class="lede">How much six rich countries spend on health care per person, and how long their people live, every year from 1970 to 2020. You will answer three questions from a <b>table</b>, then three similar questions from a <b>plot</b>. The page times you.</p>
+ <div class="goal"><b>Your goal:</b> measure on yourself what a table is good at and what a plot is good at, and think about whether your measurement is a fair test.</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+
+<section class="step">
+ <h2><span class="n">1</span>Round 1: the table</h2>
+ <div class="task"><b>How it works.</b> Press start. The table and three questions appear, and the clock runs until you have answered all three. Answer as quickly as you can, but try to be right.</div>
+ <button type="button" id="go1">Start round 1</button>
+ <div id="r1" hidden>
+  <p class="note">Life expectancy at birth (years) and health spending per person (US dollars). Empty cells: no data for that year.</p>
+  <div class="cols" style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)">
+   <div style="max-height:620px;overflow:auto;border:1px solid var(--line);border-radius:6px"><table class="readout" id="tbl" style="margin:0;font-size:13px"></table></div>
+   <div id="qs1"></div>
+  </div>
+ </div>
+ <p id="done1" class="flag" hidden></p>
+</section>
+
+<section class="step">
+ <h2><span class="n">2</span>Round 2: the plot</h2>
+ <div class="task"><b>Same kind of questions, same data, now as a plot.</b> Press start when you are ready.</div>
+ <button type="button" id="go2" disabled>Start round 2 (finish round 1 first)</button>
+ <div id="r2" hidden>
+  <div class="cols">
+   <div><svg class="chart" id="pLE" role="img" aria-label="Life expectancy by year and country"></svg>
+    <svg class="chart" id="pSP" role="img" aria-label="Health spending per person by year and country"></svg>
+    <div class="legend" id="lg"></div></div>
+   <div id="qs2"></div>
+  </div>
+ </div>
+ <p id="done2" class="flag" hidden></p>
+</section>
+
+<section class="step">
+ <h2><span class="n">3</span>Your result</h2>
+ <div id="res" class="note">Finish both rounds to see your result.</div>
+ <div id="resBox" hidden>
+  <table class="readout" style="max-width:640px"><thead><tr><th></th><th>time</th><th>correct</th></tr></thead><tbody id="rt"></tbody></table>
+  <div class="task"><b>Share it.</b> Write your two times and scores on the board, or call them out. Look at the whole room: is the difference the same for everyone?</div>
+  <h3>Is this a fair test?</h3>
+  <p>Before you trust your numbers, think like a scientist. Discuss in your group:</p>
+  <ul class="discuss">
+   <li>You did the table first. By round 2 you already knew the countries and the years. Does that favour the table or the plot?</li>
+   <li>The two rounds asked about different things (life expectancy, then spending). Were the questions equally hard?</li>
+   <li>How would you design a fair test, still with everyone doing both? (Hint: some people could do the rounds in the other order, or each round could mix both kinds of question.)</li>
+   <li>Was there a question that the table answered better than the plot?</li>
+  </ul>
+  <button type="button" data-reveal="s4">Show one more plot</button>
+ </div>
+ <div id="s4" hidden>
+  <h3>The same data, as one picture</h3>
+  <div class="cols">
+   <svg class="chart" id="pXY" role="img" aria-label="Life expectancy against health spending, one line per country over time"></svg>
+   <div><p>Each line is one country moving through time, from 1970 (left) to 2020 (right). In one sentence: what story does this plot tell that neither the table nor the two line plots told you directly?</p>
+   <div class="legend" id="lg2"></div></div>
+  </div>
+  <button type="button" data-reveal="lesson">Show the lesson</button>
+ </div>
+ <div class="lesson" id="lesson" hidden>
+  <h2>Lesson learnt</h2>
+  <ul>
+   <li><b>A table keeps every exact number but hides the shape.</b> It is the best format when the reader needs to look up a precise value.</li>
+   <li><b>A plot gives up exact numbers to show the shape:</b> who is highest, what changes, where lines cross. Questions about patterns and comparisons become fast and reliable.</li>
+   <li><b>"Which is better?" depends on the question</b> the reader brings, so decide that question before you choose the format.</li>
+   <li><b>Testing your own claims is part of the job.</b> Your test had an order effect and unequal questions. Spotting that is the same skill you need for reading other people's figures.</li>
+  </ul>
+ </div>
+</section>
+</div></main>
+<footer class="band"><div class="wrap">Data: OECD health statistics as packaged in the seaborn <code>healthexp</code> dataset (life expectancy at birth; health spending per person in US dollars).</div></footer>
+
+<script>
+const R = DATA.rows, C = DATA.countries, Q = DATA.questions;
+const COLS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)'];
+const col = c => COLS[C.indexOf(c)];
+const years = [...new Set(R.map(r => r[0]))].sort((a, b) => a - b);
+const get = (y, c, k) => { const r = R.find(r => r[0] === y && r[1] === c); return r ? r[k] : null; };
+const result = {};
+// table
+(() => { const short = { 'Great Britain': 'GB', 'Germany': 'Ger.', 'France': 'Fra.', 'Canada': 'Can.', 'Japan': 'Japan', 'USA': 'USA' };
+  let h = `<thead><tr><th rowspan="2">year</th><th colspan="6" style="text-align:center">life expectancy (years)</th><th colspan="6" style="text-align:center">spending per person (USD)</th></tr><tr>${C.map(c => `<th>${short[c]}</th>`).join('')}${C.map(c => `<th>${short[c]}</th>`).join('')}</tr></thead><tbody>`;
+  h += years.map(y => `<tr><td>${y}</td>${C.map(c => { const v = get(y, c, 3); return `<td>${v == null ? '' : v.toFixed(1)}</td>`; }).join('')}${C.map(c => { const v = get(y, c, 2); return `<td>${v == null ? '' : Math.round(v)}</td>`; }).join('')}</tr>`).join('');
+  document.getElementById('tbl').innerHTML = h + '</tbody>'; })();
+// plots
+function linePlot(id, k, lab, yr, h) { const c = DV.frame(document.getElementById(id), { x: [1970, 2026], y: yr, xlab: 'year', ylab: lab, h, yn: 5 });
+  C.forEach(cn => { const pts = years.map(y => [y, get(y, cn, k)]).filter(p => p[1] != null); DV.line(c, pts.map(p => p[0]), pts.map(p => p[1]), { col: col(cn), w: 2.4 });
+    const last = pts[pts.length - 1]; DV.scatter(c, [last[0]], [last[1]], { col: col(cn), r: 3.5, alpha: 1, tips: [`${cn}, ${last[0]}: ${k === 3 ? last[1].toFixed(1) + ' years' : Math.round(last[1]) + ' USD'}`] }); });
+  return c; }
+function legend(id) { document.getElementById(id).innerHTML = C.map(cn => `<span><span class="sw" style="background:${col(cn)}"></span>${cn}</span>`).join(''); }
+// question rounds
+function round(n, list, box) {
+  const t0 = performance.now(), ans = {}; const el = document.getElementById(box);
+  el.innerHTML = list.map((q, i) => `<div class="task"><b>Q${i + 1}.</b> ${q.q}</div><div id="${box}_${i}"></div>`).join('');
+  list.forEach((q, i) => DV.choice(`${box}_${i}`, C.map(c => [c, c]), v => { ans[i] = v; if (Object.keys(ans).length === list.length) finish(); }));
+  function finish() { const t = (performance.now() - t0) / 1000, ok = list.filter((q, i) => ans[i] === q.a).length;
+    if (result[n]) return; result[n] = { t, ok };
+    const d = document.getElementById('done' + n); d.hidden = false; d.textContent = `Round ${n} done: ${t.toFixed(0)} seconds. (You can still change answers, but the clock has stopped.)`;
+    if (n === 1) { const b = document.getElementById('go2'); b.disabled = false; b.textContent = 'Start round 2'; }
+    if (result[1] && result[2]) showResult(); }
+}
+function showResult() { document.getElementById('res').hidden = true; document.getElementById('resBox').hidden = false;
+  document.getElementById('rt').innerHTML = [[1, 'Round 1: table'], [2, 'Round 2: plot']].map(([n, l]) => `<tr><td>${l}</td><td><b>${result[n].t.toFixed(0)} s</b></td><td>${result[n].ok} of 3</td></tr>`).join('') +
+    `<tr><td>the plot was</td><td colspan="2">${(result[1].t / result[2].t).toFixed(1)} × as fast as the table for you</td></tr>`;
+  const correct = document.createElement('p'); correct.className = 'note';
+  correct.textContent = 'Correct answers: round 1: ' + Q.table.map(q => q.a).join(', ') + '; round 2: ' + Q.plot.map(q => q.a).join(', ') + '.';
+  document.getElementById('resBox').insertBefore(correct, document.getElementById('resBox').children[1]); }
+document.getElementById('go1').onclick = e => { e.target.hidden = true; document.getElementById('r1').hidden = false; round(1, Q.table, 'qs1'); };
+document.getElementById('go2').onclick = e => { e.target.hidden = true; document.getElementById('r2').hidden = false;
+  linePlot('pLE', 3, 'life expectancy (years)', [68, 86], 300); linePlot('pSP', 2, 'spending per person (USD)', [0, 12500], 300); legend('lg'); round(2, Q.plot, 'qs2'); };
+document.getElementById('s4').addEventListener('revealed', () => {
+  const c = DV.frame(document.getElementById('pXY'), { x: [0, 12500], y: [68, 86], xlab: 'health spending per person (USD)', ylab: 'life expectancy (years)', h: 380 });
+  C.forEach(cn => { const pts = years.map(y => [get(y, cn, 2), get(y, cn, 3), y]).filter(p => p[0] != null);
+    DV.line(c, pts.map(p => p[0]), pts.map(p => p[1]), { col: col(cn), w: 2.2 });
+    DV.scatter(c, pts.map(p => p[0]), pts.map(p => p[1]), { col: col(cn), r: 2.2, alpha: 0.9, tips: pts.map(p => `${cn} ${p[2]}: ${Math.round(p[0])} USD, ${p[1].toFixed(1)} years`) }); });
+  legend('lg2'); });
+</script>
+
+</body></html>
