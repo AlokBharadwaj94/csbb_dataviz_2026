@@ -1,0 +1,11 @@
+# Python packages for the CSBB dataviz class material
+numpy
+pandas
+scipy
+matplotlib
+seaborn>=0.13
+scikit-learn
+scikit-image
+pillow         # used by exercise/_src/build.py to embed images
+pooch          # lets scikit-image download its example images (cells3d etc.)
+ipykernel      # so VS Code / Jupyter can use this environment
