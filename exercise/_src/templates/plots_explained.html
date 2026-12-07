@@ -8,6 +8,17 @@
 .pystatus[data-state=ready] .dot{background:var(--ok)}.pystatus[data-state=failed] .dot{background:var(--car)}
 .howto{margin:12px 0 0;padding-left:22px;max-width:80ch}.howto li{margin-bottom:4px}
 section.plot{scroll-margin-top:12px}
+body.stepper section.plot{display:none}
+body.stepper section.plot.cur{display:block}
+.startbox{margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.startbox button,.pnav button{font:600 17px Literata,Georgia,serif;padding:10px 22px;border-radius:8px;border:1.5px solid var(--acc);cursor:pointer}
+.startbox button,.pnav button.next{background:var(--acc);color:var(--bg)}
+.pnav button.prev{background:transparent;color:var(--acc)}
+.pnav button:disabled{visibility:hidden}
+.pnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 4px;padding-top:14px;border-top:1px solid var(--line)}
+.pnav .pos{color:var(--mut);font-size:15px}
+.toc a.cur{font-weight:700;text-decoration:underline}
+.jumpnote{font-size:14px;color:var(--mut);margin:14px 0 0}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 .two.wideleft{grid-template-columns:minmax(0,1fr);gap:0}
 @media (max-width:900px){.two,.two.wideleft{grid-template-columns:1fr}}
@@ -50,7 +61,7 @@ pre.code .cm{color:var(--ok)}
 <header class="band"><div class="wrap">
  <p class="kicker">Activity sheet · block 3 · no code needed (Python optional) · real data</p>
  <h1>Eight plots, taken apart</h1>
- <p class="lede">Every plot starts as a table of numbers. When your teacher shows <b>plot N</b> on a slide, open section N below. You will find the data, the plot made from it, and the Python code that makes it.</p>
+ <p class="lede">Every plot starts as a table of numbers. For each plot on the slides you will find the data, the plot made from it, and the Python code that makes it. Press <b>Start</b> when your teacher asks, then <b>Next</b> each time the slides move on to the next plot.</p>
  <div class="goal"><b>Your goal:</b> for each plot, trace how the rows of the table turn into marks on the plot, and say what the plot leaves out.</div>
  <ol class="howto">
   <li><b>Look at the data.</b> Click a column name to sort the table.</li>
@@ -61,7 +72,9 @@ pre.code .cm{color:var(--ok)}
  </ol>
  <div class="pystatus" id="pystatus" data-state="loading" role="status" aria-live="polite"><span class="dot"></span><span id="pystatusText">Python: loading (about 30 MB, first time only)…</span></div>
  <p class="note" style="margin-top:8px">Tip: open this page at the start of class, so Python has time to load. The tables, plots, code and questions work without Python.</p>
- <nav aria-label="Contents"><ol class="toc">
+ <div class="startbox" id="startbox"><button type="button" id="startBtn">Start: plot 1 of 8</button></div>
+ <p class="jumpnote" id="jumpnote" hidden>Fell behind? Jump to the plot on the slide:</p>
+ <nav aria-label="Plots" id="tocnav" hidden><ol class="toc">
   <li><a href="#plot-1"><b>1</b> Scatter plot</a></li>
   <li><a href="#plot-2"><b>2</b> Line plot</a></li>
   <li><a href="#plot-3"><b>3</b> Bar chart</a></li>
@@ -117,7 +130,7 @@ plt.show()</pre></div>
   </div>
  </div>
  <div class="console" data-n="1"></div>
- <p class="toplink"><a href="#top">↑ back to contents</a></p>
+ <div class="pnav" data-n="1"></div>
 </section>
 
 <!-- ======================================================= 2 line -->
@@ -165,7 +178,7 @@ plt.show()</pre></div>
   </div>
  </div>
  <div class="console" data-n="2"></div>
- <p class="toplink"><a href="#top">↑ back to contents</a></p>
+ <div class="pnav" data-n="2"></div>
 </section>
 
 <!-- ======================================================= 3 bar -->
@@ -206,7 +219,7 @@ plt.show()</pre></div>
   </div>
  </div>
  <div class="console" data-n="3"></div>
- <p class="toplink"><a href="#top">↑ back to contents</a></p>
+ <div class="pnav" data-n="3"></div>
 </section>
 
 <!-- ======================================================= 4 histogram -->
@@ -253,7 +266,7 @@ plt.show()</pre></div>
   </div>
  </div>
  <div class="console" data-n="4"></div>
- <p class="toplink"><a href="#top">↑ back to contents</a></p>
+ <div class="pnav" data-n="4"></div>
 </section>
 
 <!-- ======================================================= 5 KDE -->
@@ -308,7 +321,7 @@ plt.show()</pre></div>
   </div>
  </div>
  <div class="console" data-n="5"></div>
- <p class="toplink"><a href="#top">↑ back to contents</a></p>
+ <div class="pnav" data-n="5"></div>
 </section>
 
 <!-- ======================================================= 6 box -->
@@ -360,7 +373,7 @@ print(quartiles.unstack())</pre></div>
   </div>
  </div>
  <div class="console" data-n="6"></div>
- <p class="toplink"><a href="#top">↑ back to contents</a></p>
+ <div class="pnav" data-n="6"></div>
 </section>
 
 <!-- ======================================================= 7 violin -->
@@ -410,7 +423,7 @@ plt.show()</pre></div>
   </div>
  </div>
  <div class="console" data-n="7"></div>
- <p class="toplink"><a href="#top">↑ back to contents</a></p>
+ <div class="pnav" data-n="7"></div>
 </section>
 
 <!-- ======================================================= 8 heatmap -->
@@ -461,7 +474,7 @@ plt.show()</pre>
     <li><b>Leaves out:</b> patterns, if the rows are in a poor order. Blocks of similar measurements show up only when similar rows sit next to each other (see the two heatmaps on the slides).</li>
    </ul></div>
  <div class="console" data-n="8"></div>
- <p class="toplink"><a href="#top">↑ back to contents</a></p>
+ <div class="pnav" data-n="8"></div>
 </section>
 
 </div></main>
@@ -780,6 +793,36 @@ async function loadPython() {
     setPy('failed', 'Python could not load. Everything else on this page still works.');
   } finally { clearTimeout(slow); }
 }
+
+/* ---------- one plot at a time: Start / Previous / Next ---------- */
+safely('stepper', () => {
+  const secs = [...document.querySelectorAll('section.plot')];
+  const names = secs.map(s => s.querySelector('h2').textContent.replace(/^\d+/, '').trim());
+  const toc = [...document.querySelectorAll('.toc a')];
+  document.body.classList.add('stepper');
+  const show = (n, scroll = true) => {
+    n = Math.max(1, Math.min(secs.length, n));
+    secs.forEach((s, i) => s.classList.toggle('cur', i === n - 1));
+    toc.forEach((a, i) => a.classList.toggle('cur', i === n - 1));
+    document.getElementById('startbox').hidden = true;
+    document.getElementById('jumpnote').hidden = false;
+    document.getElementById('tocnav').hidden = false;
+    history.replaceState(null, '', '#plot-' + n);
+    if (scroll) secs[n - 1].scrollIntoView({ block: 'start' });
+  };
+  document.querySelectorAll('.pnav').forEach(nav => {
+    const n = +nav.dataset.n, last = n === secs.length;
+    nav.innerHTML = `<button type="button" class="prev"${n === 1 ? ' disabled' : ''}>← Previous</button>` +
+      `<span class="pos">Plot ${n} of ${secs.length}</span>` +
+      `<button type="button" class="next"${last ? ' disabled' : ''}>${last ? '' : 'Next: ' + esc(names[n]) + ' →'}</button>`;
+    nav.querySelector('.prev').onclick = () => show(n - 1);
+    nav.querySelector('.next').onclick = () => show(n + 1);
+  });
+  document.getElementById('startBtn').onclick = () => show(1);
+  toc.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); show(i + 1); }));
+  const m = location.hash.match(/^#plot-(\d)$/);
+  if (m) show(+m[1]);   // a reload keeps the student on the same plot
+});
 
 safely('consoles', buildConsoles);
 setPy('loading', 'Python: loading (about 30 MB, first time only)…');
