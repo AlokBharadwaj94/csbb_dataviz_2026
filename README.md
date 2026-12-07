@@ -2,7 +2,8 @@
 Repository to create teaching material, slides and share documents for the CSBB 2026 Data visualisation lecture
 
 # Exercises: 
-1. [Plaque Identification](https://alokbharadwaj94.github.io/csbb_dataviz_2026/exercise/plaque_identification_exercise.html)
+1. [Plaque Identification](https://alokbharadwaj94.github.io/csbb_dataviz_2026/exercise/why_dataviz/plaque_identification_exercise.html)
+2. [All activities (index)](https://alokbharadwaj94.github.io/csbb_dataviz_2026/exercise/index.html). Rebuild the sheets with `python exercise/_src/build.py`.
 
 
 
