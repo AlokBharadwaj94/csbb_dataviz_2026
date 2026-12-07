@@ -1,0 +1,106 @@
+{
+ "fmri": {
+  "n_subjects": 14,
+  "peak_min": 0.175531697606,
+  "peak_max": 0.564984721448,
+  "widest_ci": 0.13213727764245908
+ },
+ "breast_cancer": {
+  "feature": "mean texture",
+  "p": 3.428626504744227e-28,
+  "overlap": 0.8773584905660378,
+  "n_benign": 357,
+  "n_malignant": 212
+ },
+ "simulated_responders": {
+  "mean_ctrl": 0.9407222259499808,
+  "mean_drug": 1.004237001892211,
+  "p": 0.32172252449786193
+ },
+ "penguins": {
+  "r_all": -0.2350528703555327,
+  "r_Adelie": 0.39149169183587634,
+  "r_Chinstrap": 0.6535362081800427,
+  "r_Gentoo": 0.6433839465253384
+ },
+ "anscombe": {
+  "mean_x": {
+   "I": 9.0,
+   "II": 9.0,
+   "III": 9.0,
+   "IV": 9.0
+  },
+  "mean_y": {
+   "I": 7.501,
+   "II": 7.501,
+   "III": 7.5,
+   "IV": 7.501
+  },
+  "sd_y": {
+   "I": 2.032,
+   "II": 2.032,
+   "III": 2.03,
+   "IV": 2.031
+  },
+  "r": {
+   "I": 0.816,
+   "II": 0.816,
+   "III": 0.816,
+   "IV": 0.817
+  }
+ },
+ "exercise": {
+  "running_t1": 96.1,
+  "running_t30": 126.0,
+  "running_rise_min": 1.0,
+  "running_rise_max": 51.0
+ },
+ "dots": {
+  "T1": {
+   "0.0": 51.9,
+   "3.2": 53.6,
+   "6.4": 58.4
+  },
+  "T2": {
+   "0.0": 41.4,
+   "3.2": 40.1,
+   "6.4": 36.6
+  }
+ },
+ "healthexp": {
+  "year": 2020,
+  "usa_spend": 11859.179,
+  "usa_le": 77.0,
+  "max_other_spend": 6938.983
+ },
+ "kidney": {
+  "overall": {
+   "A open surgery": 0.78,
+   "B percutaneous": 0.826
+  },
+  "by_size": {
+   "A open surgery | small": 0.931,
+   "A open surgery | large": 0.73,
+   "B percutaneous | small": 0.867,
+   "B percutaneous | large": 0.688
+  }
+ },
+ "diabetes": {
+  "r": 0.5864501344746887
+ },
+ "cell_image": {
+  "shape": [
+   660,
+   550
+  ],
+  "clipped_fraction": 0.039071625344352615
+ },
+ "ihc": {
+  "dab_p90": 0.12352820589415973
+ },
+ "sim3d": {
+  "true_cells": 60,
+  "found_3d": 53,
+  "found_projection": 35
+ }
+}
