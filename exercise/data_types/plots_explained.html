@@ -269,7 +269,15 @@ body.stepper section.plot.cur{display:block}
 .dtable th button .ar{color:var(--mut);font-weight:400;margin-left:3px}
 .rowcount{font-size:14px;color:var(--mut);margin:4px 0 0}
 pre.code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border-radius:8px;padding:12px 14px;margin:0;overflow:auto;white-space:pre;tab-size:4}
-pre.code .cm{color:var(--ok)}
+pre.code .cm,.hl .cm{color:var(--ok);font-style:italic}
+pre.code .st,.hl .st{color:light-dark(#a3420f,#f0a070)}
+pre.code .fn,.hl .fn{color:var(--acc);font-weight:700}
+pre.code .kw,.hl .kw{color:var(--s5);font-weight:700}
+.edwrap{position:relative}
+.edwrap .hl,.edwrap textarea{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:6px;white-space:pre;tab-size:4;letter-spacing:0;margin:0}
+.edwrap .hl{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--bg);color:var(--ink);border-color:transparent}
+.edwrap textarea{position:relative;display:block;background:transparent!important;color:transparent!important;caret-color:var(--ink);-webkit-text-fill-color:transparent}
+.edwrap textarea::selection{background:light-dark(#b9d4f5,#2d4f78)}
 .qs{margin:0 0 10px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .qs li{background:var(--soft);border-radius:8px;padding:10px 14px}.qs li b{color:var(--acc);display:block}
 @media (max-width:900px){.qs{grid-template-columns:1fr}}
@@ -300,7 +308,7 @@ pre.code .cm{color:var(--ok)}
  <ol class="howto">
   <li><b>Look at the data.</b> Click a column name to sort the table.</li>
   <li><b>Find the data in the plot.</b> Hover over (or tap) a mark to see its numbers.</li>
-  <li><b>Read the code.</b> Every step has a comment in plain words.</li>
+  <li><b>Read the code.</b> It uses seaborn, one line per plot, with a comment in plain words.</li>
   <li><b>Discuss the three questions</b>, then open the answers.</li>
   <li><b>Optional:</b> change the code in the Python box and press <i>Run</i>.</li>
  </ol>
@@ -333,22 +341,12 @@ pre.code .cm{color:var(--ok)}
  </div>
  <div class="two wideleft">
   <div><p class="part">The code</p>
-<pre class="code" id="code-1">import matplotlib.pyplot as plt
+<pre class="code" id="code-1">import seaborn as sns
 
 # df is the table above: one row per tumour
-
-# split the rows by diagnosis, so each group gets its own colour
-for diagnosis, colour in [("benign", "#257de0"), ("malignant", "#f47230")]:
-    rows = df[df["diagnosis"] == diagnosis]
-    # each row (each tumour) becomes one point: x = radius, y = texture
-    plt.scatter(rows["mean radius"], rows["mean texture"],
-                color=colour, s=12, alpha=0.55, label=diagnosis)
-
-# label the axes and explain the colours
-plt.xlabel("nucleus radius (mean)")
-plt.ylabel("texture (mean)")
-plt.legend(title="diagnosis")
-plt.show()</pre></div>
+# each row becomes one point: x = radius, y = texture, colour = diagnosis
+sns.scatterplot(data=df, x="mean radius", y="mean texture",
+                hue="diagnosis", hue_order=["benign", "malignant"])</pre></div>
   <div><p class="part">Discuss</p>
    <ol class="qs">
     <li><b>Look at the data:</b> sort by <i>mean radius</i>. What are the smallest and the largest tumour, and what was their diagnosis?</li>
@@ -378,25 +376,16 @@ plt.show()</pre></div>
  </div>
  <div class="two wideleft">
   <div><p class="part">The code</p>
-<pre class="code" id="code-2">import matplotlib.pyplot as plt
+<pre class="code" id="code-2">import seaborn as sns
 
 # df is the table above: one row per subject per time point
+# each subject becomes one thin grey line
+sns.lineplot(data=df, x="timepoint", y="signal",
+             units="subject", estimator=None, color="grey", alpha=0.4)
 
-# reshape: one row per time point, one column per subject
-wide = df.pivot_table(index="timepoint", columns="subject", values="signal")
-print(wide.round(2).head())
-
-# each subject becomes one thin grey line, points joined in time order
-plt.plot(wide.index, wide, color="grey", linewidth=1, alpha=0.6)
-
-# at each time point, squeeze the 14 subjects into one number: the mean
-mean = wide.mean(axis=1)
-# one dot per time point, dots connected in time order
-plt.plot(mean.index, mean, color="#257de0", linewidth=3, marker="o")
-
-plt.xlabel("time point")
-plt.ylabel("brain signal")
-plt.show()</pre></div>
+# at each time point: the mean of the 14 subjects, joined in time order
+# (the shaded band shows how sure we are about that mean)
+sns.lineplot(data=df, x="timepoint", y="signal", linewidth=3)</pre></div>
   <div><p class="part">Discuss</p>
    <ol class="qs">
     <li><b>Look at the data:</b> how many rows are there for one subject? Sort by <i>signal</i>: which subject has the highest value, and at which time point?</li>
@@ -425,19 +414,12 @@ plt.show()</pre></div>
  </div>
  <div class="two wideleft">
   <div><p class="part">The code</p>
-<pre class="code" id="code-3">import matplotlib.pyplot as plt
+<pre class="code" id="code-3">import seaborn as sns
 
 # df is the table above: one row per tumour
-
-# split the rows by diagnosis and squeeze each group into one number: the mean
-means = df.groupby("diagnosis")["mean texture"].mean()
-print(means.round(1))
-
-# bar length = that number; bars start at zero
-plt.bar(means.index, means, color=["#257de0", "#f47230"], width=0.55)
-
-plt.ylabel("texture (mean)")
-plt.show()</pre></div>
+# bar height = the mean texture of each group (errorbar=None: no error bars)
+sns.barplot(data=df, x="diagnosis", y="mean texture",
+            order=["benign", "malignant"], errorbar=None)</pre></div>
   <div><p class="part">Discuss</p>
    <ol class="qs">
     <li><b>Look at the data:</b> sort by <i>mean texture</i>. What are the lowest and highest values? Are the top rows all malignant, and the bottom rows all benign?</li>
@@ -467,24 +449,12 @@ plt.show()</pre></div>
  </div>
  <div class="two wideleft">
   <div><p class="part">The code</p>
-<pre class="code" id="code-4">import numpy as np
-import matplotlib.pyplot as plt
+<pre class="code" id="code-4">import seaborn as sns
 
 # df is the table above: one row per tumour
-
-# cut the range into bins of width 2: 6–8, 8–10, ..., 28–30
-edges = np.arange(6, 32, 2)
-
-# count how many tumours fall into each bin
-counts, _ = np.histogram(df["mean radius"], bins=edges)
-print(counts)
-
-# bar height = count; the bars touch because the bins touch
-plt.hist(df["mean radius"], bins=edges, color="#257de0", edgecolor="white")
-
-plt.xlabel("nucleus radius (mean)")
-plt.ylabel("number of tumours")
-plt.show()</pre></div>
+# cut the radius into bins 2 wide, count the tumours in each bin:
+# bar height = count
+sns.histplot(data=df, x="mean radius", binwidth=2, binrange=(6, 30))</pre></div>
   <div><p class="part">Discuss</p>
    <ol class="qs">
     <li><b>Look at the data:</b> sort by <i>mean radius</i>. What are the smallest and largest values? Scroll through: where do most values lie?</li>
@@ -514,32 +484,15 @@ plt.show()</pre></div>
  </div>
  <div class="two wideleft">
   <div><p class="part">The code</p>
-<pre class="code" id="code-5">import numpy as np
-import matplotlib.pyplot as plt
+<pre class="code" id="code-5">import seaborn as sns
 
 # df is the table above: one row per tumour
-x = df["mean radius"].to_numpy()
-
-# the bandwidth: how wide each small bell curve is (your choice)
-bw = 1.0
-# the positions along the x-axis where we draw the curve
-grid = np.linspace(0, 32, 400)
-
-# put a Gaussian bell curve on every value
-# (a table: one row per grid position, one column per tumour)
-distance = (grid[:, None] - x[None, :]) / bw
-bells = np.exp(-0.5 * distance ** 2) / (bw * np.sqrt(2 * np.pi))
-
-# average the bells: that is the density curve (area under it = 1)
-density = bells.mean(axis=1)
-plt.plot(grid, density, color="#257de0", linewidth=2.5)
+# a small bell curve on every value, all added up: the density curve
+# bw_adjust sets how wide each bell is (your choice)
+sns.kdeplot(data=df, x="mean radius", bw_adjust=1)
 
 # small ticks at the bottom: the raw values
-plt.plot(x, np.zeros_like(x), "|", color="black", alpha=0.3)
-
-plt.xlabel("nucleus radius (mean)")
-plt.ylabel("density")
-plt.show()</pre></div>
+sns.rugplot(data=df, x="mean radius")</pre></div>
   <div><p class="part">Discuss</p>
    <ol class="qs">
     <li><b>Look at the data:</b> sort by <i>mean radius</i>. What is the smallest radius that was measured?</li>
@@ -550,7 +503,7 @@ plt.show()</pre></div>
    <div class="answers" id="ans-5" hidden><ul>
     <li><b>Built:</b> every tumour gets a bell curve of width 1.0, centred on its radius. The 569 bells are added up and divided by 569, so the area under the curve is 1. The curve is highest where many values sit close together.</li>
     <li><b>Leaves out:</b> the counts. The y-axis is density, not number of tumours, and 10 or 10 000 tumours look equally smooth.</li>
-    <li><b>It can draw values that never occurred:</b> the curve rises before the smallest radius (<span class="f" data-f="rad_min"></span>). The bandwidth is your choice: try 0.15 or 4 in the code.</li>
+    <li><b>It can draw values that never occurred:</b> the curve rises before the smallest radius (<span class="f" data-f="rad_min"></span>). The bandwidth is your choice: try <code>bw_adjust=0.15</code> or <code>bw_adjust=4</code> in the code.</li>
    </ul></div>
   </div>
  </div>
@@ -568,30 +521,12 @@ plt.show()</pre></div>
  </div>
  <div class="two wideleft">
   <div><p class="part">The code</p>
-<pre class="code" id="code-6">import matplotlib.pyplot as plt
+<pre class="code" id="code-6">import seaborn as sns
 
 # df is the table above: one row per penguin
-species = ["Adelie", "Chinstrap", "Gentoo"]
-
-# split the rows by species: one list of flipper lengths per box
-groups = [df.loc[df["species"] == s, "flipper_length_mm"] for s in species]
-
-# for each group: sort, find the median and the 25% and 75% points (the box),
+# per species: box from the 25% to the 75% point, line at the median,
 # whiskers to the furthest value within 1.5 box lengths, circles beyond
-boxes = plt.boxplot(groups, whis=1.5, patch_artist=True,
-                    medianprops={"color": "black", "linewidth": 2})
-
-# colour the boxes and name them
-for box, colour in zip(boxes["boxes"], ["#257de0", "#f47230", "#00a383"]):
-    box.set_facecolor(colour)
-    box.set_alpha(0.55)
-plt.xticks([1, 2, 3], species)
-plt.ylabel("flipper length (mm)")
-plt.show()
-
-# the numbers behind each box: 25%, median (50%) and 75%
-quartiles = df.groupby("species")["flipper_length_mm"].quantile([0.25, 0.5, 0.75])
-print(quartiles.unstack())</pre></div>
+sns.boxplot(data=df, x="species", y="flipper_length_mm")</pre></div>
   <div><p class="part">Discuss</p>
    <ol class="qs">
     <li><b>Look at the data:</b> how many penguins of each species are there? Sort by <i>flipper_length_mm</i>: which species has the shortest and the longest flippers?</li>
@@ -621,27 +556,14 @@ print(quartiles.unstack())</pre></div>
  </div>
  <div class="two wideleft">
   <div><p class="part">The code</p>
-<pre class="code" id="code-7">import numpy as np
-import matplotlib.pyplot as plt
+<pre class="code" id="code-7">import seaborn as sns
 
 # df is the table above: one row per penguin
-species = ["Adelie", "Chinstrap", "Gentoo"]
-colours = ["#257de0", "#f47230", "#00a383"]
-bw = 3.0   # width of each small bell curve, in mm (your choice)
+# per species: a density curve (as in plot 5), on its side and mirrored
+sns.violinplot(data=df, x="species", y="flipper_length_mm", inner=None, fill=False)
 
-for i, s in enumerate(species):
-    # 1. take the flipper lengths of one species
-    v = df.loc[df["species"] == s, "flipper_length_mm"].to_numpy()
-    # 2. make a density curve (as in plot 5): a bell on every value, added up
-    y = np.linspace(v.min(), v.max(), 200)
-    d = np.exp(-0.5 * ((y[:, None] - v[None, :]) / bw) ** 2).sum(axis=1)
-    # 3. scale it so the widest point is 0.4, turn it on its side and mirror it
-    d = d / d.max() * 0.4
-    plt.fill_betweenx(y, i - d, i + d, color=colours[i], alpha=0.35)
-
-plt.xticks([0, 1, 2], species)
-plt.ylabel("flipper length (mm)")
-plt.show()</pre></div>
+# on top: every penguin as a dot, spread a little sideways so they do not overlap
+sns.stripplot(data=df, x="species", y="flipper_length_mm", color="black", size=3)</pre></div>
   <div><p class="part">Discuss</p>
    <ol class="qs">
     <li><b>Look at the data:</b> which species has the fewest penguins in the table? (Sort by <i>species</i> and scroll, or use the box plot answers.)</li>
@@ -674,27 +596,14 @@ plt.show()</pre></div>
  </div>
  <div class="corrtab" id="corr8" hidden></div>
  <p class="part">The code</p>
-<pre class="code" id="code-8">import matplotlib.pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap
+<pre class="code" id="code-8">import seaborn as sns
 
 # df is the table above: 10 measurement columns, one row per tumour
-
 # squeeze each pair of columns into one number: the correlation (-1 to +1)
 corr = df.corr()
-print(corr.round(2))
-
-# a colour map: blue for -1, white for 0, orange for +1
-cmap = LinearSegmentedColormap.from_list("bwo", ["#257de0", "white", "#f47230"])
 
 # each number in the 10 x 10 table becomes one coloured cell
-plt.imshow(corr, cmap=cmap, vmin=-1, vmax=1)
-plt.colorbar(label="correlation")
-
-# name the rows and columns (drop the word "mean " to save space)
-names = [c.replace("mean ", "") for c in corr.columns]
-plt.xticks(range(10), names, rotation=90)
-plt.yticks(range(10), names)
-plt.show()</pre>
+sns.heatmap(corr, cmap="coolwarm", vmin=-1, vmax=1)</pre>
  <p class="part">Discuss</p>
    <ol class="qs">
     <li><b>Look at the data:</b> sort by <i>mean radius</i>. Do <i>mean perimeter</i> and <i>mean area</i> go up with it? Does <i>mean fractal dimension</i>?</li>
@@ -763,11 +672,25 @@ function makeTable(n) {
 }
 for (let n = 1; n <= 8; n++) safely('table ' + n, () => makeTable(n));
 
-/* ---------- code blocks: grey out nothing, just tint full-line comments ---------- */
+/* ---------- code blocks: colour comments, strings, seaborn calls and keywords ---------- */
+function highlight(code) {
+  return code.split('\n').map(line => {
+    const h = line.indexOf('#'), q = line.slice(0, h < 0 ? line.length : h);
+    // a # inside a string is not a comment: only split when the quotes before it are balanced
+    const cut = h >= 0 && (q.split('"').length % 2 === 1) ? h : -1;
+    const codePart = cut < 0 ? line : line.slice(0, cut), com = cut < 0 ? '' : line.slice(cut);
+    const parts = codePart.split(/("[^"]*"?)/);
+    const body = parts.map((t, i) => i % 2 ? `<span class="st">${esc(t)}</span>` :
+      esc(t).replace(/\b(import|from|as|for|in|None|True|False)\b/g, '<span class="kw">$1</span>')
+            .replace(/\b((?:sns|plt|df|np|pd)\.[A-Za-z_]+)(?=\()/g, '<span class="fn">$1</span>')).join('');
+    return body + (com ? `<span class="cm">${esc(com)}</span>` : '');
+  }).join('\n');
+}
+
 const CODE = {};
 for (let n = 1; n <= 8; n++) safely('code ' + n, () => {
   const pre = document.getElementById('code-' + n); CODE[n] = pre.textContent;
-  pre.innerHTML = CODE[n].split('\n').map(l => /^\s*#/.test(l) ? `<span class="cm">${esc(l)}</span>` : esc(l)).join('\n');
+  pre.innerHTML = highlight(CODE[n]);
 });
 
 /* ---------- facts quoted in the answers ---------- */
@@ -879,6 +802,7 @@ safely('readouts', () => document.querySelectorAll('svg.chart').forEach(svg => {
 const PYODIDE_VERSION = '0.27.7';
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 const PY = { state: 'loading', py: null, json: {} };
+const SEABORN_WHEEL = 'py/seaborn-0.13.2-py3-none-any.whl';
 const PY_SETUP = `
 import io, json, ast, base64, contextlib, traceback
 import matplotlib
@@ -886,6 +810,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+try:
+    import seaborn as sns
+except Exception:
+    sns = None
 pd.set_option("display.width", 160)
 pd.set_option("display.max_columns", 12)
 plt.rcParams.update({"figure.figsize": (6.4, 4.2), "figure.dpi": 100, "axes.spines.top": False, "axes.spines.right": False})
@@ -899,6 +827,7 @@ _HINTS = {
     "TypeError": "A function got the wrong kind of value, or the wrong number of values.",
     "ValueError": "A function got a value it cannot use, for example lists of different lengths.",
     "AttributeError": "This thing has no part with that name. Check the spelling after the dot.",
+    "ModuleNotFoundError": "This package is not loaded in the page. numpy, pandas, matplotlib and seaborn are.",
 }
 def _is_mpl(v):
     if isinstance(v, (list, tuple)) and v:
@@ -907,7 +836,7 @@ def _is_mpl(v):
 def _run(key, code, data_json):
     if key not in _DATA:
         _DATA[key] = pd.DataFrame(json.loads(data_json))
-    ns = {"__name__": "__main__", "pd": pd, "np": np, "plt": plt, "df": _DATA[key].copy()}
+    ns = {"__name__": "__main__", "pd": pd, "np": np, "plt": plt, "sns": sns, "df": _DATA[key].copy()}
     out, err, imgs = io.StringIO(), "", []
     plt.close("all")
     try:
@@ -959,16 +888,20 @@ function buildConsoles() {
     box.innerHTML = `<h3>Try it in Python (optional)</h3>
       <p class="note" style="margin:0 0 8px">Edit the code and press Run (or Ctrl + Enter). <code>df</code> is the table of section ${n}. Each run starts again from the original table. Try for example <code>df.describe()</code> or <code>df.head()</code>.</p>
       <label class="note" for="ta-${n}" style="display:block">Code for plot ${n}</label>
-      <textarea id="ta-${n}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" rows="${Math.min(26, code.split('\n').length + 1)}"></textarea>
+      <div class="edwrap"><pre class="hl" aria-hidden="true"></pre><textarea id="ta-${n}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" rows="${Math.min(26, code.split('\n').length + 1)}"></textarea></div>
       <div class="btns"><button type="button" class="run" disabled>Run</button><button type="button" class="ghost reset">Reset code</button><span class="pystat" aria-live="polite"></span></div>
       <div class="pyout" aria-live="polite"></div>`;
     const ta = box.querySelector('textarea'), out = box.querySelector('.pyout');
-    ta.value = code;
+    const hl = box.querySelector('.hl');
+    const paint = () => { hl.innerHTML = highlight(ta.value) + '\n'; hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; };
+    ta.addEventListener('input', paint);
+    ta.addEventListener('scroll', () => { hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; });
+    ta.value = code; paint();
     box.querySelector('.run').addEventListener('click', () => runCode(n, box));
-    box.querySelector('.reset').addEventListener('click', () => { ta.value = CODE[n]; out.innerHTML = ''; });
+    box.querySelector('.reset').addEventListener('click', () => { ta.value = CODE[n]; paint(); out.innerHTML = ''; });
     ta.addEventListener('keydown', e => {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (PY.state === 'ready') runCode(n, box); }
-      else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); }
+      else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); paint(); }
     });
   });
 }
@@ -1017,11 +950,19 @@ async function loadPython() {
     const py = await loadPyodide({ indexURL: PYODIDE_URL, stdout: () => {}, stderr: () => {} });
     setPy('loading', 'Python: loading numpy, pandas and matplotlib…');
     await py.loadPackage(['numpy', 'pandas', 'matplotlib'], { messageCallback: () => {}, errorCallback: m => console.warn(m) });
+    setPy('loading', 'Python: loading seaborn…');
+    try {   // seaborn is not part of Pyodide: its file sits next to this page
+      const r = await fetch(new URL(SEABORN_WHEEL, location.href));
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      py.unpackArchive(await r.arrayBuffer(), 'wheel');
+    } catch (e) { console.warn('seaborn could not load:', e); }
     setPy('loading', 'Python: almost ready…');
     await new Promise(r => setTimeout(r, 30));
     py.runPython(PY_SETUP);
     PY.py = py;
-    setPy('ready', 'Python: ready. You can run the code in every section.');
+    const hasSns = py.runPython('sns is not None');
+    setPy('ready', hasSns ? 'Python: ready. You can run the code in every section.'
+      : 'Python: ready, but seaborn could not load, so the code here will not run. You can still use matplotlib (plt).');
   } catch (e) {
     console.warn('Python could not load:', e);
     setPy('failed', 'Python could not load. Everything else on this page still works.');
