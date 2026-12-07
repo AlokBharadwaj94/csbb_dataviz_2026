@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+~$*
+slides/deck/*
+slides/*.py
+slides/*dump*
+plan/block3_sheet_spec.md
+plan/venue_examples.md
