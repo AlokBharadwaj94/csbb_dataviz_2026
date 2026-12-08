@@ -307,6 +307,91 @@ def data_penguin_plots():
     return {"sections": sections}
 
 
+# ---------------------------------------------------------------- plot aesthetics (block 4)
+def _jpg_b64(arr, q=88):
+    from PIL import Image
+    buf = io.BytesIO(); Image.fromarray(arr).save(buf, format="JPEG", quality=q, optimize=True)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def _fig_png(fig):
+    import matplotlib.pyplot as plt
+    buf = io.BytesIO(); fig.savefig(buf, format="png", dpi=100, facecolor="white"); plt.close(fig)
+    from PIL import Image
+    arr = np.asarray(Image.open(io.BytesIO(buf.getvalue())).convert("RGB"))
+    return png_b64(arr)
+
+
+def _aes_charts():
+    """Plots used as input for the colour-blindness simulator."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+    plt.rcParams.update({"font.size": 13, "axes.spines.top": False, "axes.spines.right": False})
+    out = {}
+    f = sns.load_dataset("flights")
+    fig, ax = plt.subplots(figsize=(9, 5.6))
+    cols = sns.color_palette("hls", 12)
+    for c, (yr, g) in zip(cols, f.groupby("year")):
+        ax.plot(range(12), g.passengers.values, "-", color=c, lw=2.2, label=str(yr))
+    ax.set_xticks(range(12), [m[:3] for m in f.month.cat.categories]); ax.set_ylabel("Passengers (thousands)")
+    ax.set_title("Airline passengers per month, one line per year")
+    ax.legend(ncol=2, fontsize=10.5, frameon=False, loc="upper left", bbox_to_anchor=(1.0, 1.0)); fig.tight_layout()
+    out["lines"] = _fig_png(fig)
+    pen = sns.load_dataset("penguins").dropna(subset=["flipper_length_mm", "body_mass_g"])
+    for key, pal in [("scatter", None), ("scatter_rg", {"Adelie": "#d62728", "Chinstrap": "#2ca02c", "Gentoo": "#8c564b"})]:
+        fig, ax = plt.subplots(figsize=(9, 5.6))
+        sns.scatterplot(data=pen, x="flipper_length_mm", y="body_mass_g", hue="species", palette=pal, s=42, ax=ax,
+                        hue_order=["Adelie", "Chinstrap", "Gentoo"])
+        ax.set_xlabel("Flipper length (mm)"); ax.set_ylabel("Body mass (g)"); ax.legend(title="species", frameon=False)
+        ax.set_title("Penguins: " + ("seaborn's default colours" if pal is None else "red, green and brown")); fig.tight_layout()
+        out[key] = _fig_png(fig)
+    return out
+
+
+def data_plot_aesthetics():
+    from PIL import Image
+    from skimage import data, exposure, transform
+    D = os.path.join(HERE, "data")
+    rd = lambda n: np.asarray(Image.open(os.path.join(D, "bbbc034", n)).convert("RGB"))
+    small = lambda a, n=512: transform.resize(a, (n, n), anti_aliasing=True, preserve_range=True).round().astype(np.uint8)
+    ret = small(data.retina())
+    cells_raw = small(rd("cells_raw_rgb.png"))
+    cells_enh = small(rd("cells_enhanced_rgb.png"))
+    gfp = small(rd("cells_gfp.png"))[..., 1]
+    ret_crop = ret[130:386, 0:256]                   # 256 x 256 pixels around the optic disc
+    img = {"retina": _jpg_b64(ret, 92), "cells_raw": _jpg_b64(cells_raw, 94), "cells": _jpg_b64(cells_enh, 90),
+           "gfp": _jpg_b64(gfp, 92), "retina_green": _jpg_b64(ret[..., 1], 92),
+           "cells_crop": png_b64(rd("cells_crop256.png")), "retina_crop": png_b64(ret_crop)}
+    img.update(_aes_charts())
+    clahe = {}
+    for key, g in [("retina", ret[..., 1]), ("cells_raw", cells_raw[..., 1])]:
+        for k, lim in enumerate([0.005, 0.015, 0.04]):
+            c = exposure.equalize_adapthist(g, clip_limit=lim)
+            img[f"clahe_{key}_{k}"] = _jpg_b64((c * 255).round().astype(np.uint8), 90)
+    t = pd_read(os.path.join(D, "hadcrut5_global_annual.csv"))
+    m = pd_read(os.path.join(D, "ersstv5_anomaly_2021.csv"), index_col=0)
+    grid = [[None if np.isnan(v) else round(float(v), 2) for v in row] for row in m.values]
+    return {"img": img, "luts": _luts2(),
+            "temp": {"year": t.year.tolist(), "anom": t.anomaly_C.round(3).tolist()},
+            "sst": {"lat": [float(v) for v in m.index], "lon": [float(v) for v in m.columns], "v": grid}}
+
+
+def pd_read(path, **kw):
+    import pandas as pd
+    return pd.read_csv(path, comment="#", **kw)
+
+
+def _luts2():
+    import matplotlib
+    out = {}
+    for name in ["gray", "jet", "viridis", "cividis", "magma", "RdBu_r", "hot"]:
+        cm = matplotlib.colormaps[name]
+        out[name] = (np.array([cm(i / 255)[:3] for i in range(256)]) * 255).round().astype(int).tolist()
+    return out
+
+
 SHEETS = [  # file name, data function, one-line description for the index, folder
     ("table_vs_plot", data_table_vs_plot, "Answer questions from a table, then from a plot, against the clock. Everyone does both, then judges whether it was a fair test.", "why_dataviz"),
     ("same_stats", data_same_stats, "Anscombe's quartet plus a point editor: build your own fake with r = 0.82.", "why_dataviz"),
@@ -319,6 +404,7 @@ SHEETS = [  # file name, data function, one-line description for the index, fold
     ("image_display", data_image_display, "Contrast and colour maps on a microscopy image; line profile shows rainbow's fake edges.", ""),
     ("colour_channels", data_colour_channels, "A retina photo pulled into red, green and blue; measure a vessel in each channel.", ""),
     ("penguin_plots", data_penguin_plots, "One dataset, eight plots: watch how each plot is built, look at the penguin data yourself, then discuss what the plot shows and what it leaves out. Change one setting to see its effect. Optional live Python.", "data_types"),
+    ("plot_aesthetics", data_plot_aesthetics, "Axes, colour and images: change the axis range, see a plot through colour-blind eyes, stretch contrast, split colour channels, shrink and enlarge an image, and choose colour scales. Real data: HadCRUT5, ERSST, BBBC034, a retina photo.", "aesthetics"),
     ("plots_explained", data_plots_explained, "Scatter, line, bar, histogram, density, box, violin and heatmap: see the data, the plot and the code side by side, and ask what each plot leaves out. Optional live Python.", "data_types"),
 ]
 
@@ -359,8 +445,9 @@ def build():
     plaque = card("why_dataviz/plaque_identification_exercise", "Spot the low shear stress", "Find low-shear-stress patches in four simulated arteries, each shown in a different way. Based on Borkin et al. 2011.", "Timed game · about 10 min")
     why = "\n".join([plaque] + [card(n, t, b, k) for n, t, b, k, f in index if f == "why_dataviz"])
     types = "\n".join(card(n, t, b, k) for n, t, b, k, f in index if f == "data_types")
-    rest = "\n".join(card(n, t, b, k) for n, t, b, k, f in index if f not in ("why_dataviz", "data_types"))
-    cards = f'<li style="list-style:none"><h2>Why visualise data, and why do it well?</h2></li>\n{why}\n<li style="list-style:none"><h2 style="margin-top:20px">How is a plot made from data?</h2></li>\n{types}\n<li style="list-style:none"><h2 style="margin-top:20px">What does a plot leave out?</h2></li>\n{rest}\n' 
+    aes = "\n".join(card(n, t, b, k) for n, t, b, k, f in index if f == "aesthetics")
+    rest = "\n".join(card(n, t, b, k) for n, t, b, k, f in index if f not in ("why_dataviz", "data_types", "aesthetics"))
+    cards = f'<li style="list-style:none"><h2>Why visualise data, and why do it well?</h2></li>\n{why}\n<li style="list-style:none"><h2 style="margin-top:20px">How is a plot made from data?</h2></li>\n{types}\n<li style="list-style:none"><h2 style="margin-top:20px">How a plot looks: axes, colour and images</h2></li>\n{aes}\n<li style="list-style:none"><h2 style="margin-top:20px">What does a plot leave out?</h2></li>\n{rest}\n' 
     idx = HEAD.format(title="Data visualisation activities", css=CSS, dvjs="", data="{}").replace(
         '<nav class="band" style="padding-top:12px;padding-bottom:0"><div class="wrap note"><a href="index.html">← all activities</a></div></nav>\n', "") + f"""
 <header class="band"><div class="wrap">

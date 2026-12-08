@@ -1,0 +1,542 @@
+<!--title: How a plot looks: axes, colour and images-->
+<style>
+.toc{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 18px;font-size:16px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}.toc b{display:inline-block;min-width:1.4em}
+.toc a.cur{font-weight:700;text-decoration:underline}
+body.stepper section.act{display:none}
+body.stepper section.act.cur{display:block}
+section.act{scroll-margin-top:12px}
+.startbox{margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.startbox button,.pnav button{font:600 17px Literata,Georgia,serif;padding:10px 22px;border-radius:8px;border:1.5px solid var(--acc);cursor:pointer;min-height:0}
+.startbox button,.pnav button.next{background:var(--acc);color:var(--bg)}
+.pnav button.prev{background:transparent;color:var(--acc)}
+.pnav button:disabled{visibility:hidden}
+.pnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 4px;padding-top:14px;border-top:1px solid var(--line)}
+.pnav .pos{color:var(--mut);font-size:15px}
+.jumpnote{font-size:14px;color:var(--mut);margin:14px 0 0}
+.what{max-width:80ch}
+.part{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:14px 0 4px;font-weight:600}
+.ctlrow{display:flex;flex-wrap:wrap;gap:0 28px;align-items:flex-start}
+.ctlrow>div{flex:1 1 260px}
+.split{max-width:620px;margin:6px 0 0}
+.split.wide{max-width:900px}
+.split .lbls{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:600;margin:0 0 4px}
+.split .lbls span:last-child{text-align:right}
+.split canvas{width:100%;height:auto;display:block;border-radius:6px;touch-action:none;cursor:ew-resize;background:#000}
+.split.chart canvas{background:#fff}
+canvas.px{image-rendering:pixelated}
+.split .slide{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);margin:2px 0 0}
+.split .slide input{flex:1}
+.viewer{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.viewer{grid-template-columns:1fr}}
+.qs{margin:0 0 10px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.qs li{background:var(--soft);border-radius:8px;padding:10px 14px}.qs li b{color:var(--acc);display:block}
+@media (max-width:900px){.qs{grid-template-columns:1fr}}
+.answers{background:var(--soft);border:1.5px solid var(--ok);border-radius:8px;padding:12px 16px 4px;margin:10px 0}
+.answers ul{margin:0 0 8px;padding-left:20px}.answers li{margin-bottom:6px}
+.read{font-size:16px;background:var(--soft);border-radius:8px;padding:10px 14px;margin:10px 0;max-width:78ch}
+.read b{color:var(--acc)}
+.cbar{display:block;width:100%;height:16px;border-radius:3px;image-rendering:pixelated}
+.cbars{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:620px;margin:8px 0 0;font-size:14px;color:var(--mut)}
+.cbars span{display:flex;justify-content:space-between}
+.tiny{display:flex;align-items:flex-end;gap:12px;margin:10px 0 0;font-size:14px;color:var(--mut)}
+.tiny canvas{image-rendering:pixelated;border:1px solid var(--line);background:#000}
+.loading{font-size:15px;color:var(--mut)}
+.mapwrap{max-width:900px}
+.mapwrap canvas{width:100%;height:auto;display:block;border-radius:6px;image-rendering:pixelated}
+.src{font-size:13px;color:var(--mut);margin:8px 0 0}
+</style>
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity sheet · block 4 · aesthetics · no code needed · real data and real images</p>
+ <h1>How a plot looks: axes, colour and images</h1>
+ <p class="lede">The data stay the same; only the way they are shown changes. In each activity you change one thing and compare the two versions side by side. Press <b>Start</b> when your teacher asks, and <b>Next</b> when the slides move on.</p>
+ <div class="goal"><b>Your goal:</b> for each change, decide: does it help the reader see the data, or does it change what the reader concludes?</div>
+ <p class="loading" id="loading">Loading the pictures…</p>
+ <div class="startbox" id="startbox"><button type="button" id="startBtn">Start: activity 1 of 7</button></div>
+ <p class="jumpnote" id="jumpnote" hidden>Fell behind? Jump to the activity on the slide:</p>
+ <nav aria-label="Activities" id="tocnav" hidden><ol class="toc">
+  <li><a href="#act-1"><b>1</b> Axis range</a></li>
+  <li><a href="#act-2"><b>2</b> Colour blindness</a></li>
+  <li><a href="#act-3"><b>3</b> Contrast and grey</a></li>
+  <li><a href="#act-4"><b>4</b> Colour channels</a></li>
+  <li><a href="#act-5"><b>5</b> Size, pixels and scaling</a></li>
+  <li><a href="#act-6"><b>6</b> What story do the colours tell?</a></li>
+  <li><a href="#act-7"><b>7</b> Colour scale: range and centre</a></li>
+ </ol></nav>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+
+<!-- ======================================================= 1 axis range -->
+<section class="step act" id="act-1">
+ <h2><span class="n">1</span>Axis range</h2>
+ <p class="what">Global mean temperature, every year from 1850 to 2025, compared with the 1961–1990 average (HadCRUT5). Move the bottom and the top of the y-axis.</p>
+ <div class="ctlrow">
+  <div class="ctl"><label for="ymin">Bottom of the y-axis: <output id="ymin-o"></output> °C</label><input type="range" id="ymin" min="-4" max="0.5" step="0.1" value="-0.7"></div>
+  <div class="ctl"><label for="ymax">Top of the y-axis: <output id="ymax-o"></output> °C</label><input type="range" id="ymax" min="0" max="4" step="0.1" value="1.3"></div>
+ </div>
+ <div id="axpre"></div>
+ <svg class="chart" id="axchart" role="img" aria-label="Line plot of global temperature anomaly from 1850 to 2025"></svg>
+ <p class="read" id="axread"></p>
+ <p class="part">Discuss</p>
+ <ol class="qs"><li><b>Same data?</b> Make the warming look dramatic, then make it look like nothing happened. What did you change?</li><li><b>Clipping:</b> set the top to 0.5 °C. What happens to the last 30 years?</li><li><b>Which range is right?</b> What would you choose, and how would you explain it to a reader?</li></ol>
+ <button type="button" class="ghost" data-reveal="ans-1">Show what to notice</button>
+ <div class="answers" id="ans-1" hidden><ul><li>The data never change. A tight range fills the plot and looks dramatic; a wide range flattens the same rise.</li><li>A range that cuts off data hides the most important part: the recent years run off the top.</li><li>Choose the range from the quantity: here the natural question is "how much warmer than before?", so show all the data with a little room, and keep the zero line (the reference period) visible. Say what the zero means.</li></ul></div>
+ <div class="pnav" data-n="1"></div>
+</section>
+
+<!-- ======================================================= 2 colour blindness -->
+<section class="step act" id="act-2">
+ <h2><span class="n">2</span>Colour blindness</h2>
+ <p class="what">Choose a plot or picture and a type of colour blindness. Drag the line (or the slider): left of the line is normal vision, right of the line is the simulation.</p>
+ <div class="ctlrow"><div><p class="part">Picture</p><div id="cb-in"></div></div><div><p class="part">Seen by someone with</p><div id="cb-type"></div></div></div>
+ <div class="split wide chart" id="cb-split"></div>
+ <p class="src">Simulation: the Brettel (1997) method used by the DaltonLens simulator. It is an approximation; people differ.</p>
+ <p class="part">Discuss</p>
+ <ol class="qs"><li><b>Line plot:</b> which years can you still tell apart with deuteranopia? Could you still use the legend?</li><li><b>Penguins:</b> which scatter plot survives all three types, and black-and-white print?</li><li><b>Fix it:</b> how could a plot work without relying on colour alone?</li></ol>
+ <button type="button" class="ghost" data-reveal="ans-2">Show what to notice</button>
+ <div class="answers" id="ans-2" hidden><ul><li>Red and green are the classic problem (protanopia and deuteranopia: about 1 in 12 men has a red–green deficiency). Many rainbow-like colours collapse into a few.</li><li>The default seaborn colours (blue, orange, green) stay apart better than red, green and brown. Twelve colours never stay apart.</li><li>Use colour-blind-safe palettes, fewer colours, and a second channel: markers, line styles, or labels written next to the lines.</li></ul></div>
+ <div class="pnav" data-n="2"></div>
+</section>
+
+<!-- ======================================================= 3 contrast and grey -->
+<section class="step act" id="act-3">
+ <h2><span class="n">3</span>Image: contrast and grey</h2>
+ <p class="what">Same image, same pixels. Left: the photo as recorded. Right: your version. The histogram shows how the pixel values are spread.</p>
+ <div class="ctlrow">
+  <div><p class="part">Image</p><div id="ct-in"></div></div>
+  <div><p class="part">Right side in</p><div id="ct-col"></div></div>
+  <div><p class="part">Contrast</p><div id="ct-mode"></div></div>
+ </div>
+ <div class="ctl" id="ct-clipbox"><label for="ct-clip">Clip the darkest and the brightest: <output id="ct-clip-o"></output> % each</label><input type="range" id="ct-clip" min="0" max="10" step="0.5" value="1"></div>
+ <div class="ctl" id="ct-localbox" hidden><label for="ct-local">Local contrast strength: <output id="ct-local-o"></output></label><input type="range" id="ct-local" min="0" max="2" step="1" value="1"></div>
+ <div class="viewer">
+  <div class="split" id="ct-split"></div>
+  <div><p class="part">Pixel values (right side)</p><svg class="chart" id="ct-hist" role="img" aria-label="Histogram of pixel values"></svg><p class="read" id="ct-read"></p></div>
+ </div>
+ <p class="part">Discuss</p>
+ <ol class="qs"><li><b>Which one shows more?</b> Which version shows the blood vessels best?</li><li><b>Which one changes the data?</b> Clip 5 %: what happens to the darkest and brightest pixels?</li><li><b>Local contrast:</b> is a bright spot on the right still brighter in the real eye?</li></ol>
+ <button type="button" class="ghost" data-reveal="ans-3">Show what to notice</button>
+ <div class="answers" id="ans-3" hidden><ul><li>The green channel alone often shows more than the colour photo: the red channel is almost flat here.</li><li>Stretching spreads the values over black to white, but everything beyond the clip point becomes pure black or pure white: those values are lost.</li><li>Local contrast stretches every region differently, so brightness no longer means the same thing everywhere. Good for seeing, not for measuring. Measure on the raw data; process only for display.</li></ul></div>
+ <div class="pnav" data-n="3"></div>
+</section>
+
+<!-- ======================================================= 4 colour channels -->
+<section class="step act" id="act-4">
+ <h2><span class="n">4</span>Image: colour channels</h2>
+ <p class="what">A colour image is three grey images on top of each other: red, green and blue. In the cell image each channel is a different stain. Left: all channels together. Right: one channel.</p>
+ <div class="ctlrow">
+  <div><p class="part">Image</p><div id="ch-in"></div></div>
+  <div><p class="part">Channel</p><div id="ch-c"></div></div>
+ </div>
+ <div class="ctlrow">
+  <div><p class="part">Show the channel in</p><div id="ch-show"></div></div>
+  <div><p class="part">Contrast</p><div id="ch-ct"></div></div>
+ </div>
+ <div class="split" id="ch-split"></div>
+ <p class="part">Discuss</p>
+ <ol class="qs"><li><b>Same information?</b> What can you see in one channel that you missed in the colour image?</li><li><b>Grey or colour?</b> Is the DNA easier to read in grey or in blue?</li><li><b>Stretch each channel:</b> can you still compare how bright the channels are?</li></ol>
+ <button type="button" class="ghost" data-reveal="ans-4">Show what to notice</button>
+ <div class="answers" id="ans-4" hidden><ul><li>Overlapping colours hide structure; a single channel in grey is dull but easy to read, because our eyes see grey steps best.</li><li>Dark blue on black is hard to see. Show each channel in grey next to the colour overlay.</li><li>Stretching each channel on its own helps you see, but the brightness of different channels can no longer be compared. Process all images in the same way, and say what you did.</li></ul></div>
+ <div class="pnav" data-n="4"></div>
+</section>
+
+<!-- ======================================================= 5 scaling -->
+<section class="step act" id="act-5">
+ <h2><span class="n">5</span>Image: size, pixels and scaling</h2>
+ <p class="what">Shrink the image, then enlarge it back to its original size. The enlarging has to invent the missing pixels: that is interpolation.</p>
+ <div class="ctlrow">
+  <div><p class="part">Image</p><div id="sc-in"></div></div>
+  <div class="ctl"><label for="sc-f">Shrink by: <output id="sc-f-o"></output></label><input type="range" id="sc-f" min="0" max="2" step="1" value="0"></div>
+ </div>
+ <div class="ctlrow">
+  <div><p class="part">Left side</p><div id="sc-left"></div></div>
+  <div><p class="part">Right side: enlarge with</p><div id="sc-right"></div></div>
+ </div>
+ <div class="viewer">
+  <div class="split" id="sc-split"></div>
+  <div><div class="tiny"><canvas id="sc-tiny" width="64" height="64"></canvas><span>The small image at its real size</span></div><p class="read" id="sc-read"></p></div>
+ </div>
+ <p class="part">Discuss</p>
+ <ol class="qs"><li><b>Is the information the same?</b> Compare the original with the enlarged images at 8×.</li><li><b>Does bicubic bring detail back?</b> Or does it only look smoother?</li><li><b>Squashed:</b> what changes when the width and height are not scaled the same way?</li></ol>
+ <button type="button" class="ghost" data-reveal="ans-5">Show what to notice</button>
+ <div class="answers" id="ans-5" hidden><ul><li>Once pixels are averaged away, no interpolation can bring the detail back. Bilinear and bicubic only guess smooth values between the pixels that are left.</li><li>Big blocky pixels (nearest neighbour) are honest: they show how much information there really is. Smooth images can look sharper than the data allow.</li><li>Keep the aspect ratio: squashing changes the shape of cells, and add a scale bar so the reader knows the size.</li></ul></div>
+ <div class="pnav" data-n="5"></div>
+</section>
+
+<!-- ======================================================= 6 colour story -->
+<section class="step act" id="act-6">
+ <h2><span class="n">6</span>What story do the colours tell?</h2>
+ <p class="what">One grey image (one number per pixel), shown with different colour scales. Choose a scale for each side.</p>
+ <div class="ctlrow">
+  <div><p class="part">Image</p><div id="cm-in"></div></div>
+  <div><p class="part">Seen with</p><div id="cm-vis"></div></div>
+ </div>
+ <div class="ctlrow">
+  <div><p class="part">Left colour scale</p><div id="cm-l"></div></div>
+  <div><p class="part">Right colour scale</p><div id="cm-r"></div></div>
+ </div>
+ <div class="split" id="cm-split"></div>
+ <div class="cbars"><div><canvas class="cbar" id="cm-bl" width="256" height="1"></canvas><span><i>low</i><i>high</i></span></div><div><canvas class="cbar" id="cm-br" width="256" height="1"></canvas><span><i>low</i><i>high</i></span></div></div>
+ <p class="part">Discuss</p>
+ <ol class="qs"><li><b>Fake edges:</b> where does the rainbow show sharp borders that the grey image does not have?</li><li><b>Brighter = more?</b> In which scales does "lighter" always mean "higher value"?</li><li><b>Deuteranopia:</b> switch it on. Which scales still work?</li></ol>
+ <button type="button" class="ghost" data-reveal="ans-6">Show what to notice</button>
+ <div class="answers" id="ans-6" hidden><ul><li>Rainbow (jet) has bands of colour that jump in brightness (yellow and cyan look bright), so it draws borders where the values change smoothly.</li><li>Grey, viridis, cividis and magma get lighter step by step, so the order of the values is easy to read.</li><li>Viridis and cividis were designed to stay readable with colour blindness and in black and white; cividis especially.</li></ul></div>
+ <div class="pnav" data-n="6"></div>
+</section>
+
+<!-- ======================================================= 7 colour scale: range and centre -->
+<section class="step act" id="act-7">
+ <h2><span class="n">7</span>Colour scale: range and centre</h2>
+ <p class="what">How much warmer or colder was the sea surface in 2021 than the 1971–2000 average for the same months? One coloured square per 2° of latitude and longitude. Grey: land (no data).</p>
+ <div class="ctlrow">
+  <div><p class="part">Colour scale</p><div id="mp-cm"></div></div>
+  <div><p class="part">Quick settings</p><div id="mp-pre"></div></div>
+ </div>
+ <div class="ctlrow">
+  <div class="ctl"><label for="mp-c">Middle of the scale (white for blue–white–red): <output id="mp-c-o"></output> °C</label><input type="range" id="mp-c" min="-1" max="1.5" step="0.05" value="0"></div>
+  <div class="ctl"><label for="mp-r">Colours run from middle − <output id="mp-r-o"></output> to middle + the same</label><input type="range" id="mp-r" min="0.25" max="3" step="0.25" value="2"></div>
+ </div>
+ <div class="mapwrap"><canvas id="mp-map" width="180" height="89" role="img" aria-label="World map of sea surface temperature change"></canvas>
+  <svg class="chart" id="mp-bar" role="img" aria-label="Colour scale"></svg></div>
+ <p class="read" id="mp-read"></p>
+ <p class="src">Data: NOAA ERSST v5 (sea surface temperature), 2021 mean minus the 1971–2000 mean of the same months.</p>
+ <p class="part">Discuss</p>
+ <ol class="qs"><li><b>Move the white:</b> put the middle at +0.4 °C. Which seas now look "cold"? Did they cool down?</li><li><b>Change the range:</b> try ±0.5 °C and ±3 °C. Which one shows the pattern, which one shouts?</li><li><b>Which scale?</b> Why is a diverging scale (blue–white–red) with white at 0 a good choice for "warmer or colder than before"?</li></ol>
+ <button type="button" class="ghost" data-reveal="ans-7">Show what to notice</button>
+ <div class="answers" id="ans-7" hidden><ul><li>Moving the white point repaints warm seas as blue: the reader concludes "colder" although they are warmer than before.</li><li>A narrow range saturates everything (all dark red); a wide range makes everything pale. The range is a choice, so state it with a colour bar.</li><li>The data have a natural middle: 0 = no change. A diverging scale with white at 0 shows the sign at a glance; a sequential or rainbow scale hides where zero is.</li></ul></div>
+ <div class="pnav" data-n="7"></div>
+</section>
+
+<p class="note" style="margin-top:28px">Data: HadCRUT5 global temperature (Met Office Hadley Centre and Climatic Research Unit, UEA; version 5.0.2.0). NOAA ERSST v5. Cell images: BBBC034v1 (Thirstrup et al. 2018, Broad Bioimage Benchmark Collection). Retina photo: scikit-image example data. Airline passengers and Palmer Penguins: seaborn example data.</p>
+</div></main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const safely = (what, f) => { try { f(); } catch (e) { console.warn('Could not set up ' + what, e); } };
+const LUT = DATA.luts;
+
+/* ---------- pictures: decode once into pixel arrays ---------- */
+const IMG = {};
+function decode(src) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      res({ w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data });
+    };
+    im.onerror = rej; im.src = src;
+  });
+}
+const blank = (w, h) => { const d = new Uint8ClampedArray(w * h * 4); for (let i = 3; i < d.length; i += 4) d[i] = 255; return { w, h, d }; };
+const mapPx = (src, f) => { const o = blank(src.w, src.h), s = src.d, d = o.d;
+  for (let i = 0; i < s.length; i += 4) { const v = f(s[i], s[i + 1], s[i + 2]); d[i] = v[0]; d[i + 1] = v[1]; d[i + 2] = v[2]; } return o; };
+const grey = (src, ch) => mapPx(src, (r, g, b) => { const v = [r, g, b][ch]; return [v, v, v]; });
+const withLut = (src, lut) => mapPx(src, r => lut[r]);
+const memo = new Map();
+const cached = (key, f) => { if (!memo.has(key)) memo.set(key, f()); return memo.get(key); };
+
+/* ---------- colour-blindness simulation (Brettel, Vienot & Mollon 1997, parameters as in DaltonLens) ---------- */
+const LIN = new Float32Array(256).map((_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+const toS = v => { v = v <= 0 ? 0 : v >= 1 ? 1 : v; return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)); };
+const LMS = [0.17886, 0.43997, 0.03597, 0.03380, 0.27515, 0.03621, 0.00031, 0.00192, 0.01528];
+const RGB = [8.00533, -12.88195, 11.68065, -0.97821, 5.26945, -10.18300, -0.04017, -0.39885, 66.48079];
+const BRETTEL = {
+  protan: { el: 0, h1: [0, 2.18394, -5.65554], h2: [0, 2.16614, -5.30455], n: [0, 0.01751, -0.34516] },
+  deutan: { el: 1, h1: [0.46165, 0, 2.44885], h2: [0.45789, 0, 2.58960], n: [-0.01751, 0, 0.65480] },
+  tritan: { el: 2, h1: [-0.00213, 0.05477, 0], h2: [-0.06195, 0.16826, 0], n: [0.34516, -0.65480, 0] } };
+function simulate(src, kind) {
+  if (kind === 'normal') return src;
+  if (kind === 'grey') return mapPx(src, (r, g, b) => { const v = toS(0.2126 * LIN[r] + 0.7152 * LIN[g] + 0.0722 * LIN[b]); return [v, v, v]; });
+  const p = BRETTEL[kind];
+  return mapPx(src, (r, g, b) => {
+    const R = LIN[r], G = LIN[g], B = LIN[b];
+    const l = [LMS[0] * R + LMS[1] * G + LMS[2] * B, LMS[3] * R + LMS[4] * G + LMS[5] * B, LMS[6] * R + LMS[7] * G + LMS[8] * B];
+    const h = (l[0] * p.n[0] + l[1] * p.n[1] + l[2] * p.n[2]) >= 0 ? p.h1 : p.h2;
+    l[p.el] = h[0] * l[0] + h[1] * l[1] + h[2] * l[2];
+    return [toS(RGB[0] * l[0] + RGB[1] * l[1] + RGB[2] * l[2]), toS(RGB[3] * l[0] + RGB[4] * l[1] + RGB[5] * l[2]), toS(RGB[6] * l[0] + RGB[7] * l[1] + RGB[8] * l[2])];
+  });
+}
+
+/* ---------- split viewer: left image | right image, with a movable line ---------- */
+function Split(box, { px = false } = {}) {
+  box.innerHTML = `<div class="lbls"><span></span><span></span></div><canvas${px ? ' class="px"' : ''}></canvas>
+    <label class="slide"><span>left</span><input type="range" min="0" max="100" step="1" value="50" aria-label="Position of the dividing line"><span>right</span></label>`;
+  const [lL, lR] = box.querySelectorAll('.lbls span'), cv = box.querySelector('canvas'), sl = box.querySelector('input'), ctx = cv.getContext('2d');
+  let A = null, B = null, frac = 0.5;
+  function draw() {
+    if (!A) return;
+    if (cv.width !== A.w || cv.height !== A.h) { cv.width = A.w; cv.height = A.h; }
+    ctx.putImageData(new ImageData(A.d, A.w, A.h), 0, 0);
+    const sx = Math.round(frac * A.w);
+    if (sx < A.w) ctx.putImageData(new ImageData(B.d, B.w, B.h), 0, 0, sx, 0, A.w - sx, A.h);
+    const lw = Math.max(2, Math.round(A.w / 220));
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(sx - lw, 0, lw * 2, A.h);
+    ctx.fillStyle = '#fff'; ctx.fillRect(sx - lw / 2, 0, lw, A.h);
+  }
+  sl.addEventListener('input', () => { frac = sl.value / 100; draw(); });
+  const drag = e => { if (e.type !== 'pointerdown' && !(e.buttons & 1)) return;
+    const r = cv.getBoundingClientRect(); frac = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); sl.value = Math.round(frac * 100); draw(); };
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); drag(e); });
+  cv.addEventListener('pointermove', drag);
+  return { set(a, b, labL, labR) { A = a; B = b; lL.textContent = labL; lR.textContent = labR; draw(); } };
+}
+
+/* ---------- 1 axis range ---------- */
+function act1() {
+  const T = DATA.temp, svg = $('axchart'), lo = $('ymin'), hi = $('ymax');
+  const base = DV.mean(T.anom.filter((_, i) => T.year[i] <= 1900)), last = T.anom[T.anom.length - 1], lastY = T.year[T.year.length - 1];
+  const pre = DV.seg('axpre', [['tight', 'Tight around the data'], ['two', '−2 to +2 °C'], ['four', '−4 to +4 °C']], '', v => {
+    const r = { tight: [-0.7, 1.3], two: [-2, 2], four: [-4, 4] }[v]; lo.value = r[0]; hi.value = r[1]; draw(false); });
+  function draw(clearPre = true) {
+    let a = +lo.value, b = +hi.value;
+    if (b - a < 0.3) { if (this === hi) a = b - 0.3; else b = a + 0.3; lo.value = a; hi.value = b; a = +lo.value; b = +hi.value; }
+    if (clearPre) pre.set('');
+    $('ymin-o').textContent = DV.fmt(a, 1); $('ymax-o').textContent = DV.fmt(b, 1);
+    const f = DV.frame(svg, { w: 760, h: 380, x: [1850, 2025], y: [a, b], xlab: 'Year', ylab: 'Temperature compared with 1961–1990 (°C)', ml: 62 });
+    if (a < 0 && b > 0) DV.el('line', { x1: 0, x2: f.pw, y1: f.y(0), y2: f.y(0), style: 'stroke:var(--mut);stroke-dasharray:4 4' }, f.g);
+    DV.el('path', { d: T.year.map((y, i) => (i ? 'L' : 'M') + f.x(y).toFixed(1) + ',' + f.y(T.anom[i]).toFixed(1)).join(''), style: 'fill:none;stroke:var(--s1);stroke-width:2' }, f.g);
+    const rise = last - base, frac = rise / (b - a) * 100, cut = T.anom.filter(v => v > b || v < a).length;
+    $('axread').innerHTML = `From the 1850–1900 average to ${lastY}, the temperature rose by <b>${DV.fmt(rise, 2)} °C</b>. ` +
+      `With this axis, that rise fills <b>${Math.round(frac)} %</b> of the plot height.` +
+      (cut ? ` <b style="color:var(--car)">${cut} of the ${T.year.length} years fall outside the axis and are not shown.</b>` : '');
+  }
+  lo.addEventListener('input', function () { draw.call(this); });
+  hi.addEventListener('input', function () { draw.call(this); });
+  draw();
+}
+
+/* ---------- 2 colour blindness ---------- */
+function act2() {
+  const sp = Split($('cb-split'));
+  const names = { protan: 'Protanopia (no red cones)', deutan: 'Deuteranopia (no green cones)', tritan: 'Tritanopia (no blue cones)', grey: 'Black-and-white print' };
+  let inp = 'lines', kind = 'deutan';
+  const draw = () => { const a = IMG[inp]; sp.set(a, cached('cb|' + inp + '|' + kind, () => simulate(a, kind)), 'Normal vision', names[kind]);
+    $('cb-split').classList.toggle('wide', ['lines', 'scatter', 'scatter_rg'].includes(inp)); };
+  DV.seg('cb-in', [['lines', 'Line plot, 12 colours'], ['scatter', 'Penguins, default colours'], ['scatter_rg', 'Penguins, red and green'], ['cells', 'Cells, 3 stains'], ['retina', 'Retina photo']], inp, v => { inp = v; draw(); });
+  DV.seg('cb-type', [['protan', 'Protanopia'], ['deutan', 'Deuteranopia'], ['tritan', 'Tritanopia'], ['grey', 'Black and white']], kind, v => { kind = v; draw(); });
+  draw();
+}
+
+/* ---------- 3 contrast and grey ---------- */
+function act3() {
+  const sp = Split($('ct-split')), H = $('ct-hist');
+  let inp = 'retina', col = 'grey', mode = 'stretch';
+  const IN = { retina: 'retina', cells: 'cells_raw' };
+  // only pixels inside the eye count (judged on the photo as recorded)
+  const inEye = i => { const o = IMG[IN[inp]].d; return inp !== 'retina' || Math.max(o[i], o[i + 1], o[i + 2]) >= 12; };
+  function values(img, chans) {
+    const h = new Float64Array(256); let n = 0;
+    for (let i = 0; i < img.d.length; i += 4) if (inEye(i)) for (const c of chans) { h[img.d[i + c]]++; n++; }
+    return { h, n };
+  }
+  function pct(h, n, p) {               // smallest value v with at least p of the pixels at or below v
+    if (p <= 0) { for (let v = 0; v < 256; v++) if (h[v]) return v; return 0; }
+    if (p >= 1) { for (let v = 255; v >= 0; v--) if (h[v]) return v; return 255; }
+    let s = 0; for (let v = 0; v < 256; v++) { s += h[v]; if (s >= p * n) return v; } return 255; }
+  function draw() {
+    const src = IMG[IN[inp]], clip = +$('ct-clip').value, lvl = +$('ct-local').value;
+    $('ct-clip-o').textContent = clip; $('ct-local-o').textContent = ['low', 'medium', 'high'][lvl];
+    $('ct-clipbox').hidden = mode !== 'stretch'; $('ct-localbox').hidden = mode !== 'local';
+    const useCol = col === 'colour' && mode !== 'local';
+    const before = useCol ? src : cached('g|' + inp, () => grey(src, 1));
+    let out = before, label = useCol ? 'Colour' : 'Grey (green channel)';
+    if (mode === 'stretch') {
+      const { h, n } = values(before, useCol ? [0, 1, 2] : [0]);
+      const a = pct(h, n, clip / 100), b = pct(h, n, 1 - clip / 100);
+      const s = 255 / Math.max(1, b - a);
+      out = mapPx(before, (r, g, bl) => [(r - a) * s, (g - a) * s, (bl - a) * s]);
+      if (inp === 'retina') for (let i = 0; i < out.d.length; i += 4) if (!inEye(i)) out.d[i] = out.d[i + 1] = out.d[i + 2] = 0;
+      label += `, stretched (${clip} % clipped)`;
+    } else if (mode === 'local') {
+      out = IMG[`clahe_${IN[inp]}_${lvl}`];
+      if (inp === 'retina') { out = mapPx(out, r => [r, r, r]); for (let i = 0; i < out.d.length; i += 4) if (!inEye(i)) out.d[i] = out.d[i + 1] = out.d[i + 2] = 0; }
+      label = 'Grey, local contrast' + (col === 'colour' ? ' (works on one channel only)' : '');
+    } else label += ', as recorded';
+    sp.set(src, out, 'As recorded', label);
+    // histogram of the right side, with the unprocessed values as an outline
+    const chans = useCol ? [0, 1, 2] : [0];
+    const ho = values(out, chans), hb = values(before, chans), B = 64, bin = h => { const o = new Float64Array(B); h.forEach((v, i) => o[i >> 2] += v); return o; };
+    const o = Array.from(bin(ho.h), v => v / ho.n * 100), r = Array.from(bin(hb.h), v => v / hb.n * 100), top = Math.max(...o, ...r) * 1.08;
+    const f = DV.frame(H, { w: 420, h: 280, x: [0, 256], y: [0, top], xlab: 'Pixel value (0 = black, 255 = white)', ylab: '% of pixels', ml: 52, xn: 4, yn: 4 });
+    o.forEach((v, i) => DV.el('rect', { x: f.x(i * 4), y: f.y(v), width: Math.max(0.5, f.x(4) - f.x(0) - 0.5), height: f.ph - f.y(v),
+      style: `fill:${(i === 0 || i === B - 1) && v > 0.5 ? 'var(--car)' : 'var(--s1)'};opacity:.8` }, f.g));
+    DV.el('path', { d: r.map((v, i) => (i ? 'L' : 'M') + f.x(i * 4 + 2).toFixed(1) + ',' + f.y(v).toFixed(1)).join(''), style: 'fill:none;stroke:var(--mut);stroke-width:1.5' }, f.g);
+    const lost = (ho.h[0] + ho.h[255] - hb.h[0] - hb.h[255]) / ho.n * 100;
+    $('ct-read').innerHTML = `Grey line: the values before. Bars: your version.` +
+      (mode === 'stretch' ? ` <b>${DV.fmt(Math.max(0, lost), 1)} %</b> of the values ${inp === 'retina' ? 'inside the eye ' : ''}are now pure black or pure white: their real values are lost.` : '') +
+      (mode === 'local' ? ' Each region was stretched differently: the same brightness can mean different values in different places.' : '');
+  }
+  DV.seg('ct-in', [['retina', 'Retina photo'], ['cells', 'Cells, raw']], inp, v => { inp = v; draw(); });
+  DV.seg('ct-col', [['grey', 'Grey (green channel)'], ['colour', 'Colour']], col, v => { col = v; draw(); });
+  DV.seg('ct-mode', [['none', 'As recorded'], ['stretch', 'Stretched'], ['local', 'Local contrast']], mode, v => { mode = v; draw(); });
+  $('ct-clip').addEventListener('input', draw); $('ct-local').addEventListener('input', draw);
+  draw();
+}
+
+/* ---------- 4 colour channels ---------- */
+function act4() {
+  const sp = Split($('ch-split'));
+  const NAMES = { cells: ['Red: membrane', 'Green: GFP', 'Blue: DNA'], retina: ['Red', 'Green', 'Blue'] };
+  const IN = { cells: 'cells_raw', retina: 'retina' };
+  let inp = 'cells', ch = 2, show = 'grey', ct = 'raw';
+  let chSeg;
+  function draw() {
+    const src = IMG[IN[inp]];
+    let out = cached(`ch|${inp}|${ch}`, () => grey(src, ch));
+    if (ct === 'stretch') out = cached(`chs|${inp}|${ch}`, () => { let a = 255, b = 0; for (let i = 0; i < out.d.length; i += 4) { a = Math.min(a, out.d[i]); b = Math.max(b, out.d[i]); }
+      const s = 255 / Math.max(1, b - a); return mapPx(out, r => { const v = (r - a) * s; return [v, v, v]; }); });
+    if (show === 'colour') out = mapPx(out, r => [ch === 0 ? r : 0, ch === 1 ? r : 0, ch === 2 ? r : 0]);
+    sp.set(src, out, 'All channels, as recorded', `${NAMES[inp][ch]}${show === 'grey' ? ', in grey' : ''}${ct === 'stretch' ? ', stretched' : ''}`);
+  }
+  DV.seg('ch-in', [['cells', 'Cells (3 stains)'], ['retina', 'Retina photo']], inp, v => { inp = v;
+    Object.values(chSeg.btns).forEach((b, i) => b.textContent = NAMES[inp][i]); draw(); });
+  chSeg = DV.seg('ch-c', NAMES.cells.map((n, i) => [i, n]), ch, v => { ch = +v; draw(); });
+  DV.seg('ch-show', [['grey', 'Grey'], ['colour', 'Its own colour']], show, v => { show = v; draw(); });
+  DV.seg('ch-ct', [['raw', 'As recorded'], ['stretch', 'Stretched (this channel on its own)']], ct, v => { ct = v; draw(); });
+  draw();
+}
+
+/* ---------- 5 size, pixels and scaling ---------- */
+function shrink(src, f) {                       // average every f x f block into one pixel
+  const w = src.w / f | 0, h = src.h / f | 0, o = blank(w, h), n = f * f;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let r = 0, g = 0, b = 0;
+    for (let j = 0; j < f; j++) for (let i = 0; i < f; i++) { const k = ((y * f + j) * src.w + x * f + i) * 4; r += src.d[k]; g += src.d[k + 1]; b += src.d[k + 2]; }
+    const k = (y * w + x) * 4; o.d[k] = r / n; o.d[k + 1] = g / n; o.d[k + 2] = b / n; }
+  return o;
+}
+const cubic = t => { t = Math.abs(t); return t <= 1 ? 1.5 * t ** 3 - 2.5 * t ** 2 + 1 : t < 2 ? -0.5 * t ** 3 + 2.5 * t ** 2 - 4 * t + 2 : 0; };
+function enlarge(src, W, H, kind, sxScale = 1) {   // resample src to W x H (pixel centres aligned)
+  const o = blank(W, H), fx = src.w / W / sxScale, fy = src.h / H, x0 = (src.w - src.w / sxScale) / 2;
+  const px = (x, y, c) => src.d[((Math.min(src.h - 1, Math.max(0, y))) * src.w + Math.min(src.w - 1, Math.max(0, x))) * 4 + c];
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
+    const u = x0 + (X + 0.5) * fx - 0.5, v = (Y + 0.5) * fy - 0.5, k = (Y * W + X) * 4;
+    for (let c = 0; c < 3; c++) {
+      if (kind === 'near') o.d[k + c] = px(Math.round(u), Math.round(v), c);
+      else if (kind === 'linear') { const x = Math.floor(u), y = Math.floor(v), a = u - x, b = v - y;
+        o.d[k + c] = (1 - a) * (1 - b) * px(x, y, c) + a * (1 - b) * px(x + 1, y, c) + (1 - a) * b * px(x, y + 1, c) + a * b * px(x + 1, y + 1, c); }
+      else { const x = Math.floor(u), y = Math.floor(v); let s = 0;
+        for (let j = -1; j <= 2; j++) { const wy = cubic(v - (y + j)); for (let i = -1; i <= 2; i++) s += wy * cubic(u - (x + i)) * px(x + i, y + j, c); }
+        o.d[k + c] = s; }
+    } }
+  return o;
+}
+function act5() {
+  const sp = Split($('sc-split'), { px: true }), tiny = $('sc-tiny'), F = [4, 8, 16];
+  const IN = { cells: 'cells_crop', retina: 'retina_crop' };
+  const KN = { near: 'nearest neighbour (big pixels)', linear: 'bilinear', cubic: 'bicubic' };
+  let inp = 'cells', left = 'orig', right = 'cubic';
+  function draw() {
+    const src = IMG[IN[inp]], f = F[+$('sc-f').value], small = cached(`s|${inp}|${f}`, () => shrink(src, f));
+    $('sc-f-o').textContent = f + '×';
+    const big = k => cached(`e|${inp}|${f}|${k}`, () => enlarge(small, src.w, src.h, k));
+    const L = left === 'orig' ? src : left === 'near' ? big('near') : cached('sq|' + inp, () => enlarge(src, src.w, src.h, 'linear', 1.5));
+    const LL = { orig: `Original (${src.w} × ${src.h})`, near: `Shrunk ${f}×, then stretched (big pixels)`, squash: 'Original, stretched sideways 1.5×' }[left];
+    sp.set(L, big(right), LL, `Shrunk ${f}×, enlarged: ${KN[right]}`);
+    tiny.width = small.w; tiny.height = small.h; tiny.getContext('2d').putImageData(new ImageData(small.d, small.w, small.h), 0, 0);
+    tiny.style.width = small.w + 'px';
+    const n = small.w * small.h, N = src.w * src.h;
+    $('sc-read').innerHTML = `The small image has ${small.w} × ${small.h} = <b>${n.toLocaleString('en')}</b> pixels; the original has ${N.toLocaleString('en')}. ` +
+      `Enlarging it back means <b>${(N - n).toLocaleString('en')}</b> pixels (${Math.round((N - n) / N * 100)} %) are guessed by the interpolation.`;
+  }
+  DV.seg('sc-in', [['cells', 'Cells'], ['retina', 'Retina']], inp, v => { inp = v; draw(); });
+  DV.seg('sc-left', [['orig', 'Original'], ['near', 'Shrunk, then stretched'], ['squash', 'Original, aspect ratio changed']], left, v => { left = v; draw(); });
+  DV.seg('sc-right', [['near', 'Nearest neighbour'], ['linear', 'Bilinear'], ['cubic', 'Bicubic']], right, v => { right = v; draw(); });
+  $('sc-f').addEventListener('input', draw);
+  draw();
+}
+
+/* ---------- 6 what story do the colours tell? ---------- */
+function act6() {
+  const sp = Split($('cm-split'));
+  const CM = [['gray', 'Grey'], ['jet', 'Rainbow (jet)'], ['viridis', 'Viridis'], ['cividis', 'Cividis'], ['magma', 'Magma'], ['hot', 'Hot']];
+  const NM = Object.fromEntries(CM), VIS = { normal: 'normal vision', deutan: 'deuteranopia', grey: 'black-and-white print' };
+  let inp = 'gfp', L = 'gray', R = 'jet', vis = 'normal';
+  const bar = (id, cm) => { const c = $(id), x = c.getContext('2d'), im = x.createImageData(256, 1);
+    const strip = simulate({ w: 256, h: 1, d: new Uint8ClampedArray(LUT[cm].flatMap(v => [...v, 255])) }, vis);
+    im.data.set(strip.d); x.putImageData(im, 0, 0); };
+  function draw() {
+    const src = IMG[inp], img = cm => cached(`cm|${inp}|${cm}|${vis}`, () => simulate(withLut(src, LUT[cm]), vis));
+    const tail = vis === 'normal' ? '' : ` (${VIS[vis]})`;
+    sp.set(img(L), img(R), NM[L] + tail, NM[R] + tail);
+    bar('cm-bl', L); bar('cm-br', R);
+  }
+  DV.seg('cm-in', [['gfp', 'Cells: GFP channel'], ['retina_green', 'Retina: green channel']], inp, v => { inp = v; draw(); });
+  DV.seg('cm-vis', [['normal', 'Normal vision'], ['deutan', 'Deuteranopia'], ['grey', 'Black and white']], vis, v => { vis = v; draw(); });
+  DV.seg('cm-l', CM, L, v => { L = v; draw(); });
+  DV.seg('cm-r', CM, R, v => { R = v; draw(); });
+  draw();
+}
+
+/* ---------- 7 colour scale: range and centre ---------- */
+function act7() {
+  const S = DATA.sst, nr = S.lat.length, nc = S.lon.length, cv = $('mp-map'), ctx = cv.getContext('2d');
+  const w = S.lat.map(l => Math.cos(l * Math.PI / 180));
+  let W = 0, cold = 0, mean = 0;
+  S.v.forEach((row, i) => row.forEach(v => { if (v !== null) { W += w[i]; mean += w[i] * v; if (v < 0) cold += w[i]; } }));
+  mean /= W; const coldPct = cold / W * 100;
+  let cm = 'RdBu_r';
+  const pre = DV.seg('mp-pre', [['zero', 'White at 0 °C (no change)'], ['mean', `White at the ocean mean (+${DV.fmt(mean, 2)} °C)`]], '', v => {
+    $('mp-c').value = v === 'zero' ? 0 : Math.round(mean * 20) / 20; draw(false); });
+  DV.seg('mp-cm', [['RdBu_r', 'Blue–white–red (diverging)'], ['viridis', 'Viridis (sequential)'], ['jet', 'Rainbow (jet)']], cm, v => { cm = v; draw(false); });
+  function draw(clearPre = true) {
+    if (clearPre) pre.set('');
+    const c = +$('mp-c').value, r = +$('mp-r').value, lo = c - r, hi = c + r, lut = LUT[cm];
+    $('mp-c-o').textContent = (c > 0 ? '+' : '') + DV.fmt(c, 2); $('mp-r-o').textContent = DV.fmt(r, 2);
+    const im = ctx.createImageData(nc, nr); let blue = 0;
+    S.v.forEach((row, i) => row.forEach((v, j) => { const k = (i * nc + j) * 4;
+      if (v === null) { im.data[k] = 150; im.data[k + 1] = 154; im.data[k + 2] = 160; }
+      else { const t = Math.max(0, Math.min(255, Math.round((v - lo) / (hi - lo) * 255))), col = lut[t];
+        im.data[k] = col[0]; im.data[k + 1] = col[1]; im.data[k + 2] = col[2]; if (v < c) blue += w[i]; }
+      im.data[k + 3] = 255; }));
+    ctx.putImageData(im, 0, 0);
+    // colour bar
+    const svg = $('mp-bar'), BW = 900, BH = 62, m = 40; svg.setAttribute('viewBox', `0 0 ${BW} ${BH}`); svg.innerHTML = '';
+    const X = v => m + (v - lo) / (hi - lo) * (BW - 2 * m);
+    lut.forEach((col, i) => { if (i % 2) return; DV.el('rect', { x: m + i / 256 * (BW - 2 * m), y: 4, width: (BW - 2 * m) / 128 + 0.6, height: 16, fill: `rgb(${col})` }, svg); });
+    for (const t of DV.range(lo, hi, 5)) { DV.el('line', { x1: X(t), x2: X(t), y1: 20, y2: 25, class: 'tick' }, svg); DV.txt(svg, X(t), 38, (t > 0 ? '+' : '') + DV.fmt(t, 2) + ' °C', 'middle', 'mut'); }
+    if (lo <= 0 && hi >= 0) { DV.el('line', { x1: X(0), x2: X(0), y1: 0, y2: 24, style: 'stroke:var(--ink);stroke-width:2' }, svg); DV.txt(svg, X(0), 56, '0 = no change', 'middle', 'lab'); }
+    const div = cm === 'RdBu_r';
+    $('mp-read').innerHTML = (div ? `Painted blue (below the white): <b>${Math.round(blue / W * 100)} %</b> of the ocean. ` : `Painted in the lower half of the scale: <b>${Math.round(blue / W * 100)} %</b> of the ocean. `) +
+      `Truly colder than in 1971–2000: <b>${Math.round(coldPct)} %</b>.` + (lo > -0.01 || hi < 0.01 ? ' <b style="color:var(--car)">0 °C is not on the scale any more.</b>' : '');
+  }
+  $('mp-c').addEventListener('input', () => draw()); $('mp-r').addEventListener('input', () => draw());
+  draw();
+}
+
+/* ---------- one activity at a time: Start / Previous / Next ---------- */
+safely('stepper', () => {
+  const secs = [...document.querySelectorAll('section.act')];
+  const names = secs.map(s => s.querySelector('h2').textContent.replace(/^\d+/, '').trim());
+  const toc = [...document.querySelectorAll('.toc a')];
+  document.body.classList.add('stepper');
+  const show = (n, scroll = true) => {
+    n = Math.max(1, Math.min(secs.length, n));
+    secs.forEach((s, i) => s.classList.toggle('cur', i === n - 1));
+    toc.forEach((a, i) => a.classList.toggle('cur', i === n - 1));
+    $('startbox').hidden = true; $('jumpnote').hidden = false; $('tocnav').hidden = false;
+    history.replaceState(null, '', '#act-' + n);
+    if (scroll) secs[n - 1].scrollIntoView({ block: 'start' });
+  };
+  document.querySelectorAll('.pnav').forEach(nav => {
+    const n = +nav.dataset.n, last = n === secs.length;
+    nav.innerHTML = `<button type="button" class="prev"${n === 1 ? ' disabled' : ''}>← Previous</button>` +
+      `<span class="pos">Activity ${n} of ${secs.length}</span>` +
+      `<button type="button" class="next"${last ? ' disabled' : ''}>${last ? '' : 'Next: ' + esc(names[n]) + ' →'}</button>`;
+    nav.querySelector('.prev').onclick = () => show(n - 1);
+    nav.querySelector('.next').onclick = () => show(n + 1);
+  });
+  $('startBtn').onclick = () => show(1);
+  toc.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); show(i + 1); }));
+  const m = location.hash.match(/^#act-(\d)$/);
+  if (m) show(+m[1], false);
+});
+
+safely('axis range', act1);
+safely('colour map', act7);
+Promise.all(Object.entries(DATA.img).map(([k, src]) => decode(src).then(v => { IMG[k] = v; })))
+  .then(() => { $('loading').hidden = true; [act2, act3, act4, act5, act6].forEach((f, i) => safely('activity ' + (i + 2), f)); })
+  .catch(e => { console.warn(e); $('loading').textContent = 'Some pictures could not be loaded. Try reloading the page.'; });
+</script>
