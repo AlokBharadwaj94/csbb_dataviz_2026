@@ -1,0 +1,585 @@
+<!--title: One dataset, eight plots-->
+<style>
+.toc{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 18px;font-size:16px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}.toc b{display:inline-block;min-width:1.4em}
+.pystatus{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding:10px 14px;border-radius:8px;background:var(--soft);font-size:15px;max-width:78ch}
+.pystatus>span:last-child{flex:1}
+.pystatus .dot{width:11px;height:11px;border-radius:50%;background:var(--s4);flex:none}
+.pystatus[data-state=ready] .dot{background:var(--ok)}.pystatus[data-state=failed] .dot{background:var(--car)}
+.howto{margin:12px 0 0;padding-left:22px;max-width:80ch}.howto li{margin-bottom:4px}
+section.plot{scroll-margin-top:12px}
+body.stepper section.plot{display:none}
+body.stepper section.plot.cur{display:block}
+.startbox{margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.startbox button,.pnav button{font:600 17px Literata,Georgia,serif;padding:10px 22px;border-radius:8px;border:1.5px solid var(--acc);cursor:pointer}
+.startbox button,.pnav button.next{background:var(--acc);color:var(--bg)}
+.pnav button.prev{background:transparent;color:var(--acc)}
+.pnav button:disabled{visibility:hidden}
+.pnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 4px;padding-top:14px;border-top:1px solid var(--line)}
+.pnav .pos{color:var(--mut);font-size:15px}
+.toc a.cur{font-weight:700;text-decoration:underline}
+.jumpnote{font-size:14px;color:var(--mut);margin:14px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.two.wideleft{grid-template-columns:minmax(0,1fr);gap:0}
+@media (max-width:900px){.two,.two.wideleft{grid-template-columns:1fr}}
+.part{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:14px 0 6px;font-weight:600}
+.what{max-width:80ch}
+.dtable{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:8px;-webkit-overflow-scrolling:touch}
+.dtable table{border-collapse:collapse;font-size:14px;width:100%}
+.dtable th,.dtable td{padding:4px 10px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+.dtable th.txt,.dtable td.txt{text-align:left}
+.dtable td.idx,.dtable th.idx{color:var(--mut);text-align:right}
+.dtable thead th{position:sticky;top:0;background:var(--bg);z-index:1;vertical-align:bottom;box-shadow:0 1px 0 var(--line)}
+.dtable th button{all:unset;cursor:pointer;font:600 14px Literata,Georgia,serif;color:var(--acc);white-space:normal;display:inline-block;max-width:13ch;line-height:1.25}
+.dtable th button:focus-visible{outline:3px solid var(--car);outline-offset:2px}
+.dtable th button .ar{color:var(--mut);font-weight:400;margin-left:3px}
+.rowcount{font-size:14px;color:var(--mut);margin:4px 0 0}
+pre.code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border-radius:8px;padding:12px 14px;margin:0;overflow:auto;white-space:pre;tab-size:4}
+pre.code .cm,.hl .cm{color:var(--ok);font-style:italic}
+pre.code .st,.hl .st{color:light-dark(#a3420f,#f0a070)}
+pre.code .fn,.hl .fn{color:var(--acc);font-weight:700}
+pre.code .kw,.hl .kw{color:var(--s5);font-weight:700}
+.edwrap{position:relative}
+.edwrap .hl,.edwrap textarea{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:6px;white-space:pre;tab-size:4;letter-spacing:0;margin:0}
+.edwrap .hl{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--bg);color:var(--ink);border-color:transparent}
+.edwrap textarea{position:relative;display:block;background:transparent!important;color:transparent!important;caret-color:var(--ink);-webkit-text-fill-color:transparent}
+.edwrap textarea::selection{background:light-dark(#b9d4f5,#2d4f78)}
+.qs{margin:0 0 10px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.qs li{background:var(--soft);border-radius:8px;padding:10px 14px}.qs li b{color:var(--acc);display:block}
+@media (max-width:900px){.qs{grid-template-columns:1fr}}
+.answers{background:var(--soft);border:1.5px solid var(--ok);border-radius:8px;padding:12px 16px 4px;margin:10px 0}
+.answers ul{margin:0 0 8px;padding-left:20px}.answers li{margin-bottom:6px}
+.console{border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;margin:18px 0 6px}
+.console h3{margin:0 0 4px}
+.console textarea{width:100%;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;resize:vertical;white-space:pre;overflow:auto}
+.console .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.console .pystat{font-size:14px;color:var(--mut)}
+.pyout:empty{display:none}
+.pyout{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.pyout pre{font:13.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0 0 10px;overflow:auto;white-space:pre;max-height:420px}
+.pyout .err{color:var(--car);background:light-dark(#fdeced,#2a1517);border-radius:6px;padding:10px 12px;margin:0 0 10px;white-space:pre-wrap}
+.pyout img{display:block;max-width:100%;height:auto;background:#fff;border-radius:6px;margin:0 0 10px}
+.toplink{font-size:14px;margin:8px 0 0}
+.heatlegend{font-size:14px;color:var(--mut)}
+.tapinfo{margin:2px 0 4px;min-height:1.5em}
+.corrtab{overflow:auto}.corrtab table{font-size:14px}
+.corrtab td,.corrtab th{white-space:nowrap}
+
+.stage{display:flex;align-items:baseline;gap:10px;margin:22px 0 6px;font-size:15px;color:var(--mut)}
+.stage b{display:inline-block;background:var(--acc);color:var(--bg);border-radius:12px;padding:1px 10px;font-size:13px;letter-spacing:.02em}
+.watch{background:var(--soft);border-radius:8px;padding:10px 14px;max-width:78ch}
+.plotimgs img{max-width:100%;height:auto;display:block;margin:0 0 10px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.together{border-left:4px solid var(--acc);padding:8px 14px;background:var(--soft);border-radius:0 8px 8px 0;max-width:78ch}
+.answers h4{margin:10px 0 2px;font-size:15px}
+.tryimg img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+</style>
+<header class="band"><div class="wrap">
+ <p class="kicker">Activity sheet · block 3 · no code needed (Python optional) · real data: Palmer Penguins</p>
+ <h1>One dataset, eight plots</h1>
+ <p class="lede">The same penguins, plotted eight ways. For each plot: watch how it is built (on the slides), look at the data and the plot yourself, discuss what the plot shows and what it leaves out, then change one setting and see what happens. Press <b>Start</b> when your teacher asks, and <b>Next</b> when the slides move on.</p>
+ <div class="goal"><b>Your goal:</b> for each plot, say which columns it uses, what one mark stands for, and what the plot leaves out.</div>
+ <div class="pystatus" id="pystatus" data-state="loading" role="status" aria-live="polite"><span class="dot"></span><span id="pystatusText">Python: loading (about 30 MB, first time only)…</span></div>
+ <p class="note" style="margin-top:8px">Tip: open this page at the start of class, so Python has time to load. The tables, plots, questions and results work without Python.</p>
+ <div class="startbox" id="startbox"><button type="button" id="startBtn">Start: plot 1 of 8</button></div>
+ <p class="jumpnote" id="jumpnote" hidden>Fell behind? Jump to the plot on the slide:</p>
+ <nav aria-label="Plots" id="tocnav" hidden><ol class="toc">
+  <li><a href="#plot-1"><b>1</b> Bar chart</a></li>
+  <li><a href="#plot-2"><b>2</b> Scatter plot</a></li>
+  <li><a href="#plot-3"><b>3</b> Line plot</a></li>
+  <li><a href="#plot-4"><b>4</b> Box plot</a></li>
+  <li><a href="#plot-5"><b>5</b> Histogram</a></li>
+  <li><a href="#plot-6"><b>6</b> Density plot (KDE)</a></li>
+  <li><a href="#plot-7"><b>7</b> Violin plot</a></li>
+  <li><a href="#plot-8"><b>8</b> Hybrid plots</a></li>
+ </ol></nav>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+
+<!-- ======================================================= 1 Bar chart -->
+<section class="step plot" id="plot-1">
+ <h2><span class="n">1</span>Bar chart</h2>
+ <p class="what">344 penguins from three islands near Palmer Station, Antarctica: one row per penguin. A bar chart only needs one column with categories: here <b>species</b>.</p>
+ <p class="stage"><b>1 · Watch</b> how the plot is built: the video on the slide.</p>
+ <p class="stage"><b>2 · Look</b> at the data and the plot yourself.</p>
+ <div class="two">
+  <div><p class="part">The data</p><div class="dtable" id="t1"></div><p class="rowcount" id="rc1"></p></div>
+  <div><p class="part">The plot</p><div class="plotimgs" id="img1"></div></div>
+ </div>
+ <p class="stage"><b>3 · Discuss</b> what the plot shows, and what it leaves out.</p>
+ <div><p class="together"><b>We do this one together.</b> Your teacher talks through the questions; the answers are open below.</p>
+   <ol class="qs"><li><b>What does the plot show?</b> Which column does it use, and what does one bar stand for?</li><li><b>What does it leave out?</b> Look at what else is in the table, and what else we measured about each penguin.</li><li><b>Read the bars:</b> how many times more Adelie than Chinstrap penguins are there? Check it by sorting the table.</li></ol>
+   <div class="answers" id="ans-1"><h4>Shows</h4><ul><li>How many rows (penguins) there are of each species: 152 Adelie, 68 Chinstrap, 124 Gentoo.</li><li>One bar per category. The length of the bar is the count.</li></ul><h4>Leaves out</h4><ul><li>Everything else about each penguin: every measurement, the island, the sex.</li><li>The individual rows: you only see totals.</li></ul><h4>Good practice</h4><ul><li>Start the y-axis at 0: the length of the bar is the message.</li><li>Say what is counted ("number of penguins") and state N.</li><li>Choose a sensible order for the bars.</li></ul></div></div>
+ <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
+ <div class="two wideleft">
+  <div><p class="part">The code</p><pre class="code" id="code-1"></pre>
+   <p class="part" style="margin-top:14px">Try this</p><p class="note">Start the y-axis at 60. How many times more Adelie than Chinstrap does it look like now?</p><pre class="code" id="try-1"></pre>
+   <button type="button" class="ghost" data-reveal="tryres-1" data-hide="Hide the result">Show the result</button></div>
+  <div><div class="tryimg" id="tryres-1" hidden><p class="part">With the setting changed</p><div id="tryimg-1"></div></div></div>
+ </div>
+ <div class="console" data-n="1"></div>
+ <div class="pnav" data-n="1"></div>
+</section>
+
+<!-- ======================================================= 2 Scatter plot -->
+<section class="step plot" id="plot-2">
+ <h2><span class="n">2</span>Scatter plot</h2>
+ <p class="what">342 penguins with both measurements: one row per penguin. Two number columns, <b>flipper_length_mm</b> and <b>body_mass_g</b>, plus <b>species</b> for colour.</p>
+ <p class="stage"><b>1 · Watch</b> how the plot is built: the video on the slide.</p>
+ <p class="stage"><b>2 · Look</b> at the data and the plot yourself.</p>
+ <div class="two">
+  <div><p class="part">The data</p><div class="dtable" id="t2"></div><p class="rowcount" id="rc2"></p></div>
+  <div><p class="part">The plot</p><div class="plotimgs" id="img2"></div></div>
+ </div>
+ <p class="stage"><b>3 · Discuss</b> what the plot shows, and what it leaves out.</p>
+ <div><p class="note"><b>Discuss with your neighbour first.</b> Open the answers when your teacher says so.</p>
+   <ol class="qs"><li><b>What does the plot show?</b> Pick one row and find its point. Which column sets x, which sets y, which sets the colour?</li><li><b>What does it leave out?</b> Can you tell which point is which penguin? What happens where many points land on the same spot?</li><li><b>Read the plot:</b> sort by body mass. Where is the heaviest penguin, and which species is it?</li></ol>
+   <button type="button" class="ghost" data-reveal="ans-2" data-hide="Hide the answers">Show the answers</button>
+   <div class="answers" id="ans-2" hidden><h4>Shows</h4><ul><li>Every penguin as one point: nothing is averaged.</li><li>The relationship: penguins with longer flippers are heavier. Gentoo form their own cluster, longer and heavier.</li></ul><h4>Leaves out</h4><ul><li>Which point is which penguin, and all other columns (island, sex, bill).</li><li>How many points pile up on the same spot.</li></ul><h4>Good practice</h4><ul><li>Units in the axis titles, and a legend for the colours.</li><li>Choose marker size and transparency so overlapping points stay visible.</li><li>State N (here 342: two penguins have no measurements).</li></ul></div></div>
+ <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
+ <div class="two wideleft">
+  <div><p class="part">The code</p><pre class="code" id="code-2"></pre>
+   <p class="part" style="margin-top:14px">Try this</p><p class="note">Make the markers much bigger (s=250). What happens to the points that overlap?</p><pre class="code" id="try-2"></pre>
+   <button type="button" class="ghost" data-reveal="tryres-2" data-hide="Hide the result">Show the result</button></div>
+  <div><div class="tryimg" id="tryres-2" hidden><p class="part">With the setting changed</p><div id="tryimg-2"></div></div></div>
+ </div>
+ <div class="console" data-n="2"></div>
+ <div class="pnav" data-n="2"></div>
+</section>
+
+<!-- ======================================================= 3 Line plot -->
+<section class="step plot" id="plot-3">
+ <h2><span class="n">3</span>Line plot</h2>
+ <p class="what">In November 2008, researchers noted the day each nest was first found with an egg. One row per day and species: <b>nests</b> is the number of nests found so far.</p>
+ <p class="stage"><b>1 · Watch</b> how the plot is built: the video on the slide.</p>
+ <p class="stage"><b>2 · Look</b> at the data and the plot yourself.</p>
+ <div class="two">
+  <div><p class="part">The data</p><div class="dtable" id="t3"></div><p class="rowcount" id="rc3"></p></div>
+  <div><p class="part">The plot</p><div class="plotimgs" id="img3"></div></div>
+ </div>
+ <p class="stage"><b>3 · Discuss</b> what the plot shows, and what it leaves out.</p>
+ <div><p class="note"><b>Discuss with your neighbour first.</b> Open the answers when your teacher says so.</p>
+   <ol class="qs"><li><b>What does the plot show?</b> What does one dot stand for, and why are the dots joined in this order?</li><li><b>What does it leave out?</b> What happened on the days between two dots?</li><li><b>Read the plot:</b> for which species were nests found first, and for which last?</li></ol>
+   <button type="button" class="ghost" data-reveal="ans-3" data-hide="Hide the answers">Show the answers</button>
+   <div class="answers" id="ans-3" hidden><h4>Shows</h4><ul><li>The running total of nests per species, in time order. Each dot is one day with a count.</li><li>Adelie and Gentoo nests were both first found on 2 November, and Gentoo nests were found fastest; Chinstrap nests only from 14 November.</li></ul><h4>Leaves out</h4><ul><li>Everything between visits: a straight line suggests values nobody measured.</li><li>The single nests, and the days nobody visited.</li></ul><h4>Good practice</h4><ul><li>Keep the markers: they show where the real measurements are.</li><li>One colour per line, with a legend.</li><li>For counts that only change at a visit, steps are more honest than straight lines.</li></ul></div></div>
+ <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
+ <div class="two wideleft">
+  <div><p class="part">The code</p><pre class="code" id="code-3"></pre>
+   <p class="part" style="margin-top:14px">Try this</p><p class="note">Remove the markers and draw steps instead of straight lines. Which version shows when the counts were made?</p><pre class="code" id="try-3"></pre>
+   <button type="button" class="ghost" data-reveal="tryres-3" data-hide="Hide the result">Show the result</button></div>
+  <div><div class="tryimg" id="tryres-3" hidden><p class="part">With the setting changed</p><div id="tryimg-3"></div></div></div>
+ </div>
+ <div class="console" data-n="3"></div>
+ <div class="pnav" data-n="3"></div>
+</section>
+
+<!-- ======================================================= 4 Box plot -->
+<section class="step plot" id="plot-4">
+ <h2><span class="n">4</span>Box plot</h2>
+ <p class="what">342 penguins: one row per penguin. One category column (<b>species</b>) and one number column (<b>flipper_length_mm</b>).</p>
+ <p class="stage"><b>1 · Watch</b> how the plot is built: the video on the slide.</p>
+ <p class="stage"><b>2 · Look</b> at the data and the plot yourself.</p>
+ <div class="two">
+  <div><p class="part">The data</p><div class="dtable" id="t4"></div><p class="rowcount" id="rc4"></p></div>
+  <div><p class="part">The plot</p><div class="plotimgs" id="img4"></div></div>
+ </div>
+ <p class="stage"><b>3 · Discuss</b> what the plot shows, and what it leaves out.</p>
+ <div><p class="note"><b>Discuss with your neighbour first.</b> Open the answers when your teacher says so.</p>
+   <ol class="qs"><li><b>What does the plot show?</b> What do the box, the line inside it and the whiskers stand for?</li><li><b>What does it leave out?</b> Could two very different groups give the same box?</li><li><b>Read the plot:</b> there are 152 Adelie and 68 Chinstrap penguins. Can you see that in the boxes?</li></ol>
+   <button type="button" class="ghost" data-reveal="ans-4" data-hide="Hide the answers">Show the answers</button>
+   <div class="answers" id="ans-4" hidden><h4>Shows</h4><ul><li>Five numbers per species: the median (line), the middle half of the penguins (the box, 25% to 75%), the whiskers, and outliers as circles.</li><li>Easy to compare the middle and the spread of the three species.</li></ul><h4>Leaves out</h4><ul><li>The shape: one peak or two peaks give the same kind of box.</li><li>How many penguins are in each group, the mean, and the single values.</li></ul><h4>Good practice</h4><ul><li>State N per group.</li><li>Say what the whiskers mean (here: up to 1.5 box lengths). Different programs use different rules.</li><li>For small groups, show the points too.</li></ul></div></div>
+ <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
+ <div class="two wideleft">
+  <div><p class="part">The code</p><pre class="code" id="code-4"></pre>
+   <p class="part" style="margin-top:14px">Try this</p><p class="note">Add the mean, and let the whiskers reach the smallest and largest value. What changed, although the data did not?</p><pre class="code" id="try-4"></pre>
+   <button type="button" class="ghost" data-reveal="tryres-4" data-hide="Hide the result">Show the result</button></div>
+  <div><div class="tryimg" id="tryres-4" hidden><p class="part">With the setting changed</p><div id="tryimg-4"></div></div></div>
+ </div>
+ <div class="console" data-n="4"></div>
+ <div class="pnav" data-n="4"></div>
+</section>
+
+<!-- ======================================================= 5 Histogram -->
+<section class="step plot" id="plot-5">
+ <h2><span class="n">5</span>Histogram</h2>
+ <p class="what">342 penguins: one row per penguin. One number column: <b>flipper_length_mm</b>, cut into bins.</p>
+ <p class="stage"><b>1 · Watch</b> how the plot is built: the video on the slide.</p>
+ <p class="stage"><b>2 · Look</b> at the data and the plot yourself.</p>
+ <div class="two">
+  <div><p class="part">The data</p><div class="dtable" id="t5"></div><p class="rowcount" id="rc5"></p></div>
+  <div><p class="part">The plot</p><div class="plotimgs" id="img5"></div></div>
+ </div>
+ <p class="stage"><b>3 · Discuss</b> what the plot shows, and what it leaves out.</p>
+ <div><p class="note"><b>Discuss with your neighbour first.</b> Open the answers when your teacher says so.</p>
+   <ol class="qs"><li><b>What does the plot show?</b> What does one bar stand for, and what does its height mean?</li><li><b>What does it leave out?</b> Can you get the exact values back from the bars? Where are the species?</li><li><b>Check one bar:</b> sort the table by flipper length. How many penguins have flippers from 190 up to 195 mm? Find that bar.</li></ol>
+   <button type="button" class="ghost" data-reveal="ans-5" data-hide="Hide the answers">Show the answers</button>
+   <div class="answers" id="ans-5" hidden><h4>Shows</h4><ul><li>How many penguins fall into each 5 mm bin. The shape has two peaks, around 190 and 215 mm.</li></ul><h4>Leaves out</h4><ul><li>The exact values inside a bin, and the species (all penguins are mixed together).</li><li>The picture depends on the bin width and where the bins start.</li></ul><h4>Good practice</h4><ul><li>Choose the bin width on purpose, try a few, and report it.</li><li>Label the y-axis (count or density) and state N.</li></ul></div></div>
+ <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
+ <div class="two wideleft">
+  <div><p class="part">The code</p><pre class="code" id="code-5"></pre>
+   <p class="part" style="margin-top:14px">Try this</p><p class="note">Make the bins 20 mm wide (then try 1 mm). What happens to the two peaks?</p><pre class="code" id="try-5"></pre>
+   <button type="button" class="ghost" data-reveal="tryres-5" data-hide="Hide the result">Show the result</button></div>
+  <div><div class="tryimg" id="tryres-5" hidden><p class="part">With the setting changed</p><div id="tryimg-5"></div></div></div>
+ </div>
+ <div class="console" data-n="5"></div>
+ <div class="pnav" data-n="5"></div>
+</section>
+
+<!-- ======================================================= 6 Density plot (KDE) -->
+<section class="step plot" id="plot-6">
+ <h2><span class="n">6</span>Density plot (KDE)</h2>
+ <p class="what">342 penguins: one row per penguin. One number column: <b>flipper_length_mm</b>. The small ticks at the bottom are the values themselves.</p>
+ <p class="stage"><b>1 · Watch</b> how the plot is built: the video on the slide.</p>
+ <p class="stage"><b>2 · Look</b> at the data and the plot yourself.</p>
+ <div class="two">
+  <div><p class="part">The data</p><div class="dtable" id="t6"></div><p class="rowcount" id="rc6"></p></div>
+  <div><p class="part">The plot</p><div class="plotimgs" id="img6"></div></div>
+ </div>
+ <p class="stage"><b>3 · Discuss</b> what the plot shows, and what it leaves out.</p>
+ <div><p class="note"><b>Discuss with your neighbour first.</b> Open the answers when your teacher says so.</p>
+   <ol class="qs"><li><b>What does the plot show?</b> How is the curve made from the ticks at the bottom?</li><li><b>What does it leave out?</b> The area under the curve is always 1. What does that hide?</li><li><b>Read the plot:</b> the shortest flipper in the data is 172 mm. Where does the curve start?</li></ol>
+   <button type="button" class="ghost" data-reveal="ans-6" data-hide="Hide the answers">Show the answers</button>
+   <div class="answers" id="ans-6" hidden><h4>Shows</h4><ul><li>The smooth shape of the values: a small bell curve on every value, all added up. Two peaks, around 190 and 215 mm.</li></ul><h4>Leaves out</h4><ul><li>How many penguins there are: 10 or 1000 penguins give the same area of 1.</li><li>The exact values, and it can show values that do not exist (the curve continues below 172 mm).</li></ul><h4>Good practice</h4><ul><li>Choose and report the bandwidth (bell width).</li><li>Show the values too, for example with a rug, and state N.</li></ul></div></div>
+ <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
+ <div class="two wideleft">
+  <div><p class="part">The code</p><pre class="code" id="code-6"></pre>
+   <p class="part" style="margin-top:14px">Try this</p><p class="note">Make every bell much narrower (bw_adjust=0.25) and much wider (2.5). Which one is closer to the histogram?</p><pre class="code" id="try-6"></pre>
+   <button type="button" class="ghost" data-reveal="tryres-6" data-hide="Hide the result">Show the result</button></div>
+  <div><div class="tryimg" id="tryres-6" hidden><p class="part">With the setting changed</p><div id="tryimg-6"></div></div></div>
+ </div>
+ <div class="console" data-n="6"></div>
+ <div class="pnav" data-n="6"></div>
+</section>
+
+<!-- ======================================================= 7 Violin plot -->
+<section class="step plot" id="plot-7">
+ <h2><span class="n">7</span>Violin plot</h2>
+ <p class="what">342 penguins: one row per penguin. One category column (<b>species</b>) and one number column (<b>flipper_length_mm</b>).</p>
+ <p class="stage"><b>1 · Watch</b> how the plot is built: the video on the slide.</p>
+ <p class="stage"><b>2 · Look</b> at the data and the plot yourself.</p>
+ <div class="two">
+  <div><p class="part">The data</p><div class="dtable" id="t7"></div><p class="rowcount" id="rc7"></p></div>
+  <div><p class="part">The plot</p><div class="plotimgs" id="img7"></div></div>
+ </div>
+ <p class="stage"><b>3 · Discuss</b> what the plot shows, and what it leaves out.</p>
+ <div><p class="note"><b>Discuss with your neighbour first.</b> Open the answers when your teacher says so.</p>
+   <ol class="qs"><li><b>What does the plot show?</b> How is one violin related to the density plot you just saw?</li><li><b>What does it leave out?</b> There are 68 Chinstrap and 152 Adelie penguins. Can you see that?</li><li><b>Compare:</b> what can a violin show that a box plot cannot?</li></ol>
+   <button type="button" class="ghost" data-reveal="ans-7" data-hide="Hide the answers">Show the answers</button>
+   <div class="answers" id="ans-7" hidden><h4>Shows</h4><ul><li>The shape of each species, side by side: a density curve turned on its side and mirrored. The small box inside is a box plot.</li></ul><h4>Leaves out</h4><ul><li>How many penguins are in each group: a group of 68 looks as full as a group of 152.</li><li>The single values, and the violin can run past the smallest and largest value.</li></ul><h4>Good practice</h4><ul><li>Add the points or a box inside, and state N per group.</li><li>Report the bandwidth.</li></ul></div></div>
+ <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
+ <div class="two wideleft">
+  <div><p class="part">The code</p><pre class="code" id="code-7"></pre>
+   <p class="part" style="margin-top:14px">Try this</p><p class="note">Narrower bells and every penguin as a dot inside. What do the dots add?</p><pre class="code" id="try-7"></pre>
+   <button type="button" class="ghost" data-reveal="tryres-7" data-hide="Hide the result">Show the result</button></div>
+  <div><div class="tryimg" id="tryres-7" hidden><p class="part">With the setting changed</p><div id="tryimg-7"></div></div></div>
+ </div>
+ <div class="console" data-n="7"></div>
+ <div class="pnav" data-n="7"></div>
+</section>
+
+<!-- ======================================================= 8 Hybrid plots -->
+<section class="step plot" id="plot-8">
+ <h2><span class="n">8</span>Hybrid plots</h2>
+ <p class="what">342 penguins: one row per penguin (<b>sex</b> is used in the <i>try this</i> code). Each hybrid draws two plots on the same axes.</p>
+ <p class="stage"><b>1 · Watch</b> how the plot is built: the video on the slide.</p>
+ <p class="stage"><b>2 · Look</b> at the data and the plot yourself.</p>
+ <div class="two">
+  <div><p class="part">The data</p><div class="dtable" id="t8"></div><p class="rowcount" id="rc8"></p></div>
+  <div><p class="part">The plot</p><div class="plotimgs" id="img8"></div></div>
+ </div>
+ <p class="stage"><b>3 · Discuss</b> what the plot shows, and what it leaves out.</p>
+ <div><p class="note"><b>Discuss with your neighbour first.</b> Open the answers when your teacher says so.</p>
+   <ol class="qs"><li><b>What does each layer show?</b> For each of the three hybrids: what does the second layer add that the first cannot show?</li><li><b>What does it leave out?</b> What does it cost to put two plots on top of each other?</li><li><b>Choose:</b> which hybrid would you use in a paper, and which in a talk?</li></ol>
+   <button type="button" class="ghost" data-reveal="ans-8" data-hide="Hide the answers">Show the answers</button>
+   <div class="answers" id="ans-8" hidden><h4>Shows</h4><ul><li>Violin + swarm: the shape and every single penguin.</li><li>Violin + box: the shape and the summary numbers.</li><li>Histogram + density curve: the counts per bin and a smooth shape.</li></ul><h4>Leaves out</h4><ul><li>Each layer keeps its own limits (the violin still hides N; the swarm fails when there are thousands of points).</li><li>More ink: the plot gets busier and slower to read.</li></ul><h4>Good practice</h4><ul><li>Keep the background layer light, so the front layer reads clearly.</li><li>Say what each layer is, in the legend or the caption.</li><li>Combine two layers, not five.</li></ul></div></div>
+ <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
+ <div class="two wideleft">
+  <div><p class="part">The code</p><pre class="code" id="code-8"></pre>
+   <p class="part" style="margin-top:14px">Try this</p><p class="note">Split each violin by sex. Which species has the biggest difference between males and females?</p><pre class="code" id="try-8"></pre>
+   <button type="button" class="ghost" data-reveal="tryres-8" data-hide="Hide the result">Show the result</button></div>
+  <div><div class="tryimg" id="tryres-8" hidden><p class="part">With the setting changed</p><div id="tryimg-8"></div></div></div>
+ </div>
+ <div class="console" data-n="8"></div>
+ <div class="pnav" data-n="8"></div>
+</section>
+
+<p class="note" style="margin-top:28px">Data: Palmer Penguins (Horst, Hill and Gorman, 2020; collected by Kristen Gorman at Palmer Station, Antarctica LTER), CC0.</p>
+</div></main>
+<script>
+
+const SECT = {};
+DATA.sections.forEach((s, i) => { SECT[i + 1] = s; });
+const NSEC = DATA.sections.length;
+const safely = (what, f) => { try { f(); } catch (e) { console.warn('Could not draw ' + what, e); } };
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/* ---------- sortable data tables ---------- */
+function makeTable(n) {
+  const src = SECT[n].data, cols = SECT[n].cols, N = src[cols[0]].length;
+  const isNum = cols.map(c => typeof src[c].find(v => v !== null) === 'number');
+  let order = Array.from({ length: N }, (_, i) => i), sortCol = -1, dir = 1;
+  const box = document.getElementById('t' + n);
+  const head = '<th class="idx"><button type="button" data-c="-1">row<span class="ar"></span></button></th>' +
+    cols.map((c, j) => `<th class="${isNum[j] ? '' : 'txt'}"><button type="button" data-c="${j}" aria-label="Sort by ${esc(c)}">${esc(c)}<span class="ar">↕</span></button></th>`).join('');
+  box.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody></tbody></table>`;
+  const tb = box.querySelector('tbody');
+  const show = v => v === null ? 'NA' : v;
+  const render = () => {
+    let h = '';
+    for (const i of order) { h += `<tr><td class="idx">${i}</td>`; cols.forEach((c, j) => { h += `<td class="${isNum[j] ? '' : 'txt'}">${esc(show(src[c][i]))}</td>`; }); h += '</tr>'; }
+    tb.innerHTML = h;
+    box.querySelectorAll('th button').forEach(b => { const j = +b.dataset.c, ar = b.querySelector('.ar');
+      ar.textContent = j === sortCol ? (dir > 0 ? '▲' : '▼') : (j === -1 ? '' : '↕');
+      b.closest('th').setAttribute('aria-sort', j === sortCol ? (dir > 0 ? 'ascending' : 'descending') : 'none'); });
+  };
+  box.querySelectorAll('th button').forEach(b => b.addEventListener('click', () => {
+    const j = +b.dataset.c; dir = j === sortCol ? -dir : 1; sortCol = j;
+    if (j === -1) order.sort((a, b2) => dir * (a - b2));
+    else { const v = src[cols[j]];
+      order.sort((a, b2) => { const x = v[a], y = v[b2];
+        if (x === null || y === null) return (x === null) - (y === null);
+        const r = isNum[j] ? x - y : String(x).localeCompare(String(y), 'en', { numeric: true }); return dir * (r || a - b2); }); }
+    render(); }));
+  render();
+  document.getElementById('rc' + n).textContent = `${N} rows × ${cols.length} columns · click a column name to sort (click again to reverse)`;
+}
+for (let n = 1; n <= NSEC; n++) safely('table ' + n, () => makeTable(n));
+
+/* ---------- code blocks: colour comments, strings, seaborn calls and keywords ---------- */
+function highlight(code) {
+  return code.split('\n').map(line => {
+    const h = line.indexOf('#'), q = line.slice(0, h < 0 ? line.length : h);
+    // a # inside a string is not a comment: only split when the quotes before it are balanced
+    const cut = h >= 0 && (q.split('"').length % 2 === 1) ? h : -1;
+    const codePart = cut < 0 ? line : line.slice(0, cut), com = cut < 0 ? '' : line.slice(cut);
+    const parts = codePart.split(/("[^"]*"?)/);
+    const body = parts.map((t, i) => i % 2 ? `<span class="st">${esc(t)}</span>` :
+      esc(t).replace(/\b(import|from|as|for|in|None|True|False)\b/g, '<span class="kw">$1</span>')
+            .replace(/\b((?:sns|plt|df|np|pd)\.[A-Za-z_]+)(?=\()/g, '<span class="fn">$1</span>')).join('');
+    return body + (com ? `<span class="cm">${esc(com)}</span>` : '');
+  }).join('\n');
+}
+
+const CODE = {};
+for (let n = 1; n <= NSEC; n++) safely('code ' + n, () => {
+  CODE[n] = SECT[n].code;
+  document.getElementById('code-' + n).innerHTML = highlight(SECT[n].code);
+  document.getElementById('img' + n).innerHTML = SECT[n].img.map((src, k) =>
+    `<img src="${src}" alt="Plot ${n}${SECT[n].img.length > 1 ? ', figure ' + (k + 1) : ''}, made by the code below">`).join('');
+  document.getElementById('try-' + n).innerHTML = highlight(SECT[n].try);
+  document.getElementById('tryimg-' + n).innerHTML = SECT[n].try_img.map(src => `<img src="${src}" alt="The same plot with the setting changed">`).join('');
+});
+
+/* ---------- reveal buttons (answers, effect of a setting) ---------- */
+document.querySelectorAll('[data-reveal]').forEach(b => b.addEventListener('click', () => {
+  const t = document.getElementById(b.dataset.reveal); t.hidden = !t.hidden;
+  b.textContent = t.hidden ? b.dataset.show : b.dataset.hide;
+}));
+document.querySelectorAll('[data-reveal]').forEach(b => { b.dataset.show = b.textContent; b.dataset.hide = b.dataset.hide || 'Hide'; });
+
+/* ---------- Plan A: a live Python console in every section (Pyodide) ---------- */
+const PYODIDE_VERSION = '0.27.7';
+const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
+const PY = { state: 'loading', py: null, json: {} };
+const SEABORN_WHEEL = 'py/seaborn-0.13.2-py3-none-any.whl';
+const PY_SETUP = `
+import io, json, ast, base64, contextlib, traceback
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+try:
+    import seaborn as sns
+except Exception:
+    sns = None
+pd.set_option("display.width", 160)
+pd.set_option("display.max_columns", 12)
+plt.rcParams.update({"figure.figsize": (6.4, 4.2), "figure.dpi": 100, "axes.spines.top": False, "axes.spines.right": False})
+plt.show = lambda *a, **k: None          # figures are collected after each run
+_DATA = {}
+_HINTS = {
+    "NameError": "Python does not know this name. Check the spelling, and check that the line that creates it ran.",
+    "KeyError": "There is no column (or row) with this name. Column names must match exactly, for example 'mean radius' with a space.",
+    "SyntaxError": "Python could not read this line. Look for a missing bracket, quote, comma or colon.",
+    "IndentationError": "The spaces at the start of a line do not line up. Lines inside a for-loop need the same indent.",
+    "TypeError": "A function got the wrong kind of value, or the wrong number of values.",
+    "ValueError": "A function got a value it cannot use, for example lists of different lengths.",
+    "AttributeError": "This thing has no part with that name. Check the spelling after the dot.",
+    "ModuleNotFoundError": "This package is not loaded in the page. numpy, pandas, matplotlib and seaborn are.",
+}
+def _is_mpl(v):
+    if isinstance(v, (list, tuple)) and v:
+        return all(_is_mpl(x) for x in v)
+    return type(v).__module__.startswith("matplotlib")
+def _run(key, code, data_json):
+    if key not in _DATA:
+        _DATA[key] = pd.DataFrame(json.loads(data_json))
+    ns = {"__name__": "__main__", "pd": pd, "np": np, "plt": plt, "sns": sns, "df": _DATA[key].copy()}
+    out, err, imgs = io.StringIO(), "", []
+    plt.close("all")
+    try:
+        tree = ast.parse(code, "<your code>")
+        last = None
+        if tree.body and isinstance(tree.body[-1], ast.Expr):
+            last = ast.Expression(tree.body.pop().value)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            exec(compile(tree, "<your code>", "exec"), ns)
+            if last is not None:
+                v = eval(compile(last, "<your code>", "eval"), ns)
+                if v is not None and not _is_mpl(v):
+                    print(repr(v))
+    except SyntaxError as e:
+        name = type(e).__name__
+        err = f"Python could not read your code (line {e.lineno}): {e.msg}\\n{_HINTS.get(name, '')}"
+    except Exception as e:
+        name = type(e).__name__
+        lines = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == "<your code>"]
+        where = f" at line {lines[-1]}" if lines else ""
+        err = f"Python stopped{where}. {name}: {e}\\n{_HINTS.get(name, '')}"
+    for num in plt.get_fignums():
+        try:
+            fig = plt.figure(num)
+            buf = io.BytesIO()
+            fig.savefig(buf, format="png", dpi=100, bbox_inches="tight", facecolor="white")
+            imgs.append(base64.b64encode(buf.getvalue()).decode())
+        except Exception as e:
+            err += f"\\nThe figure could not be drawn: {type(e).__name__}: {e}"
+    plt.close("all")
+    text = out.getvalue()
+    if len(text) > 20000:
+        text = text[:20000] + "\\n... (output cut short)"
+    return json.dumps({"text": text, "error": err.strip(), "imgs": imgs})
+`;
+
+function setPy(state, msg) {
+  PY.state = state;
+  const box = document.getElementById('pystatus');
+  if (box) { box.dataset.state = state; document.getElementById('pystatusText').textContent = msg; }
+  const small = state === 'ready' ? 'Python is ready.' : state === 'failed' ? 'Python could not load, so Run is switched off. Everything else on this page still works.' : msg;
+  document.querySelectorAll('.console .pystat').forEach(s => { s.textContent = small; });
+  document.querySelectorAll('.console .run').forEach(b => { b.disabled = state !== 'ready'; });
+}
+
+function buildConsoles() {
+  document.querySelectorAll('.console').forEach(box => {
+    const n = box.dataset.n, code = CODE[n] || '';
+    box.innerHTML = `<h3>Try it in Python (optional)</h3>
+      <p class="note" style="margin:0 0 8px">Edit the code and press Run (or Ctrl + Enter). <code>df</code> is the table of this plot. Each run starts again from the original table. Try for example <code>df.describe()</code>, or paste the <i>try this</i> code.</p>
+      <label class="note" for="ta-${n}" style="display:block">Code for plot ${n}</label>
+      <div class="edwrap"><pre class="hl" aria-hidden="true"></pre><textarea id="ta-${n}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" rows="${Math.min(26, code.split('\n').length + 1)}"></textarea></div>
+      <div class="btns"><button type="button" class="run" disabled>Run</button><button type="button" class="ghost reset">Reset code</button><span class="pystat" aria-live="polite"></span></div>
+      <div class="pyout" aria-live="polite"></div>`;
+    const ta = box.querySelector('textarea'), out = box.querySelector('.pyout');
+    const hl = box.querySelector('.hl');
+    const paint = () => { hl.innerHTML = highlight(ta.value) + '\n'; hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; };
+    ta.addEventListener('input', paint);
+    ta.addEventListener('scroll', () => { hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; });
+    ta.value = code; paint();
+    box.querySelector('.run').addEventListener('click', () => runCode(n, box));
+    box.querySelector('.reset').addEventListener('click', () => { ta.value = CODE[n]; paint(); out.innerHTML = ''; });
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (PY.state === 'ready') runCode(n, box); }
+      else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); paint(); }
+    });
+  });
+}
+
+function dataJson(n) {
+  if (!PY.json[n]) PY.json[n] = JSON.stringify(SECT[n].data);
+  return PY.json[n];
+}
+
+async function runCode(n, box) {
+  const ta = box.querySelector('textarea'), out = box.querySelector('.pyout'), btn = box.querySelector('.run');
+  if (PY.state !== 'ready' || !PY.py) return;
+  btn.disabled = true; out.innerHTML = '<p class="note">Running…</p>';
+  await new Promise(r => setTimeout(r, 30));   // let the page show "Running…" first
+  let res;
+  try {
+    const f = PY.py.globals.get('_run');
+    try { res = JSON.parse(f(String(n), ta.value, dataJson(n))); } finally { f.destroy(); }
+  } catch (e) {
+    res = { text: '', error: 'Something went wrong while running Python: ' + (e && e.message ? e.message.split('\n').slice(-3).join('\n') : e), imgs: [] };
+  }
+  let h = '';
+  if (res.error) h += `<div class="err">${esc(res.error)}</div>`;
+  if (res.text) h += `<pre>${esc(res.text)}</pre>`;
+  res.imgs.forEach((b, k) => { h += `<img alt="Figure ${k + 1} made by your code" src="data:image/png;base64,${b}">`; });
+  if (!h) h = '<p class="note">Your code ran. It printed nothing and drew no figure.</p>';
+  out.innerHTML = h;
+  btn.disabled = PY.state !== 'ready';
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script'); s.src = src; s.async = true;
+    s.onload = resolve; s.onerror = () => reject(new Error('could not download ' + src));
+    document.head.appendChild(s);
+  });
+}
+
+async function loadPython() {
+  const slow = setTimeout(() => { if (PY.state === 'loading') setPy('loading', document.getElementById('pystatusText').textContent.replace(/…$/, '') + '… (still loading: a slow network can take a few minutes)'); }, 90000);
+  try {
+    setPy('loading', 'Python: loading (about 30 MB, first time only)…');
+    await loadScript(PYODIDE_URL + 'pyodide.js');
+    if (typeof loadPyodide !== 'function') throw new Error('Pyodide did not start');
+    setPy('loading', 'Python: starting…');
+    const py = await loadPyodide({ indexURL: PYODIDE_URL, stdout: () => {}, stderr: () => {} });
+    setPy('loading', 'Python: loading numpy, pandas and matplotlib…');
+    await py.loadPackage(['numpy', 'pandas', 'matplotlib'], { messageCallback: () => {}, errorCallback: m => console.warn(m) });
+    setPy('loading', 'Python: loading seaborn…');
+    try {   // seaborn is not part of Pyodide: its file sits next to this page
+      const r = await fetch(new URL(SEABORN_WHEEL, location.href));
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      py.unpackArchive(await r.arrayBuffer(), 'wheel');
+    } catch (e) { console.warn('seaborn could not load:', e); }
+    setPy('loading', 'Python: almost ready…');
+    await new Promise(r => setTimeout(r, 30));
+    py.runPython(PY_SETUP);
+    PY.py = py;
+    const hasSns = py.runPython('sns is not None');
+    setPy('ready', hasSns ? 'Python: ready. You can run the code in every section.'
+      : 'Python: ready, but seaborn could not load, so the code here will not run. You can still use matplotlib (plt).');
+  } catch (e) {
+    console.warn('Python could not load:', e);
+    setPy('failed', 'Python could not load. Everything else on this page still works.');
+  } finally { clearTimeout(slow); }
+}
+
+/* ---------- one plot at a time: Start / Previous / Next ---------- */
+safely('stepper', () => {
+  const secs = [...document.querySelectorAll('section.plot')];
+  const names = secs.map(s => s.querySelector('h2').textContent.replace(/^\d+/, '').trim());
+  const toc = [...document.querySelectorAll('.toc a')];
+  document.body.classList.add('stepper');
+  const show = (n, scroll = true) => {
+    n = Math.max(1, Math.min(secs.length, n));
+    secs.forEach((s, i) => s.classList.toggle('cur', i === n - 1));
+    toc.forEach((a, i) => a.classList.toggle('cur', i === n - 1));
+    document.getElementById('startbox').hidden = true;
+    document.getElementById('jumpnote').hidden = false;
+    document.getElementById('tocnav').hidden = false;
+    history.replaceState(null, '', '#plot-' + n);
+    if (scroll) secs[n - 1].scrollIntoView({ block: 'start' });
+  };
+  document.querySelectorAll('.pnav').forEach(nav => {
+    const n = +nav.dataset.n, last = n === secs.length;
+    nav.innerHTML = `<button type="button" class="prev"${n === 1 ? ' disabled' : ''}>← Previous</button>` +
+      `<span class="pos">Plot ${n} of ${secs.length}</span>` +
+      `<button type="button" class="next"${last ? ' disabled' : ''}>${last ? '' : 'Next: ' + esc(names[n]) + ' →'}</button>`;
+    nav.querySelector('.prev').onclick = () => show(n - 1);
+    nav.querySelector('.next').onclick = () => show(n + 1);
+  });
+  document.getElementById('startBtn').onclick = () => show(1);
+  toc.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); show(i + 1); }));
+  const m = location.hash.match(/^#plot-(\d)$/);
+  if (m) show(+m[1]);   // a reload keeps the student on the same plot
+});
+
+safely('consoles', buildConsoles);
+setPy('loading', 'Python: loading (about 30 MB, first time only)…');
+setTimeout(() => { loadPython().catch(e => { console.warn(e); setPy('failed', 'Python could not load. Everything else on this page still works.'); }); }, 50);
+
+</script>

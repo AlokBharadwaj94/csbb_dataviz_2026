@@ -145,6 +145,168 @@ def data_plots_explained():
             "facts": facts}
 
 
+# ---------------------------------------------------------------- one dataset, eight plots (penguins)
+PP_SECTIONS = [
+    # (data key, columns shown, code, "try this" code)
+    ("pen_all", ["species", "island"],
+     """import seaborn as sns
+
+# df is the table above: one row per penguin
+# count the rows of each species: bar height = count
+sns.countplot(data=df, x="species", order=["Adelie", "Chinstrap", "Gentoo"])""",
+     """import seaborn as sns
+import matplotlib.pyplot as plt
+
+sns.countplot(data=df, x="species", order=["Adelie", "Chinstrap", "Gentoo"])
+
+# try this: start the y-axis at 60 instead of 0
+plt.ylim(60, 160)"""),
+    ("pen", ["species", "flipper_length_mm", "body_mass_g"],
+     """import seaborn as sns
+
+# df is the table above: one row per penguin
+# each row becomes one point: x = flipper length, y = body mass, colour = species
+sns.scatterplot(data=df, x="flipper_length_mm", y="body_mass_g", hue="species")""",
+     """import seaborn as sns
+
+# try this: change the marker size with s= (the default is about 36)
+sns.scatterplot(data=df, x="flipper_length_mm", y="body_mass_g", hue="species", s=250)"""),
+    ("nests", ["day", "species", "nests"],
+     """import seaborn as sns
+
+# df is the table above: one row per day and species
+# nests = nests found with an egg so far (November 2008)
+# points joined in order of day, one line per species; marker="o" keeps the dots
+sns.lineplot(data=df, x="day", y="nests", hue="species", marker="o",
+             hue_order=["Adelie", "Chinstrap", "Gentoo"])""",
+     """import seaborn as sns
+
+# try this: no markers, and a step after each visit instead of a straight line
+sns.lineplot(data=df, x="day", y="nests", hue="species", drawstyle="steps-post",
+             hue_order=["Adelie", "Chinstrap", "Gentoo"])"""),
+    ("pen", ["species", "flipper_length_mm"],
+     """import seaborn as sns
+
+# df is the table above: one row per penguin
+# per species: box from 25% to 75%, line at 50% (the median),
+# whiskers to the furthest value within 1.5 box lengths, circles beyond
+sns.boxplot(data=df, x="species", y="flipper_length_mm")""",
+     """import seaborn as sns
+
+# try this: show the mean too, and let the whiskers reach the min and max
+sns.boxplot(data=df, x="species", y="flipper_length_mm", showmeans=True, whis=(0, 100))"""),
+    ("pen", ["species", "flipper_length_mm"],
+     """import seaborn as sns
+
+# df is the table above: one row per penguin
+# cut flipper length into bins 5 mm wide, count the penguins in each bin
+sns.histplot(data=df, x="flipper_length_mm", binwidth=5)""",
+     """import seaborn as sns
+
+# try this: bins 20 mm wide (then try binwidth=1)
+sns.histplot(data=df, x="flipper_length_mm", binwidth=20, binrange=(160, 240))"""),
+    ("pen", ["species", "flipper_length_mm"],
+     """import seaborn as sns
+
+# df is the table above: one row per penguin
+# a small bell curve on every value, all added up; the area under the curve is 1
+sns.kdeplot(data=df, x="flipper_length_mm")
+
+# small ticks at the bottom: the values themselves
+sns.rugplot(data=df, x="flipper_length_mm", color="black")""",
+     """import seaborn as sns
+
+# try this: bw_adjust makes every bell narrower (< 1) or wider (> 1)
+sns.kdeplot(data=df, x="flipper_length_mm", bw_adjust=0.25)
+sns.kdeplot(data=df, x="flipper_length_mm", bw_adjust=2.5)"""),
+    ("pen", ["species", "flipper_length_mm"],
+     """import seaborn as sns
+
+# df is the table above: one row per penguin
+# per species: a density curve, turned on its side and mirrored
+sns.violinplot(data=df, x="species", y="flipper_length_mm", hue="species")""",
+     """import seaborn as sns
+
+# try this: narrower bells, and every penguin as a dot inside
+sns.violinplot(data=df, x="species", y="flipper_length_mm", hue="species",
+               bw_adjust=0.4, inner="point")"""),
+    ("pen", ["species", "flipper_length_mm"],
+     """import seaborn as sns
+import matplotlib.pyplot as plt
+
+# violin + swarm: the shape, and every penguin as a dot
+plt.figure()
+sns.violinplot(data=df, x="species", y="flipper_length_mm", inner=None, fill=False)
+sns.swarmplot(data=df, x="species", y="flipper_length_mm", hue="species", size=3)
+
+# violin + box: the shape, and the summary numbers (inner="box")
+plt.figure()
+sns.violinplot(data=df, x="species", y="flipper_length_mm", hue="species", inner="box")
+
+# histogram + density curve, both as density so they share the y-axis
+plt.figure()
+sns.histplot(data=df, x="flipper_length_mm", binwidth=5, stat="density", kde=True)""",
+     """import seaborn as sns
+
+# try this: split each violin by sex (a fourth kind of hybrid)
+sns.violinplot(data=df, x="species", y="flipper_length_mm", hue="sex", split=True, inner="quart")"""),
+]
+PP_HYBRID_EXTRA_COLS = ["sex"]
+
+
+def _pp_tables():
+    import pandas as pd
+    import seaborn as sns
+    raw = sns.load_dataset("penguins")
+    order = ["Adelie", "Chinstrap", "Gentoo"]
+    pen = raw.dropna(subset=["flipper_length_mm", "body_mass_g"]).reset_index(drop=True)
+    pen["flipper_length_mm"] = pen.flipper_length_mm.astype(int)
+    pen["body_mass_g"] = pen.body_mass_g.astype(int)
+    # nests: Palmer Penguins raw table (CC0), each nest once, on the day it was found with an egg (2008)
+    r = pd.read_csv(os.path.join(HERE, "data", "penguins_raw.csv"))
+    r["date"] = pd.to_datetime(r["Date Egg"])
+    r["species"] = r["Species"].str.split().str[0]
+    r["nest"] = r["Individual ID"].str.extract(r"(N\d+)", expand=False)
+    s = r[r.date.dt.year == 2008].drop_duplicates(["species", "Island", "nest"])
+    t = s.groupby(["date", "species"]).size().rename("found").reset_index().sort_values(["date", "species"])
+    t["nests"] = t.groupby("species")["found"].cumsum()
+    t["day"] = t.date.dt.day
+    nests = t[["day", "species", "nests"]].reset_index(drop=True)
+    return {"pen_all": raw[["species", "island"]], "pen": pen, "nests": nests}
+
+
+def _pp_png(code, df):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+    plt.close("all")
+    plt.rcParams.update({"figure.figsize": (6.4, 4.2), "figure.dpi": 100, "axes.spines.top": False, "axes.spines.right": False})
+    exec(code, {"sns": sns, "plt": plt, "df": df.copy(), "pd": __import__("pandas"), "np": np})
+    out = []
+    for num in plt.get_fignums():
+        buf = io.BytesIO()
+        plt.figure(num).savefig(buf, format="png", dpi=90, bbox_inches="tight", facecolor="white")
+        out.append("data:image/png;base64," + base64.b64encode(buf.getvalue()).decode())
+    plt.close("all")
+    return out
+
+
+def data_penguin_plots():
+    tabs = _pp_tables()
+    sections = []
+    for key, cols, code, tryc in PP_SECTIONS:
+        df = tabs[key]
+        use = cols + [c for c in PP_HYBRID_EXTRA_COLS if code is PP_SECTIONS[-1][2] and c in df.columns]
+        sub = df[use]
+        sections.append({"cols": use,
+                         "data": {c: [None if (isinstance(v, float) and np.isnan(v)) else (v.item() if hasattr(v, "item") else v)
+                                      for v in sub[c].tolist()] for c in use},
+                         "code": code, "try": tryc,
+                         "img": _pp_png(code, df), "try_img": _pp_png(tryc, df)})
+    return {"sections": sections}
+
+
 SHEETS = [  # file name, data function, one-line description for the index, folder
     ("table_vs_plot", data_table_vs_plot, "Answer questions from a table, then from a plot, against the clock. Everyone does both, then judges whether it was a fair test.", "why_dataviz"),
     ("same_stats", data_same_stats, "Anscombe's quartet plus a point editor: build your own fake with r = 0.82.", "why_dataviz"),
@@ -156,6 +318,7 @@ SHEETS = [  # file name, data function, one-line description for the index, fold
     ("dont_split", data_dont_split, "Median splits and tuned cut-offs vs the full scatter. Blood pressure and diabetes progression.", ""),
     ("image_display", data_image_display, "Contrast and colour maps on a microscopy image; line profile shows rainbow's fake edges.", ""),
     ("colour_channels", data_colour_channels, "A retina photo pulled into red, green and blue; measure a vessel in each channel.", ""),
+    ("penguin_plots", data_penguin_plots, "One dataset, eight plots: watch how each plot is built, look at the penguin data yourself, then discuss what the plot shows and what it leaves out. Change one setting to see its effect. Optional live Python.", "data_types"),
     ("plots_explained", data_plots_explained, "Scatter, line, bar, histogram, density, box, violin and heatmap: see the data, the plot and the code side by side, and ask what each plot leaves out. Optional live Python.", "data_types"),
 ]
 
