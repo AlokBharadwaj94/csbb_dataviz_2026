@@ -302,8 +302,8 @@ def data_penguin_plots():
         sections.append({"cols": use,
                          "data": {c: [None if (isinstance(v, float) and np.isnan(v)) else (v.item() if hasattr(v, "item") else v)
                                       for v in sub[c].tolist()] for c in use},
-                         "code": code, "try": tryc,
-                         "img": _pp_png(code, df), "try_img": _pp_png(tryc, df)})
+                         "code": code,
+                         "img": _pp_png(code, df)})
     return {"sections": sections}
 
 

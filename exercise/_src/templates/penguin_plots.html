@@ -71,12 +71,11 @@ pre.code .kw,.hl .kw{color:var(--s5);font-weight:700}
 .plotimgs img{max-width:100%;height:auto;display:block;margin:0 0 10px;border:1px solid var(--line);border-radius:6px;background:#fff}
 .together{border-left:4px solid var(--acc);padding:8px 14px;background:var(--soft);border-radius:0 8px 8px 0;max-width:78ch}
 .answers h4{margin:10px 0 2px;font-size:15px}
-.tryimg img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
 </style>
 <header class="band"><div class="wrap">
  <p class="kicker">Activity sheet · block 3 · no code needed (Python optional) · real data: Palmer Penguins</p>
  <h1>One dataset, eight plots</h1>
- <p class="lede">The same penguins, plotted eight ways. For each plot: watch how it is built (on the slides), look at the data and the plot yourself, discuss what the plot shows and what it leaves out, then change one setting and see what happens. Press <b>Start</b> when your teacher asks, and <b>Next</b> when the slides move on.</p>
+ <p class="lede">The same penguins, plotted eight ways. For each plot: watch how it is built (on the slides), look at the data and the plot yourself, discuss what the plot shows and what it leaves out. Press <b>Start</b> when your teacher asks, and <b>Next</b> when the slides move on.</p>
  <div class="goal"><b>Your goal:</b> for each plot, say which columns it uses, what one mark stands for, and what the plot leaves out.</div>
  <div class="pystatus" id="pystatus" data-state="loading" role="status" aria-live="polite"><span class="dot"></span><span id="pystatusText">Python: loading (about 30 MB, first time only)…</span></div>
  <p class="note" style="margin-top:8px">Tip: open this page at the start of class, so Python has time to load. The tables, plots, questions and results work without Python.</p>
@@ -110,13 +109,6 @@ pre.code .kw,.hl .kw{color:var(--s5);font-weight:700}
  <div><p class="together"><b>We do this one together.</b> Your teacher talks through the questions; the answers are open below.</p>
    <ol class="qs"><li><b>What does the plot show?</b> Which column does it use, and what does one bar stand for?</li><li><b>What does it leave out?</b> Look at what else is in the table, and what else we measured about each penguin.</li><li><b>Read the bars:</b> how many times more Adelie than Chinstrap penguins are there? Check it by sorting the table.</li></ol>
    <div class="answers" id="ans-1"><h4>Shows</h4><ul><li>How many rows (penguins) there are of each species: 152 Adelie, 68 Chinstrap, 124 Gentoo.</li><li>One bar per category. The length of the bar is the count.</li></ul><h4>Leaves out</h4><ul><li>Everything else about each penguin: every measurement, the island, the sex.</li><li>The individual rows: you only see totals.</li></ul><h4>Good practice</h4><ul><li>Start the y-axis at 0: the length of the bar is the message.</li><li>Say what is counted ("number of penguins") and state N.</li><li>Choose a sensible order for the bars.</li></ul></div></div>
- <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
- <div class="two wideleft">
-  <div><p class="part">The code</p><pre class="code" id="code-1"></pre>
-   <p class="part" style="margin-top:14px">Try this</p><p class="note">Start the y-axis at 60. How many times more Adelie than Chinstrap does it look like now?</p><pre class="code" id="try-1"></pre>
-   <button type="button" class="ghost" data-reveal="tryres-1" data-hide="Hide the result">Show the result</button></div>
-  <div><div class="tryimg" id="tryres-1" hidden><p class="part">With the setting changed</p><div id="tryimg-1"></div></div></div>
- </div>
  <div class="console" data-n="1"></div>
  <div class="pnav" data-n="1"></div>
 </section>
@@ -136,13 +128,6 @@ pre.code .kw,.hl .kw{color:var(--s5);font-weight:700}
    <ol class="qs"><li><b>What does the plot show?</b> Pick one row and find its point. Which column sets x, which sets y, which sets the colour?</li><li><b>What does it leave out?</b> Can you tell which point is which penguin? What happens where many points land on the same spot?</li><li><b>Read the plot:</b> sort by body mass. Where is the heaviest penguin, and which species is it?</li></ol>
    <button type="button" class="ghost" data-reveal="ans-2" data-hide="Hide the answers">Show the answers</button>
    <div class="answers" id="ans-2" hidden><h4>Shows</h4><ul><li>Every penguin as one point: nothing is averaged.</li><li>The relationship: penguins with longer flippers are heavier. Gentoo form their own cluster, longer and heavier.</li></ul><h4>Leaves out</h4><ul><li>Which point is which penguin, and all other columns (island, sex, bill).</li><li>How many points pile up on the same spot.</li></ul><h4>Good practice</h4><ul><li>Units in the axis titles, and a legend for the colours.</li><li>Choose marker size and transparency so overlapping points stay visible.</li><li>State N (here 342: two penguins have no measurements).</li></ul></div></div>
- <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
- <div class="two wideleft">
-  <div><p class="part">The code</p><pre class="code" id="code-2"></pre>
-   <p class="part" style="margin-top:14px">Try this</p><p class="note">Make the markers much bigger (s=250). What happens to the points that overlap?</p><pre class="code" id="try-2"></pre>
-   <button type="button" class="ghost" data-reveal="tryres-2" data-hide="Hide the result">Show the result</button></div>
-  <div><div class="tryimg" id="tryres-2" hidden><p class="part">With the setting changed</p><div id="tryimg-2"></div></div></div>
- </div>
  <div class="console" data-n="2"></div>
  <div class="pnav" data-n="2"></div>
 </section>
@@ -162,13 +147,6 @@ pre.code .kw,.hl .kw{color:var(--s5);font-weight:700}
    <ol class="qs"><li><b>What does the plot show?</b> What does one dot stand for, and why are the dots joined in this order?</li><li><b>What does it leave out?</b> What happened on the days between two dots?</li><li><b>Read the plot:</b> for which species were nests found first, and for which last?</li></ol>
    <button type="button" class="ghost" data-reveal="ans-3" data-hide="Hide the answers">Show the answers</button>
    <div class="answers" id="ans-3" hidden><h4>Shows</h4><ul><li>The running total of nests per species, in time order. Each dot is one day with a count.</li><li>Adelie and Gentoo nests were both first found on 2 November, and Gentoo nests were found fastest; Chinstrap nests only from 14 November.</li></ul><h4>Leaves out</h4><ul><li>Everything between visits: a straight line suggests values nobody measured.</li><li>The single nests, and the days nobody visited.</li></ul><h4>Good practice</h4><ul><li>Keep the markers: they show where the real measurements are.</li><li>One colour per line, with a legend.</li><li>For counts that only change at a visit, steps are more honest than straight lines.</li></ul></div></div>
- <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
- <div class="two wideleft">
-  <div><p class="part">The code</p><pre class="code" id="code-3"></pre>
-   <p class="part" style="margin-top:14px">Try this</p><p class="note">Remove the markers and draw steps instead of straight lines. Which version shows when the counts were made?</p><pre class="code" id="try-3"></pre>
-   <button type="button" class="ghost" data-reveal="tryres-3" data-hide="Hide the result">Show the result</button></div>
-  <div><div class="tryimg" id="tryres-3" hidden><p class="part">With the setting changed</p><div id="tryimg-3"></div></div></div>
- </div>
  <div class="console" data-n="3"></div>
  <div class="pnav" data-n="3"></div>
 </section>
@@ -188,13 +166,6 @@ pre.code .kw,.hl .kw{color:var(--s5);font-weight:700}
    <ol class="qs"><li><b>What does the plot show?</b> What do the box, the line inside it and the whiskers stand for?</li><li><b>What does it leave out?</b> Could two very different groups give the same box?</li><li><b>Read the plot:</b> there are 152 Adelie and 68 Chinstrap penguins. Can you see that in the boxes?</li></ol>
    <button type="button" class="ghost" data-reveal="ans-4" data-hide="Hide the answers">Show the answers</button>
    <div class="answers" id="ans-4" hidden><h4>Shows</h4><ul><li>Five numbers per species: the median (line), the middle half of the penguins (the box, 25% to 75%), the whiskers, and outliers as circles.</li><li>Easy to compare the middle and the spread of the three species.</li></ul><h4>Leaves out</h4><ul><li>The shape: one peak or two peaks give the same kind of box.</li><li>How many penguins are in each group, the mean, and the single values.</li></ul><h4>Good practice</h4><ul><li>State N per group.</li><li>Say what the whiskers mean (here: up to 1.5 box lengths). Different programs use different rules.</li><li>For small groups, show the points too.</li></ul></div></div>
- <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
- <div class="two wideleft">
-  <div><p class="part">The code</p><pre class="code" id="code-4"></pre>
-   <p class="part" style="margin-top:14px">Try this</p><p class="note">Add the mean, and let the whiskers reach the smallest and largest value. What changed, although the data did not?</p><pre class="code" id="try-4"></pre>
-   <button type="button" class="ghost" data-reveal="tryres-4" data-hide="Hide the result">Show the result</button></div>
-  <div><div class="tryimg" id="tryres-4" hidden><p class="part">With the setting changed</p><div id="tryimg-4"></div></div></div>
- </div>
  <div class="console" data-n="4"></div>
  <div class="pnav" data-n="4"></div>
 </section>
@@ -214,13 +185,6 @@ pre.code .kw,.hl .kw{color:var(--s5);font-weight:700}
    <ol class="qs"><li><b>What does the plot show?</b> What does one bar stand for, and what does its height mean?</li><li><b>What does it leave out?</b> Can you get the exact values back from the bars? Where are the species?</li><li><b>Check one bar:</b> sort the table by flipper length. How many penguins have flippers from 190 up to 195 mm? Find that bar.</li></ol>
    <button type="button" class="ghost" data-reveal="ans-5" data-hide="Hide the answers">Show the answers</button>
    <div class="answers" id="ans-5" hidden><h4>Shows</h4><ul><li>How many penguins fall into each 5 mm bin. The shape has two peaks, around 190 and 215 mm.</li></ul><h4>Leaves out</h4><ul><li>The exact values inside a bin, and the species (all penguins are mixed together).</li><li>The picture depends on the bin width and where the bins start.</li></ul><h4>Good practice</h4><ul><li>Choose the bin width on purpose, try a few, and report it.</li><li>Label the y-axis (count or density) and state N.</li></ul></div></div>
- <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
- <div class="two wideleft">
-  <div><p class="part">The code</p><pre class="code" id="code-5"></pre>
-   <p class="part" style="margin-top:14px">Try this</p><p class="note">Make the bins 20 mm wide (then try 1 mm). What happens to the two peaks?</p><pre class="code" id="try-5"></pre>
-   <button type="button" class="ghost" data-reveal="tryres-5" data-hide="Hide the result">Show the result</button></div>
-  <div><div class="tryimg" id="tryres-5" hidden><p class="part">With the setting changed</p><div id="tryimg-5"></div></div></div>
- </div>
  <div class="console" data-n="5"></div>
  <div class="pnav" data-n="5"></div>
 </section>
@@ -240,13 +204,6 @@ pre.code .kw,.hl .kw{color:var(--s5);font-weight:700}
    <ol class="qs"><li><b>What does the plot show?</b> How is the curve made from the ticks at the bottom?</li><li><b>What does it leave out?</b> The area under the curve is always 1. What does that hide?</li><li><b>Read the plot:</b> the shortest flipper in the data is 172 mm. Where does the curve start?</li></ol>
    <button type="button" class="ghost" data-reveal="ans-6" data-hide="Hide the answers">Show the answers</button>
    <div class="answers" id="ans-6" hidden><h4>Shows</h4><ul><li>The smooth shape of the values: a small bell curve on every value, all added up. Two peaks, around 190 and 215 mm.</li></ul><h4>Leaves out</h4><ul><li>How many penguins there are: 10 or 1000 penguins give the same area of 1.</li><li>The exact values, and it can show values that do not exist (the curve continues below 172 mm).</li></ul><h4>Good practice</h4><ul><li>Choose and report the bandwidth (bell width).</li><li>Show the values too, for example with a rug, and state N.</li></ul></div></div>
- <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
- <div class="two wideleft">
-  <div><p class="part">The code</p><pre class="code" id="code-6"></pre>
-   <p class="part" style="margin-top:14px">Try this</p><p class="note">Make every bell much narrower (bw_adjust=0.25) and much wider (2.5). Which one is closer to the histogram?</p><pre class="code" id="try-6"></pre>
-   <button type="button" class="ghost" data-reveal="tryres-6" data-hide="Hide the result">Show the result</button></div>
-  <div><div class="tryimg" id="tryres-6" hidden><p class="part">With the setting changed</p><div id="tryimg-6"></div></div></div>
- </div>
  <div class="console" data-n="6"></div>
  <div class="pnav" data-n="6"></div>
 </section>
@@ -266,13 +223,6 @@ pre.code .kw,.hl .kw{color:var(--s5);font-weight:700}
    <ol class="qs"><li><b>What does the plot show?</b> How is one violin related to the density plot you just saw?</li><li><b>What does it leave out?</b> There are 68 Chinstrap and 152 Adelie penguins. Can you see that?</li><li><b>Compare:</b> what can a violin show that a box plot cannot?</li></ol>
    <button type="button" class="ghost" data-reveal="ans-7" data-hide="Hide the answers">Show the answers</button>
    <div class="answers" id="ans-7" hidden><h4>Shows</h4><ul><li>The shape of each species, side by side: a density curve turned on its side and mirrored. The small box inside is a box plot.</li></ul><h4>Leaves out</h4><ul><li>How many penguins are in each group: a group of 68 looks as full as a group of 152.</li><li>The single values, and the violin can run past the smallest and largest value.</li></ul><h4>Good practice</h4><ul><li>Add the points or a box inside, and state N per group.</li><li>Report the bandwidth.</li></ul></div></div>
- <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
- <div class="two wideleft">
-  <div><p class="part">The code</p><pre class="code" id="code-7"></pre>
-   <p class="part" style="margin-top:14px">Try this</p><p class="note">Narrower bells and every penguin as a dot inside. What do the dots add?</p><pre class="code" id="try-7"></pre>
-   <button type="button" class="ghost" data-reveal="tryres-7" data-hide="Hide the result">Show the result</button></div>
-  <div><div class="tryimg" id="tryres-7" hidden><p class="part">With the setting changed</p><div id="tryimg-7"></div></div></div>
- </div>
  <div class="console" data-n="7"></div>
  <div class="pnav" data-n="7"></div>
 </section>
@@ -280,7 +230,7 @@ pre.code .kw,.hl .kw{color:var(--s5);font-weight:700}
 <!-- ======================================================= 8 Hybrid plots -->
 <section class="step plot" id="plot-8">
  <h2><span class="n">8</span>Hybrid plots</h2>
- <p class="what">342 penguins: one row per penguin (<b>sex</b> is used in the <i>try this</i> code). Each hybrid draws two plots on the same axes.</p>
+ <p class="what">342 penguins: one row per penguin. Each hybrid draws two plots on the same axes.</p>
  <p class="stage"><b>1 · Watch</b> how the plot is built: the video on the slide.</p>
  <p class="stage"><b>2 · Look</b> at the data and the plot yourself.</p>
  <div class="two">
@@ -292,13 +242,6 @@ pre.code .kw,.hl .kw{color:var(--s5);font-weight:700}
    <ol class="qs"><li><b>What does each layer show?</b> For each of the three hybrids: what does the second layer add that the first cannot show?</li><li><b>What does it leave out?</b> What does it cost to put two plots on top of each other?</li><li><b>Choose:</b> which hybrid would you use in a paper, and which in a talk?</li></ol>
    <button type="button" class="ghost" data-reveal="ans-8" data-hide="Hide the answers">Show the answers</button>
    <div class="answers" id="ans-8" hidden><h4>Shows</h4><ul><li>Violin + swarm: the shape and every single penguin.</li><li>Violin + box: the shape and the summary numbers.</li><li>Histogram + density curve: the counts per bin and a smooth shape.</li></ul><h4>Leaves out</h4><ul><li>Each layer keeps its own limits (the violin still hides N; the swarm fails when there are thousands of points).</li><li>More ink: the plot gets busier and slower to read.</li></ul><h4>Good practice</h4><ul><li>Keep the background layer light, so the front layer reads clearly.</li><li>Say what each layer is, in the legend or the caption.</li><li>Combine two layers, not five.</li></ul></div></div>
- <p class="stage"><b>4 · Change one setting</b> and see what it does.</p>
- <div class="two wideleft">
-  <div><p class="part">The code</p><pre class="code" id="code-8"></pre>
-   <p class="part" style="margin-top:14px">Try this</p><p class="note">Split each violin by sex. Which species has the biggest difference between males and females?</p><pre class="code" id="try-8"></pre>
-   <button type="button" class="ghost" data-reveal="tryres-8" data-hide="Hide the result">Show the result</button></div>
-  <div><div class="tryimg" id="tryres-8" hidden><p class="part">With the setting changed</p><div id="tryimg-8"></div></div></div>
- </div>
  <div class="console" data-n="8"></div>
  <div class="pnav" data-n="8"></div>
 </section>
@@ -363,14 +306,11 @@ function highlight(code) {
 const CODE = {};
 for (let n = 1; n <= NSEC; n++) safely('code ' + n, () => {
   CODE[n] = SECT[n].code;
-  document.getElementById('code-' + n).innerHTML = highlight(SECT[n].code);
   document.getElementById('img' + n).innerHTML = SECT[n].img.map((src, k) =>
-    `<img src="${src}" alt="Plot ${n}${SECT[n].img.length > 1 ? ', figure ' + (k + 1) : ''}, made by the code below">`).join('');
-  document.getElementById('try-' + n).innerHTML = highlight(SECT[n].try);
-  document.getElementById('tryimg-' + n).innerHTML = SECT[n].try_img.map(src => `<img src="${src}" alt="The same plot with the setting changed">`).join('');
+    `<img src="${src}" alt="Plot ${n}${SECT[n].img.length > 1 ? ', figure ' + (k + 1) : ''}">`).join('');
 });
 
-/* ---------- reveal buttons (answers, effect of a setting) ---------- */
+/* ---------- reveal buttons (answers) ---------- */
 document.querySelectorAll('[data-reveal]').forEach(b => b.addEventListener('click', () => {
   const t = document.getElementById(b.dataset.reveal); t.hidden = !t.hidden;
   b.textContent = t.hidden ? b.dataset.show : b.dataset.hide;
@@ -465,7 +405,7 @@ function buildConsoles() {
   document.querySelectorAll('.console').forEach(box => {
     const n = box.dataset.n, code = CODE[n] || '';
     box.innerHTML = `<h3>Try it in Python (optional)</h3>
-      <p class="note" style="margin:0 0 8px">Edit the code and press Run (or Ctrl + Enter). <code>df</code> is the table of this plot. Each run starts again from the original table. Try for example <code>df.describe()</code>, or paste the <i>try this</i> code.</p>
+      <p class="note" style="margin:0 0 8px">Edit the code and press Run (or Ctrl + Enter). <code>df</code> is the table of this plot. Each run starts again from the original table. Try for example <code>df.describe()</code>.</p>
       <label class="note" for="ta-${n}" style="display:block">Code for plot ${n}</label>
       <div class="edwrap"><pre class="hl" aria-hidden="true"></pre><textarea id="ta-${n}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" rows="${Math.min(26, code.split('\n').length + 1)}"></textarea></div>
       <div class="btns"><button type="button" class="run" disabled>Run</button><button type="button" class="ghost reset">Reset code</button><span class="pystat" aria-live="polite"></span></div>
