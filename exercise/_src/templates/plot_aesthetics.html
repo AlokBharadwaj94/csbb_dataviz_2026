@@ -1,4 +1,4 @@
-<!--title: How a plot looks: axes, colour and images-->
+<!--title: Playing with plots-->
 <style>
 .toc{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 18px;font-size:16px}
 .toc a{text-decoration:none}.toc a:hover{text-decoration:underline}.toc b{display:inline-block;min-width:1.4em}
@@ -47,21 +47,20 @@ canvas.px{image-rendering:pixelated}
 .src{font-size:13px;color:var(--mut);margin:8px 0 0}
 </style>
 <header class="band"><div class="wrap">
- <p class="kicker">Activity sheet · block 4 · aesthetics · no code needed · real data and real images</p>
- <h1>How a plot looks: axes, colour and images</h1>
- <p class="lede">The data stay the same; only the way they are shown changes. In each activity you change one thing and compare the two versions side by side. Press <b>Start</b> when your teacher asks, and <b>Next</b> when the slides move on.</p>
- <div class="goal"><b>Your goal:</b> for each change, decide: does it help the reader see the data, or does it change what the reader concludes?</div>
+ <p class="kicker">Axes, colour and images</p>
+ <h1>Playing with plots</h1>
+ <p class="lede">For each plot: change the settings and see what they do. When the teacher asks you, click next to go to the next activity.</p>
  <p class="loading" id="loading">Loading the pictures…</p>
- <div class="startbox" id="startbox"><button type="button" id="startBtn">Start: activity 1 of 7</button></div>
+ <div class="startbox" id="startbox"><button type="button" id="startBtn">Start</button></div>
  <p class="jumpnote" id="jumpnote" hidden>Fell behind? Jump to the activity on the slide:</p>
  <nav aria-label="Activities" id="tocnav" hidden><ol class="toc">
-  <li><a href="#act-1"><b>1</b> Axis range</a></li>
-  <li><a href="#act-2"><b>2</b> Colour blindness</a></li>
-  <li><a href="#act-3"><b>3</b> Contrast and grey</a></li>
-  <li><a href="#act-4"><b>4</b> Colour channels</a></li>
-  <li><a href="#act-5"><b>5</b> Size, pixels and scaling</a></li>
+  <li><a href="#act-1"><b>1</b> Axes range | perception &amp; impact</a></li>
+  <li><a href="#act-2"><b>2</b> Colour(blind)</a></li>
+  <li><a href="#act-3"><b>3</b> Image | Contrast &amp; greyscale</a></li>
+  <li><a href="#act-4"><b>4</b> Image | Colour channels</a></li>
+  <li><a href="#act-5"><b>5</b> Image | Size, pixels &amp; scaling</a></li>
   <li><a href="#act-6"><b>6</b> What story do the colours tell?</a></li>
-  <li><a href="#act-7"><b>7</b> Colour scale: range and centre</a></li>
+  <li><a href="#act-7"><b>7</b> Colour map – colours/range matters</a></li>
  </ol></nav>
 </div></header>
 
@@ -69,8 +68,8 @@ canvas.px{image-rendering:pixelated}
 
 <!-- ======================================================= 1 axis range -->
 <section class="step act" id="act-1">
- <h2><span class="n">1</span>Axis range</h2>
- <p class="what">Global mean temperature, every year from 1850 to 2025, compared with the 1961–1990 average (HadCRUT5). Move the bottom and the top of the y-axis.</p>
+ <h2><span class="n">1</span>Axes range | perception &amp; impact</h2>
+ <p class="what">Global temperature from 1850 to 2025, compared with the 1961–1990 average (HadCRUT5). Move the bottom and the top of the y-axis.</p>
  <div class="ctlrow">
   <div class="ctl"><label for="ymin">Bottom of the y-axis: <output id="ymin-o"></output> °C</label><input type="range" id="ymin" min="-4" max="0.5" step="0.1" value="-0.7"></div>
   <div class="ctl"><label for="ymax">Top of the y-axis: <output id="ymax-o"></output> °C</label><input type="range" id="ymax" min="0" max="4" step="0.1" value="1.3"></div>
@@ -79,29 +78,25 @@ canvas.px{image-rendering:pixelated}
  <svg class="chart" id="axchart" role="img" aria-label="Line plot of global temperature anomaly from 1850 to 2025"></svg>
  <p class="read" id="axread"></p>
  <p class="part">Discuss</p>
- <ol class="qs"><li><b>Same data?</b> Make the warming look dramatic, then make it look like nothing happened. What did you change?</li><li><b>Clipping:</b> set the top to 0.5 °C. What happens to the last 30 years?</li><li><b>Which range is right?</b> What would you choose, and how would you explain it to a reader?</li></ol>
- <button type="button" class="ghost" data-reveal="ans-1">Show what to notice</button>
- <div class="answers" id="ans-1" hidden><ul><li>The data never change. A tight range fills the plot and looks dramatic; a wide range flattens the same rise.</li><li>A range that cuts off data hides the most important part: the recent years run off the top.</li><li>Choose the range from the quantity: here the natural question is "how much warmer than before?", so show all the data with a little room, and keep the zero line (the reference period) visible. Say what the zero means.</li></ul></div>
+ <ol class="qs"><li>Can you make the warming look dramatic? And like nothing happened?</li><li>What happens to the last 30 years if the top is 0.5 °C?</li><li>Which range would you choose, and why?</li></ol>
  <div class="pnav" data-n="1"></div>
 </section>
 
 <!-- ======================================================= 2 colour blindness -->
 <section class="step act" id="act-2">
- <h2><span class="n">2</span>Colour blindness</h2>
- <p class="what">Choose a plot or picture and a type of colour blindness. Drag the line (or the slider): left of the line is normal vision, right of the line is the simulation.</p>
+ <h2><span class="n">2</span>Colour(blind)</h2>
+ <p class="what">Choose a plot or picture and a type of colour blindness. Left of the line: normal vision. Right: simulated.</p>
  <div class="ctlrow"><div><p class="part">Picture</p><div id="cb-in"></div></div><div><p class="part">Seen by someone with</p><div id="cb-type"></div></div></div>
  <div class="split wide chart" id="cb-split"></div>
  <p class="src">Simulation: the Brettel (1997) method used by the DaltonLens simulator. It is an approximation; people differ.</p>
  <p class="part">Discuss</p>
- <ol class="qs"><li><b>Line plot:</b> which years can you still tell apart with deuteranopia? Could you still use the legend?</li><li><b>Penguins:</b> which scatter plot survives all three types, and black-and-white print?</li><li><b>Fix it:</b> how could a plot work without relying on colour alone?</li></ol>
- <button type="button" class="ghost" data-reveal="ans-2">Show what to notice</button>
- <div class="answers" id="ans-2" hidden><ul><li>Red and green are the classic problem (protanopia and deuteranopia: about 1 in 12 men has a red–green deficiency). Many rainbow-like colours collapse into a few.</li><li>The default seaborn colours (blue, orange, green) stay apart better than red, green and brown. Twelve colours never stay apart.</li><li>Use colour-blind-safe palettes, fewer colours, and a second channel: markers, line styles, or labels written next to the lines.</li></ul></div>
+ <ol class="qs"><li>Which years in the line plot can you still tell apart?</li><li>Which penguin scatter plot survives all types, and black-and-white print?</li><li>How could a plot work without colour alone?</li></ol>
  <div class="pnav" data-n="2"></div>
 </section>
 
 <!-- ======================================================= 3 contrast and grey -->
 <section class="step act" id="act-3">
- <h2><span class="n">3</span>Image: contrast and grey</h2>
+ <h2><span class="n">3</span>Image | Contrast &amp; greyscale</h2>
  <p class="what">Same image, same pixels. Left: the photo as recorded. Right: your version. The histogram shows how the pixel values are spread.</p>
  <div class="ctlrow">
   <div><p class="part">Image</p><div id="ct-in"></div></div>
@@ -115,16 +110,14 @@ canvas.px{image-rendering:pixelated}
   <div><p class="part">Pixel values (right side)</p><svg class="chart" id="ct-hist" role="img" aria-label="Histogram of pixel values"></svg><p class="read" id="ct-read"></p></div>
  </div>
  <p class="part">Discuss</p>
- <ol class="qs"><li><b>Which one shows more?</b> Which version shows the blood vessels best?</li><li><b>Which one changes the data?</b> Clip 5 %: what happens to the darkest and brightest pixels?</li><li><b>Local contrast:</b> is a bright spot on the right still brighter in the real eye?</li></ol>
- <button type="button" class="ghost" data-reveal="ans-3">Show what to notice</button>
- <div class="answers" id="ans-3" hidden><ul><li>The green channel alone often shows more than the colour photo: the red channel is almost flat here.</li><li>Stretching spreads the values over black to white, but everything beyond the clip point becomes pure black or pure white: those values are lost.</li><li>Local contrast stretches every region differently, so brightness no longer means the same thing everywhere. Good for seeing, not for measuring. Measure on the raw data; process only for display.</li></ul></div>
+ <ol class="qs"><li>Which version shows the blood vessels best?</li><li>Clip 5 %: what happens to the darkest and brightest pixels?</li><li>Local contrast: is a bright spot on the right still brighter in the real eye?</li></ol>
  <div class="pnav" data-n="3"></div>
 </section>
 
 <!-- ======================================================= 4 colour channels -->
 <section class="step act" id="act-4">
- <h2><span class="n">4</span>Image: colour channels</h2>
- <p class="what">A colour image is three grey images on top of each other: red, green and blue. In the cell image each channel is a different stain. Left: all channels together. Right: one channel.</p>
+ <h2><span class="n">4</span>Image | Colour channels</h2>
+ <p class="what">A colour image is three grey images on top of each other: red, green and blue. In the cell image each channel is a different stain.</p>
  <div class="ctlrow">
   <div><p class="part">Image</p><div id="ch-in"></div></div>
   <div><p class="part">Channel</p><div id="ch-c"></div></div>
@@ -135,16 +128,14 @@ canvas.px{image-rendering:pixelated}
  </div>
  <div class="split" id="ch-split"></div>
  <p class="part">Discuss</p>
- <ol class="qs"><li><b>Same information?</b> What can you see in one channel that you missed in the colour image?</li><li><b>Grey or colour?</b> Is the DNA easier to read in grey or in blue?</li><li><b>Stretch each channel:</b> can you still compare how bright the channels are?</li></ol>
- <button type="button" class="ghost" data-reveal="ans-4">Show what to notice</button>
- <div class="answers" id="ans-4" hidden><ul><li>Overlapping colours hide structure; a single channel in grey is dull but easy to read, because our eyes see grey steps best.</li><li>Dark blue on black is hard to see. Show each channel in grey next to the colour overlay.</li><li>Stretching each channel on its own helps you see, but the brightness of different channels can no longer be compared. Process all images in the same way, and say what you did.</li></ul></div>
+ <ol class="qs"><li>What can you see in one channel that you missed in the colour image?</li><li>Is the DNA easier to read in grey or in blue?</li><li>If you stretch each channel on its own, can you still compare the channels?</li></ol>
  <div class="pnav" data-n="4"></div>
 </section>
 
 <!-- ======================================================= 5 scaling -->
 <section class="step act" id="act-5">
- <h2><span class="n">5</span>Image: size, pixels and scaling</h2>
- <p class="what">Shrink the image, then enlarge it back to its original size. The enlarging has to invent the missing pixels: that is interpolation.</p>
+ <h2><span class="n">5</span>Image | Size, pixels &amp; scaling</h2>
+ <p class="what">Shrink the image, then enlarge it back to its size. Enlarging has to invent the missing pixels.</p>
  <div class="ctlrow">
   <div><p class="part">Image</p><div id="sc-in"></div></div>
   <div class="ctl"><label for="sc-f">Shrink by: <output id="sc-f-o"></output></label><input type="range" id="sc-f" min="0" max="2" step="1" value="0"></div>
@@ -158,16 +149,14 @@ canvas.px{image-rendering:pixelated}
   <div><div class="tiny"><canvas id="sc-tiny" width="64" height="64"></canvas><span>The small image at its real size</span></div><p class="read" id="sc-read"></p></div>
  </div>
  <p class="part">Discuss</p>
- <ol class="qs"><li><b>Is the information the same?</b> Compare the original with the enlarged images at 8×.</li><li><b>Does bicubic bring detail back?</b> Or does it only look smoother?</li><li><b>Squashed:</b> what changes when the width and height are not scaled the same way?</li></ol>
- <button type="button" class="ghost" data-reveal="ans-5">Show what to notice</button>
- <div class="answers" id="ans-5" hidden><ul><li>Once pixels are averaged away, no interpolation can bring the detail back. Bilinear and bicubic only guess smooth values between the pixels that are left.</li><li>Big blocky pixels (nearest neighbour) are honest: they show how much information there really is. Smooth images can look sharper than the data allow.</li><li>Keep the aspect ratio: squashing changes the shape of cells, and add a scale bar so the reader knows the size.</li></ul></div>
+ <ol class="qs"><li>Is the information the same at 8×?</li><li>Does bicubic bring detail back, or does it only look smoother?</li><li>What changes when the aspect ratio changes?</li></ol>
  <div class="pnav" data-n="5"></div>
 </section>
 
 <!-- ======================================================= 6 colour story -->
 <section class="step act" id="act-6">
  <h2><span class="n">6</span>What story do the colours tell?</h2>
- <p class="what">One grey image (one number per pixel), shown with different colour scales. Choose a scale for each side.</p>
+ <p class="what">One grey image, shown with different colour scales. Choose a scale for each side.</p>
  <div class="ctlrow">
   <div><p class="part">Image</p><div id="cm-in"></div></div>
   <div><p class="part">Seen with</p><div id="cm-vis"></div></div>
@@ -179,16 +168,14 @@ canvas.px{image-rendering:pixelated}
  <div class="split" id="cm-split"></div>
  <div class="cbars"><div><canvas class="cbar" id="cm-bl" width="256" height="1"></canvas><span><i>low</i><i>high</i></span></div><div><canvas class="cbar" id="cm-br" width="256" height="1"></canvas><span><i>low</i><i>high</i></span></div></div>
  <p class="part">Discuss</p>
- <ol class="qs"><li><b>Fake edges:</b> where does the rainbow show sharp borders that the grey image does not have?</li><li><b>Brighter = more?</b> In which scales does "lighter" always mean "higher value"?</li><li><b>Deuteranopia:</b> switch it on. Which scales still work?</li></ol>
- <button type="button" class="ghost" data-reveal="ans-6">Show what to notice</button>
- <div class="answers" id="ans-6" hidden><ul><li>Rainbow (jet) has bands of colour that jump in brightness (yellow and cyan look bright), so it draws borders where the values change smoothly.</li><li>Grey, viridis, cividis and magma get lighter step by step, so the order of the values is easy to read.</li><li>Viridis and cividis were designed to stay readable with colour blindness and in black and white; cividis especially.</li></ul></div>
+ <ol class="qs"><li>Where does the rainbow show edges that the grey image does not have?</li><li>In which scales does lighter always mean higher?</li><li>Switch on deuteranopia: which scales still work?</li></ol>
  <div class="pnav" data-n="6"></div>
 </section>
 
 <!-- ======================================================= 7 colour scale: range and centre -->
 <section class="step act" id="act-7">
- <h2><span class="n">7</span>Colour scale: range and centre</h2>
- <p class="what">How much warmer or colder was the sea surface in 2021 than the 1971–2000 average for the same months? One coloured square per 2° of latitude and longitude. Grey: land (no data).</p>
+ <h2><span class="n">7</span>Colour map – colours/range matters</h2>
+ <p class="what">Sea surface temperature in 2021, compared with the 1971–2000 average for the same months. One square per 2° of latitude and longitude. Grey: land.</p>
  <div class="ctlrow">
   <div><p class="part">Colour scale</p><div id="mp-cm"></div></div>
   <div><p class="part">Quick settings</p><div id="mp-pre"></div></div>
@@ -200,11 +187,9 @@ canvas.px{image-rendering:pixelated}
  <div class="mapwrap"><canvas id="mp-map" width="180" height="89" role="img" aria-label="World map of sea surface temperature change"></canvas>
   <svg class="chart" id="mp-bar" role="img" aria-label="Colour scale"></svg></div>
  <p class="read" id="mp-read"></p>
- <p class="src">Data: NOAA ERSST v5 (sea surface temperature), 2021 mean minus the 1971–2000 mean of the same months.</p>
+ <p class="src">Data: NOAA ERSST v5.</p>
  <p class="part">Discuss</p>
- <ol class="qs"><li><b>Move the white:</b> put the middle at +0.4 °C. Which seas now look "cold"? Did they cool down?</li><li><b>Change the range:</b> try ±0.5 °C and ±3 °C. Which one shows the pattern, which one shouts?</li><li><b>Which scale?</b> Why is a diverging scale (blue–white–red) with white at 0 a good choice for "warmer or colder than before"?</li></ol>
- <button type="button" class="ghost" data-reveal="ans-7">Show what to notice</button>
- <div class="answers" id="ans-7" hidden><ul><li>Moving the white point repaints warm seas as blue: the reader concludes "colder" although they are warmer than before.</li><li>A narrow range saturates everything (all dark red); a wide range makes everything pale. The range is a choice, so state it with a colour bar.</li><li>The data have a natural middle: 0 = no change. A diverging scale with white at 0 shows the sign at a glance; a sequential or rainbow scale hides where zero is.</li></ul></div>
+ <ol class="qs"><li>Move the middle to +0.4 °C. Which seas now look cold? Did they cool down?</li><li>Try a range of ±0.5 °C and ±3 °C. What changes?</li><li>Why is a diverging scale with white at 0 a good choice here?</li></ol>
  <div class="pnav" data-n="7"></div>
 </section>
 

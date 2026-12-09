@@ -403,10 +403,15 @@ SHEETS = [  # file name, data function, one-line description for the index, fold
     ("dont_split", data_dont_split, "Median splits and tuned cut-offs vs the full scatter. Blood pressure and diabetes progression.", ""),
     ("image_display", data_image_display, "Contrast and colour maps on a microscopy image; line profile shows rainbow's fake edges.", ""),
     ("colour_channels", data_colour_channels, "A retina photo pulled into red, green and blue; measure a vessel in each channel.", ""),
-    ("penguin_plots", data_penguin_plots, "One dataset, eight plots: watch how each plot is built, look at the penguin data yourself, then discuss what the plot shows and what it leaves out. Change one setting to see its effect. Optional live Python.", "data_types"),
-    ("plot_aesthetics", data_plot_aesthetics, "Axes, colour and images: change the axis range, see a plot through colour-blind eyes, stretch contrast, split colour channels, shrink and enlarge an image, and choose colour scales. Real data: HadCRUT5, ERSST, BBBC034, a retina photo.", "aesthetics"),
+    ("penguin_plots", data_penguin_plots, "Plotting with Palmer Penguins: eight plots. Watch how each plot is built, look at the data, and discuss what the plot shows and leaves out. Optional live Python.", "data_types"),
+    ("plot_aesthetics", data_plot_aesthetics, "Axes, colour and images: change the settings and see what they do. Real data: HadCRUT5, ERSST, BBBC034, a retina photo.", "aesthetics"),
     ("plots_explained", data_plots_explained, "Scatter, line, bar, histogram, density, box, violin and heatmap: see the data, the plot and the code side by side, and ask what each plot leaves out. Optional live Python.", "data_types"),
 ]
+
+THEMED = {"penguin_plots": "#009B77", "plot_aesthetics": "#EF60A3"}   # sheet -> block colour on the slides
+THEME_CSS = open(os.path.join(HERE, "theme_c.css")).read()
+LOGO = "data:image/png;base64," + base64.b64encode(open(os.path.join(HERE, "data", "tudelft_logo.png"), "rb").read()).decode()
+FONT_LINK = '<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">'
 
 HEAD = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -433,6 +438,11 @@ def build():
         title, body = m.group(1), tpl[m.end():]
         data = json.dumps(fn(), separators=(",", ":"))
         html = HEAD.format(title=title, css=CSS, dvjs=DVJS, data=data) + body + "\n</body></html>\n"
+        if name in THEMED:            # the two sheets linked from the slides get the slide theme
+            html = html.replace(FONT_LINK, '<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;500;600&display=swap" rel="stylesheet">', 1)
+            html = html.replace("</style>\n<script>", "\n" + THEME_CSS + f"\n:root{{--blk:{THEMED[name]}}}\n</style>\n<script>", 1)
+            html = html.replace('<header class="band"><div class="wrap">', '<header class="band"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="wrap">'
+                                f'<img class="logo" src="{LOGO}" alt="TU Delft">', 1)
         up = "../" * folder.count("/") + ("../" if folder else "")
         html = html.replace('<a href="index.html">', f'<a href="{up}index.html">').replace('href="LINK:', f'href="{up}')
         os.makedirs(os.path.join(OUT, folder), exist_ok=True)

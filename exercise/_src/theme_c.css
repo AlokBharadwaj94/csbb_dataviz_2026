@@ -1,0 +1,40 @@
+/* Theme C ("Delft Doodle"), the look of the 2026 slides: TU Delft colours, Roboto Slab headings, Arial text,
+   a coloured dot and a dashed wave under titles. Used only by the two sheets linked from the slides. */
+:root{color-scheme:light;
+  --bg:#fff;--ink:#1c2430;--mut:#5b6473;--line:#dde2e8;--soft:#f1f8fb;
+  --acc:#0C2340;--acc2:#0C2340;--car:#E03C31;--ok:#009B77;--grid:#eceef1;
+  --cyan:#00A6D6;--dblue:#0C2340;--link:#00739a}
+body{font:17px/1.55 Arial,Helvetica,sans-serif}
+h1,h2,h3,.startbox button,.pnav button{font-family:'Roboto Slab',Georgia,serif}
+h1,h2,h3{color:var(--dblue);font-weight:500}
+a{color:var(--link)}
+h1::before{content:'';display:inline-block;width:.3em;height:.3em;border-radius:50%;background:var(--blk);margin-right:.35em;vertical-align:.3em}
+h1::after,.step h2::after{content:'';display:block;width:180px;height:12px;margin-top:6px;background:var(--blk);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='12'%3E%3Cpath d='M2 6 Q 17 0 32 6 T 62 6 T 92 6 T 122 6 T 152 6 T 182 6' fill='none' stroke='black' stroke-width='2.4' stroke-dasharray='7 6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='12'%3E%3Cpath d='M2 6 Q 17 0 32 6 T 62 6 T 92 6 T 122 6 T 152 6 T 182 6' fill='none' stroke='black' stroke-width='2.4' stroke-dasharray='7 6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat}
+.step h2::after{width:120px;-webkit-mask-size:auto;mask-size:auto}
+.step h2 .n{background:var(--blk);color:#fff;font-family:Arial,sans-serif;font-weight:700}
+header.band{position:relative}
+.logo{display:block;height:34px;width:auto;margin:0 0 18px}
+.dots{position:absolute;right:max(5vw,16px);top:26px;width:70px;height:40px;pointer-events:none}
+.dots i{position:absolute;border-radius:50%}
+.dots i:nth-child(1){width:16px;height:16px;background:var(--cyan);left:0;top:14px}
+.dots i:nth-child(2){width:11px;height:11px;background:#FFB81C;left:30px;top:0}
+.dots i:nth-child(3){width:8px;height:8px;background:#EF60A3;left:52px;top:24px}
+.kicker{color:var(--mut);font-size:15px}
+.chart text{font:13px Arial,Helvetica,sans-serif}
+button{font-family:Arial,Helvetica,sans-serif;border-radius:999px;background:var(--dblue);border-color:var(--dblue)}
+button.ghost{background:transparent;color:var(--dblue);border-color:var(--dblue)}
+.startbox button,.pnav button{border-radius:999px;border-color:var(--dblue)}
+.startbox button,.pnav button.next{background:var(--dblue);color:#fff}
+.pnav button.prev{color:var(--dblue)}
+.seg button{border-radius:999px;color:var(--dblue);border-color:#b8c3cf}
+.seg button[aria-pressed=true]{background:var(--dblue);border-color:var(--dblue);color:#fff}
+.stage b{background:var(--blk);color:#fff;border-radius:999px}
+.together{border-left-color:var(--blk)}
+.qs li{border-radius:14px;border-top:4px solid var(--blk)}
+.qs li b{color:var(--dblue)}
+.read b{color:var(--dblue)}
+input[type=range]{accent-color:var(--cyan)}
+.part{color:var(--mut)}
+.toc a{color:var(--dblue)}
